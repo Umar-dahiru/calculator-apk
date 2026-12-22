@@ -2,13 +2,6 @@ name: Unity Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ unity-car-game ]
-    paths:
-      - 'Assets/**'
-      - 'Packages/**'
-      - 'ProjectSettings/**'
-      - '.github/workflows/unity-android.yml'
 
 permissions:
   contents: read
