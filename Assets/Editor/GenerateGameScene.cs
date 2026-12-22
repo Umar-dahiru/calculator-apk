@@ -24,6 +24,7 @@ public static class GenerateGameScene
         PlayerSettings.allowedAutorotateToLandscapeRight=false;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android,ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64;
+        PlayerSettings.vulkanEnablePreTransform=true;
         PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel23;
         // Create and assign a URP pipeline asset so this is a real URP project.
         var rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
