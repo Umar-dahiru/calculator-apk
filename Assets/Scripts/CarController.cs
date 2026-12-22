@@ -22,7 +22,6 @@ namespace CityDrive
         public float LateralG { get; private set; }
         Rigidbody rb;
         Vector3 previousVelocity;
-        float manualRatio = 1f;
 
         void Awake()
         {
@@ -48,7 +47,7 @@ namespace CityDrive
             bool reverse = DrivingInput.Brake && SpeedKph < 2.5f;
             float torque = DrivingInput.Throttle ? maxMotorTorque : 0f;
             if (reverse) torque = -maxMotorTorque * .58f;
-            if (!automatic) torque *= Mathf.Clamp(manualRatio, .45f, 1.25f);
+            if (!automatic) { float[] ratios = { 0f, .92f, .72f, .58f, .48f, .40f }; torque *= ratios[Mathf.Clamp(gear, 1, 5)]; }
             if (SpeedKph > maxSpeedKph && torque > 0) torque = 0;
             wheels[2].motorTorque = wheels[3].motorTorque = torque;
 
@@ -70,7 +69,7 @@ namespace CityDrive
             else gear = reverse ? -1 : Mathf.Clamp(gear, 1, 5);
             for (int i = 0; i < 4; i++)
                 if (wheelVisuals != null && wheelVisuals.Length > i && wheelVisuals[i] && wheels[i])
-                { wheels[i].GetWorldPose(out var p, out var q); wheelVisuals[i].SetPositionAndRotation(p, q); }
+                { wheels[i].GetWorldPose(out var p, out var q); wheelVisuals[i].SetPositionAndRotation(p, q * Quaternion.Euler(0, 0, 90)); }
             if (bodyVisual) bodyVisual.localRotation = Quaternion.Lerp(bodyVisual.localRotation, Quaternion.Euler(0, 0, -LateralG * 2.2f), Time.fixedDeltaTime * 3f);
         }
 
