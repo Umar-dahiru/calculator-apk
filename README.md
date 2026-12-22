@@ -16,8 +16,9 @@ Meshes and vehicle bodies are generated from real Unity 3D geometry. There are n
 ## Open and run
 1. Install Unity **6000.0.32f1** with Android Build Support, Android SDK & NDK Tools, and OpenJDK.
 2. Open the repository root in Unity Hub and wait for Package Manager.
-3. Select **City Drive > Generate Game Scene** if `Assets/Scenes/Main.unity` has not yet been generated.
-4. Press Play. The runtime builds the city, car, HUD and driving controls.
+3. In **Window > TextMeshPro > Import TMP Essential Resources**, import the TMP essentials when Unity prompts for them.
+4. Select **City Drive > Generate Game Scene** if `Assets/Scenes/Main.unity` has not yet been generated.
+5. Press Play. The runtime builds the city, car, HUD and driving controls.
 
 ## Build Android APK locally
 1. Switch Build Settings to Android.
@@ -32,7 +33,7 @@ The `.github/workflows/unity-android.yml` workflow builds an ARM64 APK with Game
 - `UNITY_EMAIL`: Unity account email.
 - `UNITY_PASSWORD`: Unity account password for the build account.
 
-Then open Actions → **Unity Android APK** → Run workflow. The APK is uploaded as `city-drive-android-apk` for 30 days.
+Then open Actions → **Unity Android APK** → Run workflow. The workflow is manual-only so it will not repeatedly attempt builds before the Unity license is configured. The APK is uploaded as `city-drive-android-apk` for 30 days.
 
 A successful workflow configuration is not proof of a successful APK build. Only download the artifact after the Unity build job completes successfully.
 
