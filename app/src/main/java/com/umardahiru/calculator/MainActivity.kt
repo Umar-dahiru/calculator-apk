@@ -147,7 +147,7 @@ class MainActivity : Activity() {
                 if (token == "." && currentNumber().contains(".")) return
                 if (token in listOf("+", "-", "*", "/")) {
                     if (expression.isEmpty() && token != "-") return
-                    if (expression.lastOrNull() in listOf('+', '-', '*', '/')) {
+                    if (expression.lastOrNull()?.let { it in "+-*/" } == true) {
                         expression = expression.dropLast(1)
                     }
                 }
