@@ -56,6 +56,8 @@ namespace CityDrive
         void BuildWorld()
         {
             RenderSettings.ambientLight = new Color(.58f, .62f, .68f);
+            var skyShader = Shader.Find("Skybox/Procedural");
+            if (skyShader) { RenderSettings.skybox = new Material(skyShader); RenderSettings.skybox.SetColor("_SkyTint", new Color(.55f,.68f,.82f)); }
             RenderSettings.fog = true; RenderSettings.fogColor = new Color(.58f,.68f,.76f); RenderSettings.fogDensity = .0025f;
             var light = new GameObject("Sun").AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.15f; light.transform.rotation = Quaternion.Euler(48,-32,0);
             MakeCube("Ground", new Vector3(0,-.35f,0), new Vector3(250,.5f,250), new Color(.24f,.34f,.24f));
@@ -83,7 +85,7 @@ namespace CityDrive
                 for(int k=0;k<2;k++) MakeTree(p+new Vector3(Random.Range(-7,7),0,Random.Range(-7,7)));
             }
             // Parking bay target and race checkpoint markers.
-            parkingTarget=MakeCube("Parking bay",new Vector3(0,.13f,60),new Vector3(6,.12f,9),new Color(.1f,.7f,.35f)).transform;
+            parkingTarget=MakeCube("Parking bay",new Vector3(15,.13f,60),new Vector3(6,.12f,9),new Color(.1f,.7f,.35f)).transform;
             racePoints=new[]{new Vector3(55,0,72),new Vector3(72,0,-55),new Vector3(-55,0,-72),new Vector3(-72,0,55)};
             foreach(var p in racePoints) MakeCylinder("Race checkpoint",p+Vector3.up*1.4f,new Vector3(3,.12f,3),new Color(1,.65f,.08f));
             // Low-cost traffic vehicles follow the loop using simple kinematic steering.
@@ -170,7 +172,9 @@ namespace CityDrive
             engineAudio=gameObject.AddComponent<AudioSource>(); engineAudio.clip=Tone(95,.5f); engineAudio.loop=true; engineAudio.volume=.18f; engineAudio.Play();
             skidAudio=gameObject.AddComponent<AudioSource>(); skidAudio.clip=Tone(430,.25f); skidAudio.loop=true; skidAudio.volume=0; skidAudio.Play();
             impactAudio=gameObject.AddComponent<AudioSource>(); impactAudio.clip=Tone(65,.18f); impactAudio.volume=.4f;
+            if (player) player.Impact += PlayImpact;
         }
+        void PlayImpact() { if (impactAudio) impactAudio.Play(); }
         AudioClip Tone(float hz,float seconds)
         {
             int rate=22050,n=Mathf.CeilToInt(rate*seconds); float[] data=new float[n];
@@ -192,7 +196,15 @@ namespace CityDrive
         GameObject MakeCube(string name,Vector3 pos,Vector3 scale,Color color)
         {
             var go=GameObject.CreatePrimitive(PrimitiveType.Cube); go.name=name; go.transform.position=pos; go.transform.localScale=scale;
-            var mat=new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard")); mat.color=color; go.GetComponent<Renderer>().sharedMaterial=mat; return go;
+            var mat=new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard")); mat.color=color;
+            if (name.Contains("Road") && !name.Contains("dash")) { mat.mainTexture=CreateAsphaltTexture(); mat.mainTextureScale=new Vector2(scale.x*.22f,scale.z*.22f); }
+            go.GetComponent<Renderer>().sharedMaterial=mat; return go;
+        }
+        Texture2D CreateAsphaltTexture()
+        {
+            const int size=64; var texture=new Texture2D(size,size,TextureFormat.RGB24,false); texture.wrapMode=TextureWrapMode.Repeat;
+            for(int y=0;y<size;y++) for(int x=0;x<size;x++) { float n=Random.Range(.075f,.16f); texture.SetPixel(x,y,new Color(n,n,n)); }
+            texture.Apply(false,true); return texture;
         }
         GameObject MakeCylinder(string name,Vector3 pos,Vector3 scale,Color color)
         {
