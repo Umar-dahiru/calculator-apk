@@ -35,8 +35,6 @@ jobs:
           buildName: CityDrive3D
           buildsPath: build
           buildMethod: BuildAndroid.Perform
-          androidAppBundle: false
-          androidTargetArchitectures: ARM64
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
