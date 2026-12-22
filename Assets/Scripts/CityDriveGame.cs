@@ -20,6 +20,7 @@ namespace CityDrive
         Transform parkingTarget;
         Vector3[] racePoints;
         int carStyle;
+        bool completingMode;
 
         void Awake() { Instance = this; Screen.orientation = ScreenOrientation.LandscapeLeft; Application.targetFrameRate = 60; }
         void Start() { BuildWorld(); BuildPlayer(); BuildUI(); BuildAudio(); SetMode(Mode.FreeDrive); }
@@ -40,12 +41,12 @@ namespace CityDrive
                 {
                     float d = Vector3.Distance(player.transform.position, parkingTarget.position);
                     infoText.text = d < 2.8f && player.SpeedKph < 3f ? "PARKING COMPLETE!" : $"PARK IN BAY  {d:0}m";
-                    if (d < 2.8f && player.SpeedKph < 3f) StartCoroutine(CompleteMode("PARKING SUCCESS"));
+                    if (d < 2.8f && player.SpeedKph < 3f && !completingMode) { completingMode=true; StartCoroutine(CompleteMode("PARKING SUCCESS")); }
                 }
                 else if (mode == Mode.Race && racePoints != null)
                 {
-                    if (Vector3.Distance(player.transform.position, racePoints[checkpoint]) < 9f)
-                    { checkpoint++; if (checkpoint >= racePoints.Length) StartCoroutine(CompleteMode("RACE FINISHED")); }
+                    if (checkpoint < racePoints.Length && Vector3.Distance(player.transform.position, racePoints[checkpoint]) < 9f)
+                    { checkpoint++; if (checkpoint >= racePoints.Length && !completingMode) { completingMode=true; StartCoroutine(CompleteMode("RACE FINISHED")); } }
                     if (checkpoint < racePoints.Length) infoText.text = $"CHECKPOINT  {checkpoint + 1}/{racePoints.Length}";
                 }
                 if (modeTimer <= 0) { mode = Mode.FreeDrive; infoText.text = "TIME UP - FREE DRIVE"; }
@@ -89,6 +90,10 @@ namespace CityDrive
             racePoints=new[]{new Vector3(55,0,72),new Vector3(72,0,-55),new Vector3(-55,0,-72),new Vector3(-72,0,55)};
             foreach(var p in racePoints) MakeCylinder("Race checkpoint",p+Vector3.up*1.4f,new Vector3(3,.12f,3),new Color(1,.65f,.08f));
             // Low-cost traffic vehicles follow the loop using simple kinematic steering.
+            MakeCube("North safety barrier",new Vector3(0,.45f,82),new Vector3(150,.9f,.6f),new Color(.48f,.5f,.52f));
+            MakeCube("South safety barrier",new Vector3(0,.45f,-82),new Vector3(150,.9f,.6f),new Color(.48f,.5f,.52f));
+            MakeCube("East safety barrier",new Vector3(82,.45f,0),new Vector3(.6f,.9f,150),new Color(.48f,.5f,.52f));
+            MakeCube("West safety barrier",new Vector3(-82,.45f,0),new Vector3(.6f,.9f,150),new Color(.48f,.5f,.52f));
             for(int i=0;i<3;i++) { var traffic=MakeCube("AI traffic",new Vector3(-45+i*35,.9f,72),new Vector3(2,1.1f,4),new Color(.75f,.18f,.12f)); traffic.AddComponent<LoopTraffic>().speed=8+i*2; }
         }
         void BuildPlayer()
@@ -190,7 +195,7 @@ namespace CityDrive
         }
         void SetMode(Mode next)
         {
-            mode=next; DrivingInput.Reset(); modeTimer=next==Mode.Parking?60f:next==Mode.Race?120f:0f; checkpoint=0;
+            mode=next; completingMode=false; DrivingInput.Reset(); modeTimer=next==Mode.Parking?60f:next==Mode.Race?120f:0f; checkpoint=0;
             infoText.text=next==Mode.FreeDrive?"Explore the city":next==Mode.Parking?"Find the green parking bay":"Drive through all checkpoints";
             if(next==Mode.Parking) player.ResetCar(new Vector3(0,.8f,62),Quaternion.Euler(0,90,0));
             if(next==Mode.Race) player.ResetCar(new Vector3(-62,.8f,72),Quaternion.Euler(0,90,0));
@@ -228,12 +233,22 @@ namespace CityDrive
 
     public sealed class LoopTraffic : MonoBehaviour
     {
-        public float speed=10f; float phase;
+        public float speed=10f;
+        float distance;
         void Update()
         {
-            phase+=Time.deltaTime*speed*.12f;
-            transform.position=new Vector3(Mathf.Sin(phase)*66f,.8f,Mathf.Cos(phase)*66f);
-            transform.rotation=Quaternion.LookRotation(new Vector3(Mathf.Cos(phase),0,-Mathf.Sin(phase)));
+            distance = (distance + Time.deltaTime * speed) % 576f;
+            int side = Mathf.FloorToInt(distance / 144f);
+            float t = distance - side * 144f;
+            Vector3 p, direction;
+            switch(side)
+            {
+                case 0: p=new Vector3(-72+t,.8f,72); direction=Vector3.right; break;
+                case 1: p=new Vector3(72,.8f,72-t); direction=Vector3.back; break;
+                case 2: p=new Vector3(72-t,.8f,-72); direction=Vector3.left; break;
+                default: p=new Vector3(-72,.8f,-72+t); direction=Vector3.forward; break;
+            }
+            transform.position=p; transform.rotation=Quaternion.LookRotation(direction);
         }
     }
 }
