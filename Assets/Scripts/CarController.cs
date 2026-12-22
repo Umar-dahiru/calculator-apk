@@ -77,6 +77,8 @@ namespace CityDrive
         public void ToggleTransmission() => automatic = !automatic;
         public void ShiftGear() { if (!automatic) gear = gear % 5 + 1; }
         public void ResetCar(Vector3 position, Quaternion rotation) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; transform.SetPositionAndRotation(position, rotation); }
+        public System.Action Impact;
+        void OnCollisionEnter(Collision collision) { if (collision.relativeVelocity.magnitude > 3.5f) Impact?.Invoke(); }
         public Rigidbody Body => rb;
     }
 }
