@@ -27,10 +27,24 @@ public static class GenerateGameScene
         PlayerSettings.vulkanEnablePreTransform=true;
         PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel23;
         // Create and assign a URP pipeline asset so this is a real URP project.
-        var rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
-        AssetDatabase.CreateAsset(rendererData, "Assets/CityDriveRenderer.asset");
-        var pipeline = UniversalRenderPipelineAsset.Create(rendererData);
-        AssetDatabase.CreateAsset(pipeline, "Assets/CityDriveURP.asset");
+        const string rendererPath = "Assets/CityDriveRenderer.asset";
+        const string pipelinePath = "Assets/CityDriveURP.asset";
+        var rendererData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
+        if (rendererData == null)
+        {
+            rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
+            AssetDatabase.CreateAsset(rendererData, rendererPath);
+        }
+        var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pipelinePath);
+        if (pipeline == null)
+        {
+            pipeline = UniversalRenderPipelineAsset.Create(rendererData);
+            AssetDatabase.CreateAsset(pipeline, pipelinePath);
+        }
+        pipeline.renderScale = .9f;
+        pipeline.shadowDistance = 65f;
+        pipeline.supportsHDR = false;
+        pipeline.supportsDynamicBatching = true;
         GraphicsSettings.defaultRenderPipeline = pipeline;
         QualitySettings.renderPipeline = pipeline;
         PlayerSettings.colorSpace = ColorSpace.Linear;
