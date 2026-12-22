@@ -16,14 +16,17 @@ public static class BuildAndroid
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android,ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64;
         PlayerSettings.applicationIdentifier="com.umardahiru.citydrive3d";
+        EditorUserBuildSettings.buildAppBundle=false;
         var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes=new[]{"Assets/Scenes/Main.unity"},
             locationPathName="build/Android/CityDrive3D.apk",
             target=BuildTarget.Android,
+            targetGroup=BuildTargetGroup.Android,
             options=BuildOptions.None
         });
-        if(report.summary.result!=BuildResult.Succeeded) throw new System.Exception("Android build failed: "+report.summary.result);
+        if(report.summary.result!=BuildResult.Succeeded) { Debug.LogError("Android build failed: "+report.summary.result); EditorApplication.Exit(1); return; }
         Debug.Log("Android APK built: "+report.summary.outputPath);
+        EditorApplication.Exit(0);
     }
 }
 #endif
