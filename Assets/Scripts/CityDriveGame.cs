@@ -108,18 +108,25 @@ namespace CityDrive
             }
             var body=MakeCarBody(root.transform,carStyle); controller.bodyVisual=body.transform;
             var box=root.AddComponent<BoxCollider>(); box.center=new Vector3(0,.25f,0); box.size=new Vector3(1.8f,1.05f,4.1f);
-            var mainCam=new GameObject("Main Camera").AddComponent<Camera>(); mainCam.tag="MainCamera"; mainCam.fieldOfView=68;
+            var mainCam=new GameObject("Main Camera").AddComponent<Camera>(); mainCam.tag="MainCamera"; mainCam.fieldOfView=68; mainCam.gameObject.AddComponent<AudioListener>();
             var rig=mainCam.gameObject.AddComponent<CameraRig>(); rig.target=root.transform; rig.car=controller; cameraRig=rig;
             player=controller;
             // minimap top-down camera
-            var map=new GameObject("MiniMap Camera").AddComponent<Camera>(); map.transform.position=new Vector3(0,95,0); map.transform.rotation=Quaternion.Euler(90,0,0); map.orthographic=true; map.orthographicSize=85; map.depth=2; map.rect=new Rect(.79f,.67f,.19f,.29f); map.clearFlags=CameraClearFlags.Depth; map.cullingMask=~0;
+            var map=new GameObject("MiniMap Camera").AddComponent<Camera>(); map.transform.SetParent(root.transform); map.transform.localPosition=new Vector3(0,95,0); map.transform.localRotation=Quaternion.Euler(90,0,0); map.orthographic=true; map.orthographicSize=38; map.depth=2; map.rect=new Rect(.79f,.67f,.19f,.29f); map.clearFlags=CameraClearFlags.Depth; map.cullingMask=~0;
         }
         GameObject MakeCarBody(Transform parent,int style)
         {
             var root=new GameObject(style==0?"Sport Sedan":"Rally Coupe"); root.transform.SetParent(parent); root.transform.localPosition=Vector3.zero;
             Color paint=style==0?new Color(.08f,.32f,.78f):new Color(.78f,.16f,.07f);
-            var shell=MakeCube("Body shell",new Vector3(0,.25f,0),new Vector3(1.8f,.55f,4f),paint); shell.transform.SetParent(root.transform); shell.transform.localPosition=new Vector3(0,.25f,0);
-            var cabin=MakeCube("Cabin",new Vector3(0,.7f,-.25f),new Vector3(1.5f,.7f,2f),new Color(.08f,.13f,.17f)); cabin.transform.SetParent(root.transform); cabin.transform.localPosition=new Vector3(0,.7f,-.25f);
+            Vector3 shellSize = style==0 ? new Vector3(1.8f,.55f,4f) : new Vector3(1.92f,.48f,3.72f);
+            var shell=MakeCube("Body shell",new Vector3(0,.25f,0),shellSize,paint); shell.transform.SetParent(root.transform); shell.transform.localPosition=new Vector3(0,.25f,0);
+            Vector3 cabinSize = style==0 ? new Vector3(1.5f,.7f,2f) : new Vector3(1.58f,.62f,1.62f);
+            var cabin=MakeCube("Cabin",new Vector3(0,.7f,style==0?-.25f:-.42f),cabinSize,new Color(.08f,.13f,.17f)); cabin.transform.SetParent(root.transform); cabin.transform.localPosition=new Vector3(0,.7f,style==0?-.25f:-.42f);
+            if(style==1)
+            {
+                var wing=MakeCube("Rally rear wing",Vector3.zero,new Vector3(1.65f,.12f,.35f),Color.black); wing.transform.SetParent(root.transform); wing.transform.localPosition=new Vector3(0,.88f,-1.72f);
+                var hood=MakeCube("Rally hood scoop",Vector3.zero,new Vector3(.62f,.16f,.72f),new Color(.12f,.12f,.13f)); hood.transform.SetParent(root.transform); hood.transform.localPosition=new Vector3(0,.61f,.82f);
+            }
             return root;
         }
         void BuildUI()
