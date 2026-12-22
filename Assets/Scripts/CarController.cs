@@ -22,7 +22,6 @@ namespace CityDrive
         public float LateralG { get; private set; }
         Rigidbody rb;
         Vector3 previousVelocity;
-        float reverseBlend;
         float manualRatio = 1f;
 
         void Awake()
@@ -56,8 +55,11 @@ namespace CityDrive
             float brake = DrivingInput.Brake && !reverse ? maxBrakeTorque : 0f;
             wheels[0].brakeTorque = wheels[1].brakeTorque = brake;
             wheels[2].brakeTorque = wheels[3].brakeTorque = DrivingInput.Handbrake ? handbrakeTorque : brake;
-            if (DrivingInput.Handbrake) { wheels[2].sidewaysFriction.stiffness = .58f; wheels[3].sidewaysFriction.stiffness = .58f; }
-            else { wheels[2].sidewaysFriction.stiffness = 1.15f; wheels[3].sidewaysFriction.stiffness = 1.15f; }
+            var rearLeftFriction = wheels[2].sidewaysFriction;
+            var rearRightFriction = wheels[3].sidewaysFriction;
+            rearLeftFriction.stiffness = rearRightFriction.stiffness = DrivingInput.Handbrake ? .58f : 1.15f;
+            wheels[2].sidewaysFriction = rearLeftFriction;
+            wheels[3].sidewaysFriction = rearRightFriction;
 
             float wheelRpm = (Mathf.Abs(wheels[2].rpm) + Mathf.Abs(wheels[3].rpm)) * .5f;
             Rpm = Mathf.Clamp(850f + wheelRpm * 8.5f + (DrivingInput.Throttle ? 1100f : 0f), 800f, 7200f);
