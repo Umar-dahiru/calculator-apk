@@ -32,7 +32,7 @@ func _physics_process(delta: float) -> void:
 	_horizontal_velocity = _horizontal_velocity.move_toward(target_velocity, rate * delta)
 	if handbrake:
 		_horizontal_velocity *= 1.0 - handbrake_strength * delta
-	var steering_factor := clamp(current_speed / 5.0, 0.0, 1.0)
+	var steering_factor: float = clampf(current_speed / 5.0, 0.0, 1.0)
 	if reverse:
 		steering_factor = -steering_factor
 	rotate_y(-steer * steering_rate * steering_factor * delta)
@@ -44,7 +44,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -0.2
 	move_and_slide()
 	speed_kmh = _horizontal_velocity.length() * 3.6
-	rpm = clamp(850.0 + speed_kmh * 75.0 + (1100.0 if throttle else 0.0), 800.0, 7200.0)
+	rpm = clampf(850.0 + speed_kmh * 75.0 + (1100.0 if throttle else 0.0), 800.0, 7200.0)
 	if automatic:
 		gear = -1 if reverse else clampi(1 + int(speed_kmh / 38.0), 1, 5)
 	else:
