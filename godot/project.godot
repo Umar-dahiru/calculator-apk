@@ -24,3 +24,6 @@ environment/defaults/default_clear_color=Color(0.42, 0.62, 0.78, 1)
 3d/default_gravity=9.8
 
 [application/run]
+
+[rendering]
+textures/vram_compression/import_etc2_astc=true
