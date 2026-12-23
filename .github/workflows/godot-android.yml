@@ -73,7 +73,7 @@ jobs:
           chmod +x "$GODOT_BIN"
           "$GODOT_BIN" --headless --path godot --editor --quit
           mkdir -p godot/build
-          "$GODOT_BIN" --headless --path godot --export-debug "Android" godot/build/CityDrive3D.apk
+          "$GODOT_BIN" --headless --path godot --export-debug "Android" build/CityDrive3D.apk
 
       - name: Verify APK
         run: |
