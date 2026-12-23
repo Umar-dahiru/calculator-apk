@@ -7,6 +7,7 @@ const GRASS := Color(0.20, 0.32, 0.22)
 enum DriveMode { FREE_DRIVE, PARKING, RACE }
 var car: CityDriveCar
 var camera: Camera3D
+var camera_view := 0
 var mode := DriveMode.FREE_DRIVE
 var mode_time := 0.0
 var checkpoint_index := 0
@@ -20,7 +21,7 @@ var mode_label: Label
 var timer_label: Label
 var touch := {"left": false, "right": false, "accel": false, "brake": false, "handbrake": false}
 var traffic: Array[Node3D] = []
-var traffic_distance := [0.0, 68.0, 142.0]
+var traffic_distance := [0.0, 68.0, 142.0, 214.0]
 
 func _ready() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -238,19 +239,14 @@ func _add_action_button(parent: Control, caption: String, x: float, y: float, w:
 func _update_camera(delta: float) -> void:
 	if camera == null or car == null:
 		return
-	var desired := car.global_position + car.global_basis * Vector3(0, 5.2, 9.4)
+	var offsets := [Vector3(0, 5.2, 9.4), Vector3(0, 1.5, -1.0), Vector3(0, 1.15, -0.18)]
+	var desired := car.global_position + car.global_basis * offsets[camera_view]
 	camera.global_position = camera.global_position.lerp(desired, clampf(delta * 5.0, 0.0, 1.0))
-	camera.look_at(car.global_position + Vector3(0, 1.0, 0), Vector3.UP)
+	var look_distance := 18.0 if camera_view == 1 else (22.0 if camera_view == 2 else 5.0)
+	camera.look_at(car.global_position - car.global_basis.z * look_distance + Vector3(0, 1.0, 0), Vector3.UP)
 
 func _cycle_camera() -> void:
-	# The camera cycles through three practical offsets.
-	var offset := camera.position
-	if offset.y > 4.0:
-		camera.position = Vector3(0, 1.5, -1.0)
-	elif offset.z < -0.5:
-		camera.position = Vector3(0, 1.15, -0.18)
-	else:
-		camera.position = Vector3(0, 5.2, 9.4)
+	camera_view = (camera_view + 1) % 3
 
 func _cycle_mode() -> void:
 	_set_mode((mode + 1) % 3)
@@ -268,8 +264,10 @@ func _set_mode(next_mode: int) -> void:
 	info_label.text = "Explore the city" if mode == DriveMode.FREE_DRIVE else ("Find the green parking bay" if mode == DriveMode.PARKING else "Drive through all checkpoints")
 
 func _finish_mode(message: String) -> void:
+	mode = DriveMode.FREE_DRIVE
+	mode_time = 0.0
+	touch = {"left": false, "right": false, "accel": false, "brake": false, "handbrake": false}
 	info_label.text = message
-	_set_mode(DriveMode.FREE_DRIVE)
 
 func _change_car() -> void:
 	for child in car.get_children():
@@ -312,7 +310,7 @@ func _add_tree(p: Vector3) -> void:
 	add_child(crown)
 
 func _add_box(label: String, pos: Vector3, size: Vector3, color: Color, solid: bool) -> Node3D:
-	var root := StaticBody3D.new() if solid else Node3D.new()
+	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
 	root.name = label
 	root.position = pos
 	var visual := MeshInstance3D.new()
