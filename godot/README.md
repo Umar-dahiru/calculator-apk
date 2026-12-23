@@ -12,7 +12,7 @@ This is the Godot 4 port of the City Drive 3D mobile driving prototype. The orig
 - Landscape Android orientation and ARM64 Android export preset.
 
 ## Build
-The GitHub Actions workflow `.github/workflows/godot-android.yml` downloads the official Godot editor and matching export templates, installs Android SDK tools, and exports a debug-installable APK. No Unity license is needed.
+The GitHub Actions workflow `.github/workflows/godot-android.yml` uses the current Android command-line tools action and downloads the official Godot editor and matching export templates, installs Android SDK tools, and exports a debug-installable APK. No Unity license is needed.
 
 Run it from GitHub Actions → **Godot Android APK** → **Run workflow**. The artifact is named `city-drive-godot-android-apk`.
 
