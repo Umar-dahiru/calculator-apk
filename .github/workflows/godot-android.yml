@@ -73,15 +73,25 @@ jobs:
           chmod +x "$GODOT_BIN"
           "$GODOT_BIN" --headless --path godot --editor --quit
           mkdir -p godot/build
+          "$GODOT_BIN" --headless --path godot --quit-after 12 2>&1 | tee /tmp/city-drive-smoke.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load" /tmp/city-drive-smoke.log; then
+            echo "Godot scene smoke test reported an error."
+            exit 1
+          fi
           "$GODOT_BIN" --headless --path godot --export-debug "Android" build/CityDrive3D.apk
 
-      - name: Verify APK
+      - name: Verify APK architectures and package metadata
+        shell: bash
         run: |
-          test -s godot/build/CityDrive3D.apk
-          file godot/build/CityDrive3D.apk
-          unzip -l godot/build/CityDrive3D.apk | grep -E 'lib/(armeabi-v7a|arm64-v8a)/.*\.so'
-          unzip -l godot/build/CityDrive3D.apk | grep -q 'lib/armeabi-v7a/'
-          unzip -l godot/build/CityDrive3D.apk | grep -q 'lib/arm64-v8a/'
+          set -euo pipefail
+          APK="godot/build/CityDrive3D.apk"
+          test -s "$APK"
+          file "$APK"
+          unzip -l "$APK" | grep -E 'lib/(armeabi-v7a|arm64-v8a)/.*\.so'
+          unzip -l "$APK" | grep -q 'lib/armeabi-v7a/'
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/'
+          unzip -l "$APK" | grep -q 'AndroidManifest.xml'
+          echo "Verified ARMv7 + ARM64 APK: $(stat -c%s "$APK") bytes"
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4

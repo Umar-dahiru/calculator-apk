@@ -1,20 +1,29 @@
-# City Drive 3D — Godot Port
+# City Drive 3D — Godot 4 Android project
 
-This is the Godot 4 port of the City Drive 3D mobile driving prototype. The original Unity project remains on the same branch as a reference and is not deleted.
+This branch contains a mobile-first 3D driving prototype built with Godot 4.4.1. The original calculator app remains unchanged on `main`.
 
-## Current Godot implementation
-- Procedurally generated 3D city blocks, roads, lane markings, trees, parking bay and race markers.
-- Arcade 3D car controller with acceleration, braking, reverse, steering, handbrake, RPM and automatic/manual transmission state.
-- Touchscreen driving controls plus keyboard controls for desktop testing.
-- Chase camera and camera-view cycling controls.
-- Free Drive, timed Parking and checkpoint Race modes.
-- Basic loop traffic and selectable car paint/body presentation.
-- Landscape Android orientation and ARM64 Android export preset.
+## Current city and driving features
 
-## Build
-The GitHub Actions workflow `.github/workflows/godot-android.yml` also installs the Android Gradle build template into `godot/android/build` before export. The workflow uses the current Android command-line tools action and downloads the official Godot editor and matching export templates, installs Android SDK tools, and exports a debug-installable APK. No Unity license is needed.
+- Sensor-based landscape orientation for both landscape directions.
+- Open-city district with a road grid, intersections, lane markings, zebra crossings, sidewalks and street lighting.
+- Procedural low-poly buildings with repeated windows and façade variation.
+- A dedicated market street with shop signs, storefront windows, awnings, market canopies, counters, produce crates and street furniture.
+- Lightweight animated pedestrians and looping city traffic.
+- Detailed procedural vehicle meshes with wheels, windows, lights and bumpers.
+- Smoother acceleration, coasting, braking, reverse, handbrake drift and speed-sensitive steering.
+- Touch driving controls, chase/hood/cockpit views, Free Drive, Parking and checkpoint Race modes.
+- Compatibility renderer and both Android ARMv7 and ARM64 ABIs.
 
-Run it from GitHub Actions → **Godot Android APK** → **Run workflow**. The artifact is named `city-drive-godot-android-apk`.
+## Android build
 
-## Important status
-This is an initial playable port, not a finished commercial-grade driving game. It still needs a successful CI export, runtime validation, real-device testing, and refinement of vehicle physics, camera views, minimap, audio and visual assets. APK availability must only be claimed after the workflow succeeds and the artifact is verified.
+GitHub Actions workflow: `.github/workflows/godot-android.yml`
+
+The workflow installs the Godot Android build template, validates the project, exports an APK, checks that both `armeabi-v7a` and `arm64-v8a` native libraries are present, and uploads the artifact `city-drive-godot-android-apk`.
+
+## Scope and performance
+
+This is an original mobile-friendly city-driving game inspired by broad open-world design ideas. It does not use GTA models, textures, maps, characters, branding or other proprietary assets. The environment is procedurally generated from lightweight geometry, not a photorealistic AAA asset pack. The target is a stable, readable 3D city on entry-level Android hardware; performance and visual quality still require testing on the target phone.
+
+## Known validation boundary
+
+A successful Android export proves that the APK was produced and contains the requested native architectures. It does not prove that every scene behaves correctly on a physical phone. Device launch, frame rate, touch input, orientation and thermal performance must be confirmed on the handset.
