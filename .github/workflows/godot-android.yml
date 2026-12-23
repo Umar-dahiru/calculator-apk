@@ -87,11 +87,16 @@ jobs:
           APK="godot/build/CityDrive3D.apk"
           test -s "$APK"
           file "$APK"
-          unzip -l "$APK" | grep -E 'lib/(armeabi-v7a|arm64-v8a)/.*\.so'
-          unzip -l "$APK" | grep -q 'lib/armeabi-v7a/'
-          unzip -l "$APK" | grep -q 'lib/arm64-v8a/'
+          unzip -l "$APK" | grep -q 'lib/armeabi-v7a/libgodot_android.so'
+          if unzip -l "$APK" | grep -q 'lib/arm64-v8a/'; then
+            echo "Unexpected ARM64 libraries in ARMv7-only APK."
+            exit 1
+          fi
           unzip -l "$APK" | grep -q 'AndroidManifest.xml'
-          echo "Verified ARMv7 + ARM64 APK: $(stat -c%s "$APK") bytes"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/34.0.0/zipalign" -c -v 4 "$APK"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK" | grep -E 'package:|sdkVersion:'
+          echo "Verified signed ARMv7 APK: $(stat -c%s "$APK") bytes"
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
