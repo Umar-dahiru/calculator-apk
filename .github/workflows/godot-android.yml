@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build-android:
-    name: Export Android ARM64 APK
+    name: Export Android ARMv7 and ARM64 APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -79,7 +79,9 @@ jobs:
         run: |
           test -s godot/build/CityDrive3D.apk
           file godot/build/CityDrive3D.apk
-          unzip -l godot/build/CityDrive3D.apk | grep -E 'lib/arm64-v8a/.*\.so'
+          unzip -l godot/build/CityDrive3D.apk | grep -E 'lib/(armeabi-v7a|arm64-v8a)/.*\.so'
+          unzip -l godot/build/CityDrive3D.apk | grep -q 'lib/armeabi-v7a/'
+          unzip -l godot/build/CityDrive3D.apk | grep -q 'lib/arm64-v8a/'
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
