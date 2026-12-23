@@ -47,6 +47,14 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
 
+      - name: Install Godot Android build template into project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p godot/android/build
+          unzip -q "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip" -d godot/android/build
+          test -f godot/android/build/build.gradle
+
       - name: Configure Godot Android SDK paths
         run: |
           mkdir -p "$HOME/.config/godot"
