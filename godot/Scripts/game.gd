@@ -240,7 +240,7 @@ func _update_camera(delta: float) -> void:
 	if camera == null or car == null:
 		return
 	var offsets := [Vector3(0, 5.2, 9.4), Vector3(0, 1.5, -1.0), Vector3(0, 1.15, -0.18)]
-	var desired := car.global_position + car.global_basis * offsets[camera_view]
+	var desired: Vector3 = car.global_position + car.global_basis * offsets[camera_view]
 	camera.global_position = camera.global_position.lerp(desired, clampf(delta * 5.0, 0.0, 1.0))
 	var look_distance := 18.0 if camera_view == 1 else (22.0 if camera_view == 2 else 5.0)
 	camera.look_at(car.global_position - car.global_basis.z * look_distance + Vector3(0, 1.0, 0), Vector3.UP)
