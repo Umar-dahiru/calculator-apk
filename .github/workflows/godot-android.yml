@@ -1,0 +1,80 @@
+name: Godot Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [godot-car-game]
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Export Android ARM64 APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Download Godot 4.4.1 editor and export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/godot" "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          curl -L --fail https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o "$HOME/godot/editor.zip"
+          unzip -q "$HOME/godot/editor.zip" -d "$HOME/godot"
+          curl -L --fail https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -o "$HOME/godot/templates.tpz"
+          unzip -q "$HOME/godot/templates.tpz" -d "$HOME/godot/templates"
+          cp "$HOME/godot/templates/templates/"* "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          echo "$HOME/godot" >> "$GITHUB_PATH"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+
+      - name: Configure Godot Android SDK paths
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
+      - name: Validate project and export APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_BIN="$(find "$HOME/godot" -maxdepth 1 -type f -name 'Godot*' | head -n 1)"
+          chmod +x "$GODOT_BIN"
+          "$GODOT_BIN" --headless --path godot --editor --quit
+          mkdir -p godot/build
+          "$GODOT_BIN" --headless --path godot --export-debug "Android" godot/build/CityDrive3D.apk
+
+      - name: Verify APK
+        run: |
+          test -s godot/build/CityDrive3D.apk
+          file godot/build/CityDrive3D.apk
+          unzip -l godot/build/CityDrive3D.apk | grep -E 'lib/arm64-v8a/.*\.so'
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: city-drive-godot-android-apk
+          path: godot/build/CityDrive3D.apk
+          if-no-files-found: error
+          retention-days: 30
