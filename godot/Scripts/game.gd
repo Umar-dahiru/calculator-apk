@@ -437,8 +437,8 @@ func _add_traffic_signal(at: Vector3, facing: float) -> void:
 	var signal_node := Node3D.new()
 	signal_node.position = at
 	signal_node.rotation.y = facing
-	_add_child_cylinder(signal, 0.10, 0.12, 4.8, Vector3(0, 2.4, 0), Color(0.16, 0.17, 0.18))
-	_add_child_box(signal, Vector3(0.85, 1.75, 0.42), Vector3(0, 4.0, -0.25), Color(0.07, 0.08, 0.08))
+	_add_child_cylinder(signal_node, 0.10, 0.12, 4.8, Vector3(0, 2.4, 0), Color(0.16, 0.17, 0.18))
+	_add_child_box(signal_node, Vector3(0.85, 1.75, 0.42), Vector3(0, 4.0, -0.25), Color(0.07, 0.08, 0.08))
 	var light_colors: Array[Color] = [Color(0.92, 0.08, 0.06), Color(0.96, 0.61, 0.04), Color(0.08, 0.76, 0.20)]
 	for i in range(3):
 		var bulb := MeshInstance3D.new()
