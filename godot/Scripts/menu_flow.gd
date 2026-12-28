@@ -18,7 +18,7 @@ var start_button: Button
 var tip_label: Label
 var load_elapsed := 0.0
 var tip_elapsed := 0.0
-var tip_index := 0
+var tip_index := 2 # briefing starts with tips 3-5; manager owns the first brake/creep tips
 var tips: Array[String] = []
 var calibration_stage := 0
 var axis_rest := 0.0
