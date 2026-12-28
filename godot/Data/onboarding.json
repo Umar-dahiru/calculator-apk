@@ -6,7 +6,6 @@
       "category": "first_launch_controls",
       "text": "Hold the brake to shift from P to D.",
       "triggers": [
-        "first_launch",
         "controls",
         "gear_select",
         "brake_interlock",
