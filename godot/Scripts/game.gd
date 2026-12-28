@@ -85,7 +85,7 @@ func _process(delta: float) -> void:
 
 	speed_label.text = "%03d KM/H" % roundi(car.speed_kmh)
 	rpm_label.text = "RPM %04d" % roundi(car.rpm)
-	gear_label.text = "R" if car.gear == -1 else str(car.gear)
+	gear_label.text = car.selector + (" %d" % car.gear if car.selector in ["D", "R"] else "")
 	mode_label.text = ["FREE DRIVE", "PARKING", "RACE"][mode]
 
 	if mode != DriveMode.FREE_DRIVE:
@@ -728,6 +728,18 @@ func _make_vehicle_mesh(paint: Color) -> Node3D:
 	_add_child_box(root, Vector3(1.50, 0.16, 0.12), Vector3(0, 0.88, 0.90), Color(0.17, 0.20, 0.22))
 	_add_child_box(root, Vector3(1.42, 0.10, 0.10), Vector3(0, 0.76, -1.05), Color(0.12, 0.24, 0.31))
 	_add_child_box(root, Vector3(1.42, 0.10, 0.10), Vector3(0, 0.76, 0.86), Color(0.12, 0.24, 0.31))
+	var cockpit_wheel := MeshInstance3D.new()
+	cockpit_wheel.name = "CockpitSteeringWheel"
+	var wheel_mesh := TorusMesh.new()
+	wheel_mesh.inner_radius = 0.235
+	wheel_mesh.outer_radius = 0.285
+	wheel_mesh.rings = 24
+	wheel_mesh.ring_segments = 12
+	cockpit_wheel.mesh = wheel_mesh
+	cockpit_wheel.position = Vector3(0, 0.98, -0.78)
+	cockpit_wheel.rotation.x = PI * 0.5
+	cockpit_wheel.material_override = _material(Color(0.045, 0.055, 0.065))
+	root.add_child(cockpit_wheel)
 
 	_add_child_box(root, Vector3(1.92, 0.18, 0.24), Vector3(0, 0.20, -2.06), Color(0.16, 0.17, 0.18))
 	_add_child_box(root, Vector3(1.92, 0.18, 0.24), Vector3(0, 0.20, 2.06), Color(0.16, 0.17, 0.18))
@@ -863,6 +875,8 @@ func _update_camera(delta: float) -> void:
 		for item in car_visual.get_children():
 			if item is Node3D and item.name == "WheelPivot":
 				item.rotate_object_local(Vector3.RIGHT, delta * car.speed_kmh * 0.035)
+			elif item is MeshInstance3D and item.name == "CockpitSteeringWheel":
+				item.rotation.z = lerpf(item.rotation.z, -car.steer * 0.72, clampf(delta * 9.0, 0.0, 1.0))
 
 func _select_gear(value: String) -> void:
 	if car.select_gear(value):
