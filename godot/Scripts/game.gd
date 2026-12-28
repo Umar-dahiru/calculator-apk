@@ -157,6 +157,15 @@ func _on_driving_started(settings: Dictionary) -> void:
 	steering_inverted = bool(settings.get("invert", false))
 	var compound := str(settings.get("tyres", "Road"))
 	car.tyre_compound_grip = 1.12 if compound == "Sport" else (0.92 if compound == "Wet" else 1.0)
+	var paint_name := str(settings.get("paint", "Midnight Blue"))
+	var paint := Color(0.045, 0.12, 0.30) if paint_name == "Midnight Blue" else (Color(0.12, 0.14, 0.17) if paint_name == "Graphite" else (Color(0.82, 0.84, 0.82) if paint_name == "Pearl White" else Color(0.55, 0.035, 0.025)))
+	if car_visual != null: car_visual.queue_free()
+	car_visual = _make_vehicle_mesh(paint)
+	car_visual.name = "PlayerVehicleVisual"
+	car.add_child(car_visual)
+	var traffic_setting := str(settings.get("traffic", "Medium"))
+	for i in range(traffic.size()):
+		traffic[i].visible = traffic_setting != "Low" or i < 2
 	car.wet_surface = str(settings.get("weather", "Clear")) == "Rain"
 	if world_environment != null:
 		world_environment.environment.background_mode = Environment.BG_SKY if bool(settings.get("sky", true)) else Environment.BG_COLOR
@@ -833,6 +842,8 @@ func _build_hud() -> void:
 	_add_action_button(panel, "R", 0.285, 0.30, 0.045, 0.075, func(): _select_gear("R"))
 	_add_action_button(panel, "N", 0.335, 0.30, 0.045, 0.075, func(): _select_gear("N"))
 	_add_action_button(panel, "D", 0.385, 0.30, 0.045, 0.075, func(): _select_gear("D"))
+	_add_action_button(panel, "−", 0.44, 0.30, 0.045, 0.075, func(): car.shift_gear(-1))
+	_add_action_button(panel, "+", 0.49, 0.30, 0.045, 0.075, func(): car.shift_gear(1))
 
 func _label(parent: Control, caption: String, ax: float, ay: float, aw: float, ah: float, size: int) -> Label:
 	var label := Label.new()
