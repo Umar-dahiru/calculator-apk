@@ -245,7 +245,7 @@ func _build_environment() -> void:
 		environment.volumetric_fog_enabled = true
 		environment.volumetric_fog_density = 0.008
 		var cloud := FogVolume.new()
-		cloud.shape = FogVolume.SHAPE_ELLIPSOID
+		cloud.shape = 0 # FogVolume ellipsoid shape enum value in Godot 4.4
 		cloud.size = Vector3(180, 18, 180)
 		cloud.position = Vector3(0, 62, 0)
 		var cloud_material := FogMaterial.new()
