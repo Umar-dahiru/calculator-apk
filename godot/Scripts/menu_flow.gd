@@ -232,7 +232,7 @@ func _briefing() -> void:
 
 func _next_tip() -> String:
 	if tips.is_empty(): return "Smooth steering and progressive braking make the car easier to control."
-	var value := tips[tip_index % tips.size()]
+	var value := tips[tip_index % mini(3, tips.size())]
 	tip_index += 1
 	return value
 
