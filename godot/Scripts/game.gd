@@ -62,6 +62,7 @@ func _ready() -> void:
 	if OS.get_name() == "Android":
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 	rng.seed = 20261223
+	_play_boot_engine_sting()
 	_build_world()
 	_build_player()
 	_build_hud()
@@ -71,6 +72,28 @@ func _ready() -> void:
 	menu_flow = MenuFlowScript.new()
 	menu_flow.driving_started.connect(_on_driving_started)
 	add_child(menu_flow)
+
+func _play_boot_engine_sting() -> void:
+	# Short synthetic engine-rev sting while the brand screen is visible.
+	var sample_rate := 22050
+	var sample_count := int(sample_rate * 0.72)
+	var bytes := PackedByteArray()
+	bytes.resize(sample_count * 2)
+	for i in range(sample_count):
+		var t := float(i) / float(sample_rate)
+		var frequency := lerpf(58.0, 178.0, t / 0.72)
+		var envelope := sin(PI * t / 0.72) * 0.52
+		var sample := sin(TAU * frequency * t) * envelope
+		bytes.encode_s16(i * 2, int(sample * 19000.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sample_rate
+	wav.data = bytes
+	var player := AudioStreamPlayer.new()
+	player.stream = wav
+	player.finished.connect(player.queue_free)
+	add_child(player)
+	player.play()
 
 func _process(delta: float) -> void:
 	if car == null:
