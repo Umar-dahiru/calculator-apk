@@ -18,7 +18,7 @@ var start_button: Button
 var tip_label: Label
 var load_elapsed := 0.0
 var tip_elapsed := 0.0
-var tip_index := 2 # briefing starts with tips 3-5; manager owns the first brake/creep tips
+var tip_index := 0
 var tips: Array[String] = []
 var calibration_stage := 0
 var axis_rest := 0.0
@@ -232,7 +232,7 @@ func _briefing() -> void:
 
 func _next_tip() -> String:
 	if tips.is_empty(): return "Smooth steering and progressive braking make the car easier to control."
-	var value := tips[tip_index % mini(3, tips.size())]
+	var value := tips[2 + (tip_index % mini(3, tips.size() - 2))]
 	tip_index += 1
 	return value
 
