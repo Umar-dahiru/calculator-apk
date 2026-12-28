@@ -47,7 +47,7 @@ func _ready() -> void:
 	linear_damp = 0.015
 	angular_damp = 1.8
 	can_sleep = false
-	continuous_cd = RigidBody3D.CCD_MODE_CAST_SHAPE
+	continuous_cd = true
 
 func _physics_process(delta: float) -> void:
 	_smooth_steer = move_toward(_smooth_steer, steer, delta * (4.5 + absf(speed_kmh) * 0.025))
@@ -149,8 +149,8 @@ func _apply_tyre_forces(delta: float) -> void:
 		var contact_velocity := linear_velocity + angular_velocity.cross(arm)
 		var longitudinal_speed := contact_velocity.dot(wheel_forward)
 		var lateral_speed := contact_velocity.dot(wheel_right)
-		var slip_ratio := (_wheel_omega[i] * wheel_radius - longitudinal_speed) / maxf(absf(longitudinal_speed), 2.0)
-		var slip_angle := atan2(lateral_speed, maxf(absf(longitudinal_speed), 1.0))
+		var slip_ratio: float = (_wheel_omega[i] * wheel_radius - longitudinal_speed) / maxf(absf(longitudinal_speed), 2.0)
+		var slip_angle: float = atan2(lateral_speed, maxf(absf(longitudinal_speed), 1.0))
 		var axle_load := front_load * 0.5 if i < 2 else rear_load * 0.5
 		var max_force := mu * axle_load
 		var long_force := clampf(slip_ratio * LONG_STIFFNESS, -max_force, max_force)
