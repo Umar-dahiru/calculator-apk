@@ -245,7 +245,7 @@ func _build_environment() -> void:
 		environment.volumetric_fog_enabled = true
 		environment.volumetric_fog_density = 0.008
 		var cloud := FogVolume.new()
-		cloud.shape = FogVolume.FOG_VOLUME_SHAPE_ELLIPSOID
+		cloud.shape = FogVolume.SHAPE_ELLIPSOID
 		cloud.size = Vector3(180, 18, 180)
 		cloud.position = Vector3(0, 62, 0)
 		var cloud_material := FogMaterial.new()
