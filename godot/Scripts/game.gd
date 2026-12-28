@@ -28,6 +28,9 @@ var world_environment: WorldEnvironment
 var sun_light: DirectionalLight3D
 var route_probes: Array[ReflectionProbe] = []
 var day_phase := 0.42
+var _last_throttle_input := false
+var _last_brake_input := false
+var _last_abs_state := false
 var mode := DriveMode.FREE_DRIVE
 var mode_time := 0.0
 var checkpoint_index := 0
@@ -145,6 +148,12 @@ func _physics_process(_delta: float) -> void:
 	car.throttle = bool(touch.get("accel", false)) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
 	car.brake = bool(touch.get("brake", false)) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
 	car.handbrake = bool(touch.get("handbrake", false)) or Input.is_key_pressed(KEY_SPACE)
+	if car.throttle and not _last_throttle_input: onboarding.trigger("acceleration")
+	if car.brake and not _last_brake_input: onboarding.trigger("braking")
+	if car.abs_active and not _last_abs_state: onboarding.trigger("abs")
+	_last_throttle_input = car.throttle
+	_last_brake_input = car.brake
+	_last_abs_state = car.abs_active
 
 func _on_driving_started(settings: Dictionary) -> void:
 	session_ready = true
@@ -167,6 +176,9 @@ func _on_driving_started(settings: Dictionary) -> void:
 	for i in range(traffic.size()):
 		traffic[i].visible = traffic_setting != "Low" or i < 2
 	car.wet_surface = str(settings.get("weather", "Clear")) == "Rain"
+	if car.wet_surface: onboarding.trigger("wet_road")
+	if bool(settings.get("ssr", true)): onboarding.trigger("reflection")
+	onboarding.trigger("city")
 	if world_environment != null:
 		world_environment.environment.background_mode = Environment.BG_SKY if bool(settings.get("sky", true)) else Environment.BG_COLOR
 		world_environment.environment.ssr_enabled = bool(settings.get("ssr", true))
@@ -954,6 +966,7 @@ func _update_day_cycle(delta: float) -> void:
 	world_environment.environment.ambient_light_energy = lerpf(0.12, 0.9, daylight)
 
 func _cycle_camera() -> void:
+	onboarding.trigger("camera")
 	camera_view = (camera_view + 1) % 3
 
 func _cycle_mode() -> void:
