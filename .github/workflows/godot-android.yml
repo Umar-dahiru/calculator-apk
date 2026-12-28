@@ -80,6 +80,35 @@ jobs:
           fi
           "$GODOT_BIN" --headless --path godot --export-debug "Android" build/CityDrive3D.apk
 
+      - name: Check realism feature manifest and hard-gate wiring
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("godot/Data/onboarding.json").read_text())
+          tips = data["tips"]
+          assert len(tips) == 100, f"expected 100 tips, found {len(tips)}"
+          assert sorted(item["id"] for item in tips) == list(range(1, 101))
+          assert all(item.get("triggers") and item.get("text") for item in tips)
+          game = Path("godot/Scripts/game.gd").read_text()
+          car = Path("godot/Scripts/car_controller.gd").read_text()
+          menu = Path("godot/Scripts/menu_flow.gd").read_text()
+          tutorial = Path("godot/Scripts/onboarding_manager.gd").read_text()
+          shader = Path("godot/Shaders/facade_pbr.gdshader").read_text()
+          for name in ["_boot", "_main_menu", "_profile", "_graphics", "_controls", "_car", "_route", "_briefing"]:
+              assert f"func {name}(" in menu, f"missing screen: {name}"
+          for token in ["ProceduralSkyMaterial", "ReflectionProbe.UPDATE_ALWAYS", "MultiMeshInstance3D", "_facade_material"]:
+              assert token in game, f"missing rendering/architecture feature: {token}"
+          for token in ["RigidBody3D", "select_gear", "ABS_SLIP_LIMIT", "_engine_torque", "wheel_radius", "final_drive"]:
+              assert token in car, f"missing vehicle physics feature: {token}"
+          assert "brake_interlock" in tutorial and "user://onboarding_seen.cfg" in tutorial
+          assert "NORMAL_MAP" in shader and "METALLIC" in shader and "ROUGHNESS" in shader
+          assert "steering_changed" in Path("godot/Scripts/steering_wheel_control.gd").read_text()
+          print("Realism feature manifest checks passed (100 tips, 8 screens, physics and rendering hooks).")
+          PY
+
       - name: Verify APK architectures and package metadata
         shell: bash
         run: |
