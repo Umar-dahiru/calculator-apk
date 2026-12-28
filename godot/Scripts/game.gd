@@ -1,6 +1,9 @@
 extends Node3D
 
 const CarScript = preload("res://Scripts/car_controller.gd")
+const MenuFlowScript = preload("res://Scripts/menu_flow.gd")
+const OnboardingScript = preload("res://Scripts/onboarding_manager.gd")
+const SteeringWheelScript = preload("res://Scripts/steering_wheel_control.gd")
 const ROAD := Color(0.105, 0.115, 0.13)
 const GRASS := Color(0.16, 0.28, 0.19)
 const SIDEWALK := Color(0.48, 0.49, 0.47)
@@ -11,7 +14,20 @@ enum DriveMode { FREE_DRIVE, PARKING, RACE }
 var car: CityDriveCar
 var car_visual: Node3D
 var camera: Camera3D
-var camera_view := 0
+var camera_view := 2
+var session_ready := false
+var hud_layer: CanvasLayer
+var onboarding: CityDriveOnboarding
+var menu_flow: CityDriveMenuFlow
+var steering_wheel: CityDriveSteeringWheel
+var configured_steering_axis := -1
+var configured_steering_device := 0
+var steering_deadzone := 0.08
+var steering_inverted := false
+var world_environment: WorldEnvironment
+var sun_light: DirectionalLight3D
+var route_probes: Array[ReflectionProbe] = []
+var day_phase := 0.42
 var mode := DriveMode.FREE_DRIVE
 var mode_time := 0.0
 var checkpoint_index := 0
@@ -50,12 +66,18 @@ func _ready() -> void:
 	_build_player()
 	_build_hud()
 	_set_mode(DriveMode.FREE_DRIVE)
+	onboarding = OnboardingScript.new()
+	add_child(onboarding)
+	menu_flow = MenuFlowScript.new()
+	menu_flow.driving_started.connect(_on_driving_started)
+	add_child(menu_flow)
 
 func _process(delta: float) -> void:
 	if car == null:
 		return
 
 	_update_camera(delta)
+	_update_day_cycle(delta)
 	_update_pedestrians(delta)
 	for i in range(traffic.size()):
 		traffic_distance[i] = fposmod(traffic_distance[i] + delta * traffic_speed[i], 576.0)
@@ -87,18 +109,44 @@ func _process(delta: float) -> void:
 			info_label.text = "TIME UP - FREE DRIVE"
 
 func _physics_process(_delta: float) -> void:
-	if car == null:
-		return
-	var keyboard_steer := Input.get_axis("ui_left", "ui_right")
-	car.steer = keyboard_steer
-	if bool(touch.get("left", false)):
-		car.steer = -1.0
-	elif bool(touch.get("right", false)):
-		car.steer = 1.0
-
+	if car == null or not session_ready: return
+	var axis_value := 0.0
+	if configured_steering_axis >= 0:
+		axis_value = Input.get_joy_axis(configured_steering_device, configured_steering_axis)
+	elif Input.get_connected_joypads().size() > 0:
+		axis_value = Input.get_joy_axis(Input.get_connected_joypads()[0], JOY_AXIS_LEFT_X)
+	if absf(axis_value) < steering_deadzone: axis_value = 0.0
+	else: axis_value = signf(axis_value) * (absf(axis_value) - steering_deadzone) / (1.0 - steering_deadzone)
+	if steering_inverted: axis_value = -axis_value
+	car.steer = clampf(axis_value + (steering_wheel.steering_value if steering_wheel != null else 0.0), -1.0, 1.0)
 	car.throttle = bool(touch.get("accel", false)) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
 	car.brake = bool(touch.get("brake", false)) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
 	car.handbrake = bool(touch.get("handbrake", false)) or Input.is_key_pressed(KEY_SPACE)
+
+func _on_driving_started(settings: Dictionary) -> void:
+	session_ready = true
+	hud_layer.visible = true
+	camera_view = 2
+	car.automatic = str(settings.get("transmission", "Auto")) == "Auto"
+	configured_steering_axis = int(settings.get("axis", -1))
+	configured_steering_device = int(settings.get("device", 0))
+	steering_deadzone = float(settings.get("deadzone", 0.08))
+	steering_inverted = bool(settings.get("invert", false))
+	var compound := str(settings.get("tyres", "Road"))
+	car.tyre_compound_grip = 1.12 if compound == "Sport" else (0.92 if compound == "Wet" else 1.0)
+	car.wet_surface = str(settings.get("weather", "Clear")) == "Rain"
+	if world_environment != null:
+		world_environment.environment.background_mode = Environment.BG_SKY if bool(settings.get("sky", true)) else Environment.BG_COLOR
+		world_environment.environment.ssr_enabled = bool(settings.get("ssr", true))
+		world_environment.environment.ssao_enabled = str(settings.get("quality", "Balanced")) != "Low"
+	_build_reflection_probes(str(settings.get("probe_density", "Medium")))
+	if str(settings.get("scenario", "Free Roam")) == "Time Trial": _set_mode(DriveMode.RACE)
+	else: _set_mode(DriveMode.FREE_DRIVE)
+	car.select_gear("P")
+	car.brake = true
+	onboarding.trigger("first_launch")
+	if str(settings.get("control_preset", "Touch Wheel")) == "USB Wheel": onboarding.trigger("steering_calibration")
+	elif str(settings.get("control_preset", "Touch Wheel")) == "Gamepad": onboarding.trigger("gamepad")
 
 func _build_world() -> void:
 	_build_environment()
@@ -125,6 +173,7 @@ func _build_world() -> void:
 
 func _build_environment() -> void:
 	var world_env := WorldEnvironment.new()
+	world_environment = world_env
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
@@ -139,6 +188,14 @@ func _build_environment() -> void:
 	environment.ambient_light_color = Color(0.73, 0.78, 0.82)
 	environment.ambient_light_energy = 0.85
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# SSR/SSAO only render on supported Forward+ hardware; probes are the mobile fallback.
+	environment.ssr_enabled = true
+	environment.ssr_max_steps = 64
+	environment.ssr_fade_in = 0.15
+	environment.ssr_fade_out = 2.0
+	environment.ssao_enabled = true
+	environment.ssao_radius = 2.0
+	environment.ssao_intensity = 1.15
 	environment.fog_enabled = true
 	environment.fog_light_color = Color(0.68, 0.76, 0.81)
 	environment.fog_density = 0.0018
@@ -146,11 +203,24 @@ func _build_environment() -> void:
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
+	sun_light = sun
 	sun.rotation_degrees = Vector3(-48, -32, 0)
 	sun.light_energy = 1.15
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.06
 	add_child(sun)
+	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		environment.volumetric_fog_enabled = true
+		environment.volumetric_fog_density = 0.008
+		var cloud := FogVolume.new()
+		cloud.shape = FogVolume.FOG_VOLUME_SHAPE_ELLIPSOID
+		cloud.size = Vector3(180, 18, 180)
+		cloud.position = Vector3(0, 62, 0)
+		var cloud_material := FogMaterial.new()
+		cloud_material.density = 0.035
+		cloud_material.albedo = Color(0.72, 0.78, 0.84)
+		cloud.material = cloud_material
+		add_child(cloud)
 
 func _build_roads() -> void:
 	var road_lines: Array[float] = [-72.0, 0.0, 72.0]
@@ -179,15 +249,22 @@ func _build_roads() -> void:
 
 func _build_city_blocks() -> void:
 	var coords: Array[float] = [-104.0, -48.0, -20.0, 20.0, 48.0, 104.0]
+	var district_noise := FastNoiseLite.new()
+	district_noise.seed = 20261223
+	district_noise.frequency = 0.018
 	for x in coords:
 		for z in coords:
 			if _near_road_corridor(x) or _near_road_corridor(z):
 				continue
 			if absf(z - 52.0) < 17.0:
 				continue
-			var width := rng.randf_range(15.0, 20.0)
-			var depth := rng.randf_range(14.0, 19.0)
-			var height := rng.randf_range(10.0, 29.0)
+			var district_value := district_noise.get_noise_2d(x, z)
+			var width := rng.randf_range(17.0, 23.0)
+			var depth := rng.randf_range(15.0, 22.0)
+			var height := rng.randf_range(8.0, 15.0) if district_value < -0.2 else (rng.randf_range(45.0, 82.0) if district_value > 0.35 else rng.randf_range(18.0, 38.0))
+			if district_value > 0.35:
+				width = rng.randf_range(24.0, 31.0)
+				depth = rng.randf_range(22.0, 29.0)
 			var palette := [
 				Color(0.60, 0.56, 0.48),
 				Color(0.48, 0.52, 0.55),
@@ -203,59 +280,74 @@ func _near_road_corridor(value: float) -> bool:
 	return absf(value) < 10.0 or absf(absf(value) - 72.0) < 12.0
 
 func _create_building(at: Vector3, width: float, depth: float, height: float, tint: Color) -> void:
+	# Reusable level modules are batched: facade panels, corner piers, windows and balconies.
 	var building := StaticBody3D.new()
-	building.name = "City building"
+	building.name = "Procedural facade building"
 	building.position = Vector3(at.x, height * 0.5 - 0.12, at.z)
-
-	var body := MeshInstance3D.new()
-	var body_mesh := BoxMesh.new()
-	body_mesh.size = Vector3(width, height, depth)
-	body.mesh = body_mesh
-	body.material_override = _material(tint)
-	building.add_child(body)
-
 	var collision := CollisionShape3D.new()
-	var collision_shape := BoxShape3D.new()
-	collision_shape.size = Vector3(width, height, depth)
-	collision.shape = collision_shape
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(width, height, depth)
+	collision.shape = shape
 	building.add_child(collision)
-
-	var roof := MeshInstance3D.new()
-	var roof_mesh := BoxMesh.new()
-	roof_mesh.size = Vector3(width + 0.5, 0.3, depth + 0.5)
-	roof.mesh = roof_mesh
-	roof.position.y = height * 0.5 + 0.03
-	roof.material_override = _material(tint.darkened(0.25))
-	building.add_child(roof)
-
-	var window_positions: Array[Vector3] = []
-	var floor_count: int = maxi(1, int(height / 3.8))
-	var column_count: int = maxi(2, int(width / 5.0))
-	for floor_index in range(floor_count):
-		var local_y := -height * 0.5 + 2.25 + float(floor_index) * 3.3
-		if local_y > height * 0.5 - 1.2:
-			continue
-		for column_index in range(column_count):
-			var gap: float = width / float(column_count + 1)
-			var local_x := -width * 0.5 + gap * float(column_index + 1)
-			window_positions.append(Vector3(local_x, local_y, depth * 0.5 + 0.075))
-	_add_window_instances(building, window_positions, Vector3(1.65, 1.25, 0.13), Color(0.10, 0.22, 0.29))
-
+	var floors := maxi(1, int(ceil(height / 3.25)))
+	var floor_h := height / float(floors)
+	var front: Array[Transform3D] = []
+	var sides: Array[Transform3D] = []
+	var corners: Array[Transform3D] = []
+	var balconies: Array[Transform3D] = []
+	var windows: Array[Vector3] = []
 	var side_windows: Array[Vector3] = []
-	for pos in window_positions:
-		side_windows.append(Vector3(width * 0.5 + 0.075, pos.y, -pos.x))
-	_add_window_instances(building, side_windows, Vector3(1.65, 1.25, 0.13), Color(0.12, 0.25, 0.31), PI * 0.5)
-
-	if rng.randf() < 0.28:
-		var balcony := MeshInstance3D.new()
-		var balcony_mesh := BoxMesh.new()
-		balcony_mesh.size = Vector3(width * 0.58, 0.16, 0.8)
-		balcony.mesh = balcony_mesh
-		balcony.position = Vector3(0, 0.15, depth * 0.5 + 0.30)
-		balcony.material_override = _material(Color(0.30, 0.34, 0.34))
-		building.add_child(balcony)
-
+	var columns := maxi(2, int(width / 4.2))
+	var tower := height > 34.0
+	var residential := height < 17.0
+	var facade := _facade_material(tint, 0.18 if tower else 0.08, 0.48 if tower else 0.76)
+	for floor_index in range(floors):
+		var y := -height * 0.5 + floor_h * (float(floor_index) + 0.5)
+		front.append(Transform3D(Basis.IDENTITY, Vector3(0, y, depth * 0.5 - 0.08)))
+		front.append(Transform3D(Basis.IDENTITY, Vector3(0, y, -depth * 0.5 + 0.08)))
+		sides.append(Transform3D(Basis.IDENTITY, Vector3(-width * 0.5 + 0.08, y, 0)))
+		sides.append(Transform3D(Basis.IDENTITY, Vector3(width * 0.5 - 0.08, y, 0)))
+		for cx in [-1.0, 1.0]:
+			for cz in [-1.0, 1.0]:
+				corners.append(Transform3D(Basis.IDENTITY, Vector3(cx * (width * 0.5 - 0.17), y, cz * (depth * 0.5 - 0.17))))
+		for col in range(columns):
+			var x := -width * 0.5 + width / float(columns + 1) * float(col + 1)
+			windows.append(Vector3(x, y, depth * 0.5 + 0.085))
+			side_windows.append(Vector3(width * 0.5 + 0.085, y, -x))
+		if residential and floor_index > 0 and rng.randf() < 0.55:
+			balconies.append(Transform3D(Basis.IDENTITY, Vector3(0, y - 0.72, depth * 0.5 + 0.32)))
+	_add_box_instances(building, Vector3(width - 0.42, floor_h - 0.12, 0.28), front, facade)
+	_add_box_instances(building, Vector3(0.28, floor_h - 0.12, depth - 0.42), sides, facade)
+	_add_box_instances(building, Vector3(0.34, floor_h, 0.34), corners, _material(tint.darkened(0.12)))
+	_add_box_instances(building, Vector3(width * 0.48, 0.14, 0.72), balconies, _material(tint.darkened(0.22)))
+	_add_window_instances(building, windows, Vector3(1.45, 1.55, 0.09), Color(0.16, 0.30, 0.38))
+	_add_window_instances(building, side_windows, Vector3(1.45, 1.55, 0.09), Color(0.13, 0.25, 0.33), PI * 0.5)
+	_add_child_box(building, Vector3(width + 0.22, 0.48, depth + 0.22), Vector3(0, -height * 0.5 + 0.24, 0), tint.darkened(0.22))
+	_add_child_box(building, Vector3(width + 0.55, 0.32, depth + 0.55), Vector3(0, height * 0.5 + 0.04, 0), tint.darkened(0.18))
+	if tower: _add_child_box(building, Vector3(width * 0.34, 1.8, depth * 0.34), Vector3(0, height * 0.5 + 1.1, 0), tint.darkened(0.15))
 	add_child(building)
+
+func _facade_material(tint: Color, metalness: float, roughness: float) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = load("res://Shaders/facade_pbr.gdshader")
+	material.set_shader_parameter("facade_tint", tint)
+	material.set_shader_parameter("facade_metallic", metalness)
+	material.set_shader_parameter("facade_roughness", roughness)
+	return material
+
+func _add_box_instances(parent: Node3D, size: Vector3, transforms: Array[Transform3D], material: Material) -> void:
+	if transforms.is_empty(): return
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = mesh
+	multi.instance_count = transforms.size()
+	for i in range(transforms.size()): multi.set_instance_transform(i, transforms[i])
+	var instance := MultiMeshInstance3D.new()
+	instance.multimesh = multi
+	instance.material_override = material
+	parent.add_child(instance)
 
 func _add_window_instances(parent: Node3D, transforms: Array[Vector3], size: Vector3, tint: Color, rotation_y: float = 0.0) -> void:
 	if transforms.is_empty():
@@ -607,6 +699,12 @@ func _build_player() -> void:
 	car_visual = _make_vehicle_mesh(Color(0.05, 0.24, 0.78))
 	car_visual.name = "PlayerVehicleVisual"
 	car.add_child(car_visual)
+	var moving_probe := ReflectionProbe.new()
+	moving_probe.name = "MovingVehicleReflectionProbe"
+	moving_probe.size = Vector3(46, 24, 46)
+	moving_probe.update_mode = ReflectionProbe.UPDATE_ALWAYS
+	moving_probe.intensity = 1.0
+	car.add_child(moving_probe)
 	add_child(car)
 
 	camera = Camera3D.new()
@@ -669,6 +767,8 @@ func _make_vehicle_mesh(paint: Color) -> Node3D:
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
+	hud_layer = layer
+	hud_layer.visible = false
 	add_child(layer)
 	var panel := Control.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -681,8 +781,12 @@ func _build_hud() -> void:
 	timer_label = _label(panel, "", 0.40, 0.19, 0.20, 0.045, 17)
 	info_label = _label(panel, "CITY MARKET DISTRICT", 0.33, 0.24, 0.34, 0.05, 17)
 
-	_add_hold_button(panel, "◀", "left", 0.035, 0.72, 0.105, 0.22)
-	_add_hold_button(panel, "▶", "right", 0.155, 0.72, 0.105, 0.22)
+	steering_wheel = SteeringWheelScript.new()
+	steering_wheel.anchor_left = 0.025
+	steering_wheel.anchor_top = 0.68
+	steering_wheel.anchor_right = 0.19
+	steering_wheel.anchor_bottom = 0.98
+	panel.add_child(steering_wheel)
 	_add_hold_button(panel, "ACCEL", "accel", 0.865, 0.70, 0.12, 0.25)
 	_add_hold_button(panel, "BRAKE", "brake", 0.725, 0.79, 0.125, 0.16)
 	_add_hold_button(panel, "HANDBRAKE", "handbrake", 0.585, 0.82, 0.125, 0.13)
@@ -690,8 +794,10 @@ func _build_hud() -> void:
 	_add_action_button(panel, "CAM", 0.88, 0.30, 0.09, 0.075, _cycle_camera)
 	_add_action_button(panel, "MODE", 0.035, 0.30, 0.09, 0.075, _cycle_mode)
 	_add_action_button(panel, "CAR", 0.14, 0.30, 0.08, 0.075, _change_car)
-	_add_action_button(panel, "AUTO", 0.235, 0.30, 0.085, 0.075, func(): car.toggle_transmission())
-	_add_action_button(panel, "GEAR +", 0.335, 0.30, 0.09, 0.075, func(): car.shift_gear())
+	_add_action_button(panel, "P", 0.235, 0.30, 0.045, 0.075, func(): _select_gear("P"))
+	_add_action_button(panel, "R", 0.285, 0.30, 0.045, 0.075, func(): _select_gear("R"))
+	_add_action_button(panel, "N", 0.335, 0.30, 0.045, 0.075, func(): _select_gear("N"))
+	_add_action_button(panel, "D", 0.385, 0.30, 0.045, 0.075, func(): _select_gear("D"))
 
 func _label(parent: Control, caption: String, ax: float, ay: float, aw: float, ah: float, size: int) -> Label:
 	var label := Label.new()
@@ -757,6 +863,47 @@ func _update_camera(delta: float) -> void:
 		for item in car_visual.get_children():
 			if item is Node3D and item.name == "WheelPivot":
 				item.rotate_object_local(Vector3.RIGHT, delta * car.speed_kmh * 0.035)
+
+func _select_gear(value: String) -> void:
+	if car.select_gear(value):
+		if value == "D": onboarding.trigger("gear_select")
+	else:
+		info_label.text = "HOLD BRAKE TO SHIFT FROM P"
+		onboarding.trigger("brake_interlock")
+
+func _build_reflection_probes(density: String) -> void:
+	for probe in route_probes:
+		if is_instance_valid(probe): probe.queue_free()
+	route_probes.clear()
+	var count := 0 if density == "Low" else (2 if density == "Medium" else 6)
+	var positions: Array[Vector3] = [Vector3(0, 7, 0), Vector3(0, 7, 64), Vector3(64, 7, 0), Vector3(0, 7, -64), Vector3(-64, 7, 0), Vector3(0, 7, 112)]
+	for i in range(count):
+		var probe := ReflectionProbe.new()
+		probe.name = "DistrictReflectionProbe_%02d" % i
+		probe.position = positions[i]
+		probe.size = Vector3(48, 26, 48)
+		probe.update_mode = ReflectionProbe.UPDATE_ONCE
+		probe.box_projection = true
+		add_child(probe)
+		route_probes.append(probe)
+
+func _update_day_cycle(delta: float) -> void:
+	if world_environment == null or sun_light == null: return
+	day_phase = fposmod(day_phase + delta * 0.00012, 1.0)
+	var solar_angle := day_phase * TAU - PI * 0.5
+	var elevation := sin(solar_angle)
+	var daylight := clampf((elevation + 0.12) / 0.72, 0.0, 1.0)
+	var sky := world_environment.environment.sky.sky_material as ProceduralSkyMaterial
+	if sky != null:
+		sky.sky_top_color = Color(0.055, 0.16, 0.38).lerp(Color(0.16, 0.38, 0.62), daylight)
+		sky.sky_horizon_color = Color(0.13, 0.16, 0.24).lerp(Color(0.72, 0.72, 0.68), daylight)
+		sky.ground_bottom_color = Color(0.018, 0.025, 0.04).lerp(Color(0.18, 0.22, 0.18), daylight)
+		sky.ground_horizon_color = Color(0.08, 0.10, 0.14).lerp(Color(0.57, 0.64, 0.60), daylight)
+	var sun_direction := Vector3(cos(solar_angle), -maxf(elevation, -0.12), sin(solar_angle)).normalized()
+	sun_light.look_at(sun_light.global_position + sun_direction, Vector3.UP)
+	sun_light.light_energy = lerpf(0.035, 1.35, daylight)
+	sun_light.light_color = Color(1.0, 0.56, 0.34).lerp(Color(1.0, 0.95, 0.86), daylight)
+	world_environment.environment.ambient_light_energy = lerpf(0.12, 0.9, daylight)
 
 func _cycle_camera() -> void:
 	camera_view = (camera_view + 1) % 3
@@ -875,7 +1022,11 @@ func _material(tint: Color) -> StandardMaterial3D:
 		return material_cache[key] as StandardMaterial3D
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
-	material.roughness = 0.84
+	material.roughness = 0.36
+	material.metallic = 0.22
+	material.clearcoat_enabled = true
+	material.clearcoat = 0.72
+	material.clearcoat_roughness = 0.12
 	material_cache[key] = material
 	return material
 
