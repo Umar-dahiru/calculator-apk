@@ -177,7 +177,7 @@ func _on_driving_started(settings: Dictionary) -> void:
 		traffic[i].visible = traffic_setting != "Low" or i < 2
 	car.wet_surface = str(settings.get("weather", "Clear")) == "Rain"
 	if car.wet_surface: onboarding.trigger("wet_road")
-	if bool(settings.get("ssr", true)): onboarding.trigger("reflection")
+	if bool(settings.get("ssr", true)) and RenderingServer.get_current_rendering_method() == "forward_plus": onboarding.trigger("reflection")
 	onboarding.trigger("city")
 	if world_environment != null:
 		world_environment.environment.background_mode = Environment.BG_SKY if bool(settings.get("sky", true)) else Environment.BG_COLOR
