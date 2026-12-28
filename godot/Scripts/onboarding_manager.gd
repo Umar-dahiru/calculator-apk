@@ -67,9 +67,9 @@ func _show_next() -> void:
 	if active or pending.is_empty(): return
 	pending.sort_custom(func(a: String, b: String) -> bool:
 		return int(PRIORITY.get(a, 0)) > int(PRIORITY.get(b, 0)))
-	var tag := pending.pop_front()
+	var tag: String = pending.pop_front()
 	for tip in tips:
-		var id := str(tip.get("id", ""))
+		var id: String = str(tip.get("id", ""))
 		if seen.has(id): continue
 		if not (tip.get("triggers", []) as Array).has(tag): continue
 		seen[id] = true
