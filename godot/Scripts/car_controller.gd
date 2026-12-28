@@ -193,6 +193,6 @@ func reset_car(at: Vector3, facing: float) -> void:
 func toggle_transmission() -> void:
 	automatic = not automatic
 
-func shift_gear() -> void:
+func shift_gear(direction: int = 1) -> void:
 	if not automatic and selector == "D":
-		gear = clampi(gear + 1, 1, 6)
+		gear = clampi(gear + signi(direction), 1, 6)
