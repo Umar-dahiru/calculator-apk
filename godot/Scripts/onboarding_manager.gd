@@ -59,9 +59,16 @@ func _build_ui() -> void:
 	box.add_child(dismiss)
 
 func trigger(tag: String) -> void:
-	if tag.is_empty(): return
+	if tag.is_empty() or not _has_unseen_tip(tag): return
 	if not pending.has(tag): pending.append(tag)
 	_show_next()
+
+func _has_unseen_tip(tag: String) -> bool:
+	for tip in tips:
+		var id: String = str(tip.get("id", ""))
+		if not seen.has(id) and (tip.get("triggers", []) as Array).has(tag):
+			return true
+	return false
 
 func _show_next() -> void:
 	if active or pending.is_empty(): return
