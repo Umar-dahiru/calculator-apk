@@ -89,8 +89,8 @@ jobs:
           from pathlib import Path
           data = json.loads(Path("godot/Data/onboarding.json").read_text())
           tips = data["tips"]
-          assert len(tips) == 100, f"expected 100 tips, found {len(tips)}"
-          assert sorted(item["id"] for item in tips) == list(range(1, 101))
+          assert len(tips) == 5, f"expected exactly 5 mission notes, found {len(tips)}"
+          assert sorted(item["id"] for item in tips) == list(range(1, 6))
           assert all(item.get("triggers") and item.get("text") for item in tips)
           game = Path("godot/Scripts/game.gd").read_text()
           car = Path("godot/Scripts/car_controller.gd").read_text()
@@ -119,7 +119,7 @@ jobs:
           assert 'GEARS := ["P", "R", "N", "D"]' in gear_selector
           assert "gear_control.gear_selected.connect(_select_gear)" in game
           print("Step 2 touch controls checks passed (wheel, pedals, handbrake and P/R/N/D selector).")
-          print("Realism feature manifest checks passed (100 tips, 8 screens, physics and rendering hooks).")
+          print("Five-note tutorial manifest checks passed (exactly five unique notes).")
           PY
 
       - name: Verify APK architectures and package metadata
