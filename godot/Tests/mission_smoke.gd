@@ -75,7 +75,9 @@ func _run_mission_smoke() -> void:
 			if str(mesh_part.name).begins_with(component): actual_count += 1
 		if not _check(actual_count == expected_count, "Player SUV component count mismatch: " + component + " expected " + str(expected_count) + " got " + str(actual_count)):
 			return
-	var wheel_pivots: Array = player_visual.find_children("WheelPivot", "Node3D", true, false)
+	var wheel_pivots: Array = []
+	for scene_node in player_visual.find_children("*", "Node3D", true, false):
+		if str(scene_node.name).begins_with("WheelPivot"): wheel_pivots.append(scene_node)
 	if not _check(wheel_pivots.size() == 4, "SUV should have four animated wheel pivots"):
 		return
 	car.set("steer", 0.5)
