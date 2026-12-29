@@ -55,3 +55,5 @@
 - Vendor pedestrians now have a small goods stall. Pedestrians stop near the player; traffic slows for pedestrians and nearby vehicles, stops at red signal phases and blinks indicators at circuit corners.
 - Remaining known placeholders: Music slider has a bus but no music track; the generated procedural people/vehicles/buildings are low-poly original geometry rather than photorealistic CC0 downloads; traffic horsepower/dimensions are stored as metadata and do not yet drive individual vehicle physics. Player-facing traffic light guidance is active when enabled.
 - No visual/device checklist item has been ticked. Headless Godot startup/export is not equivalent to testing the controls, mirrors, lighting, collisions or performance on Android.
+
+- The project uses Godot's Compatibility renderer for mobile. SSR/SSAO are not supported there, so the quality setting now uses supported MSAA, FXAA, 3D render scale, reflection-probe density and shadow controls instead of requesting unsupported SSR/SSAO.
