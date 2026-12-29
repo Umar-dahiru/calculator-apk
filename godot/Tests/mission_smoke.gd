@@ -422,6 +422,13 @@ func _run_mission_smoke() -> void:
 		return
 	accelerator.pressure_changed.emit(0.0)
 	game.call("_physics_process", 0.016)
+	var brake_pedal: Control = game.get("brake_pedal_control")
+	brake_pedal.call("_set_pressed", true, 0.8)
+	game.call("_physics_process", 0.016)
+	if not _check(is_equal_approx(float(brake_pedal.get("pressure")), 0.8) and bool(car.get("brake")), "Brake pedal pressure should sink the pedal and apply braking"):
+		return
+	brake_pedal.call("_set_pressed", false)
+	game.call("_physics_process", 0.016)
 	game.call("_set_setting", "gearbox", "Manual")
 	var gear_before := int(car.get("gear"))
 	game.call("_manual_shift_up")
