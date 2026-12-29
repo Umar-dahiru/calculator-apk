@@ -84,7 +84,7 @@ var fuel_level := 0.82
 var pause_button: Button
 var engine_start_button: Button
 var pause_overlay: Control
-var settings_values := {"graphics": "Low", "shadows": "Off", "traffic": "Low", "view_distance": "Low", "steering": "Wheel", "sensitivity": 0.85, "control_size": 1.0, "gearbox": "Auto", "traffic_help": "On", "route_line": "On", "music": 0.65, "engine_sound": 0.8, "horn_sound": 0.8}
+var settings_values := {"graphics": "Low", "shadows": "Off", "traffic": "Low", "view_distance": "Near", "steering": "Wheel", "sensitivity": 0.85, "control_size": 1.0, "gearbox": "Auto", "traffic_help": "On", "route_line": "On", "music": 0.65, "engine_sound": 0.8, "horn_sound": 0.8}
 var setting_buttons: Dictionary = {}
 var settings_tab_buttons: Dictionary = {}
 var settings_content: VBoxContainer
