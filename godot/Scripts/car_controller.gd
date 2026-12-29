@@ -16,6 +16,7 @@ class_name CityDriveCar
 @export var wheelbase := 2.72
 @export var track_width := 1.58
 
+var engine_running := false
 var throttle := false
 var brake := false
 var handbrake := false
@@ -62,6 +63,10 @@ func _engine_torque(engine_rpm: float) -> float:
 	return 245.0 * smoothstep(0.0, 0.55, normalized) * (1.0 - 0.34 * smoothstep(0.55, 1.0, normalized))
 
 func _update_powertrain(delta: float) -> void:
+	if not engine_running:
+		rpm = 0.0
+		_drive_force = 0.0
+		return
 	var forward_speed := -global_basis.z.dot(linear_velocity)
 	var ratio := gear_ratios[clampi(gear - 1, 0, 5)]
 	var wheel_rpm := absf(forward_speed) / (TAU * wheel_radius) * 60.0
@@ -179,6 +184,7 @@ func _apply_tyre_forces(delta: float) -> void:
 		_wheel_omega[i] = lerpf(_wheel_omega[i], longitudinal_speed / wheel_radius, 0.12)
 
 func reset_car(at: Vector3, facing: float) -> void:
+	engine_running = false
 	global_transform = Transform3D(Basis(Vector3.UP, facing), at)
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
@@ -189,6 +195,21 @@ func reset_car(at: Vector3, facing: float) -> void:
 	selector = "P"
 	gear = 1
 	for i in range(4): _wheel_omega[i] = 0.0
+
+func start_engine() -> bool:
+	if engine_running:
+		return true
+	if selector != "P" or speed_kmh > 0.5:
+		return false
+	engine_running = true
+	rpm = IDLE_RPM
+	return true
+
+func stop_engine() -> void:
+	engine_running = false
+	throttle = false
+	rpm = 0.0
+	_drive_force = 0.0
 
 func toggle_transmission() -> void:
 	automatic = not automatic
