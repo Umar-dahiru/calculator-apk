@@ -2185,8 +2185,12 @@ func _set_setting(key: String, value: Variant) -> void:
 		var low := str(value) == "Low"
 		var high := str(value) == "High"
 		if world_environment != null:
-			world_environment.environment.ssao_enabled = not low
-			world_environment.environment.ssr_enabled = high
+			world_environment.environment.ssao_enabled = false
+			world_environment.environment.ssr_enabled = false
+		var viewport := get_viewport()
+		viewport.msaa_3d = Viewport.MSAA_DISABLED if low else (Viewport.MSAA_2X if not high else Viewport.MSAA_4X)
+		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if high else Viewport.SCREEN_SPACE_AA_DISABLED
+		viewport.scaling_3d_scale = 0.78 if low else (1.0 if not high else 1.1)
 		_build_reflection_probes("High" if high else ("Low" if low else "Medium"))
 		if moving_vehicle_probe != null:
 			moving_vehicle_probe.update_mode = ReflectionProbe.UPDATE_ALWAYS if high else ReflectionProbe.UPDATE_ONCE
