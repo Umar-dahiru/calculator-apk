@@ -1609,7 +1609,7 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	front_grille.name = "FrontGrille"
 	for grille_bar in range(5):
 		var grille_slat := _add_child_box(root, Vector3(0.025, 0.22, 0.025), Vector3(-0.30 + float(grille_bar) * 0.15, 0.59, -2.57), Color(0.36, 0.40, 0.44))
-		grille_slit.name = "GrilleSlat"
+		grille_slat.name = "GrilleSlat"
 	for side in [-1.0, 1.0]:
 		_add_child_box(root, Vector3(0.025, 0.34, 0.025), Vector3(side * 1.01, 0.53, -0.78), Color(0.08, 0.09, 0.10))
 		_add_child_box(root, Vector3(0.025, 0.34, 0.025), Vector3(side * 1.01, 0.53, 0.72), Color(0.08, 0.09, 0.10))
