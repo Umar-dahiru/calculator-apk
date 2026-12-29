@@ -156,6 +156,7 @@ jobs:
           assert 'pressure_changed' in pedals and 'var throttle := 0.0' in car
           assert 'manual_shift_up' in car and 'manual_up_button' in game and 'func _make_gear_click_stream()' in game
           assert 'for stitch in range(48)' in wheel and 'sink := 6.0 * pressure' in pedals
+          assert 'func _add_crash_scratches(amount: int)' in game and 'crash_scratches.clear()' in game
           print("Five-note tutorial, mission, HUD, settings, vehicle, traffic, people, landmarks and controls regression checks passed.")
           PY
 
