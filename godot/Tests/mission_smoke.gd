@@ -353,6 +353,20 @@ func _run_mission_smoke() -> void:
 	game.call("_process", 0.016)
 	if not _check(engine_player.playing, "Engine loop should play after engine start"):
 		return
+	var idle_pitch := engine_player.pitch_scale
+	car.set("rpm", 4000.0)
+	game.call("_process", 0.016)
+	if not _check(engine_player.pitch_scale > idle_pitch, "Engine sound pitch should rise with RPM"):
+		return
+	var tyre_squeal_player: AudioStreamPlayer = game.get("tyre_squeal_player")
+	car.set("tyre_squeal_level", 0.7)
+	game.call("_process", 0.016)
+	if not _check(tyre_squeal_player.playing, "Tyre squeal should play during high slip"):
+		return
+	car.set("tyre_squeal_level", 0.0)
+	game.call("_process", 0.016)
+	if not _check(not tyre_squeal_player.playing, "Tyre squeal should stop when grip returns"):
+		return
 	var reverse_lamps: Array = game.get("reverse_lamps")
 	if not _check(reverse_lamps.size() == 2, "Player car should have two reverse lamps"):
 		return
