@@ -1952,6 +1952,8 @@ func _make_music_stream() -> AudioStreamWAV:
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = sample_rate
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = sample_count
 	stream.data = bytes
 	return stream
 
@@ -1982,7 +1984,6 @@ func _make_tyre_squeal_stream() -> AudioStreamWAV:
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = sample_rate
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	stream.data = bytes
 	return stream
 
@@ -1999,6 +2000,8 @@ func _make_engine_stream() -> AudioStreamWAV:
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = sample_rate
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = sample_count
 	stream.data = bytes
 	return stream
 
@@ -2015,6 +2018,8 @@ func _make_horn_stream() -> AudioStreamWAV:
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = sample_rate
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = sample_count
 	stream.data = bytes
 	return stream
 
