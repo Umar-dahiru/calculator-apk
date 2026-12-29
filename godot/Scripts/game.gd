@@ -62,6 +62,8 @@ var steering_buttons: HBoxContainer
 var indicator_direction := 0
 var indicator_clock := 0.0
 var session_elapsed := 0.0
+var _traffic_note_sent := false
+var _parking_note_sent := false
 
 var touch := {
 	"left": false,
@@ -134,6 +136,12 @@ func _process(delta: float) -> void:
 		minimap.heading = car.rotation.y
 		minimap.queue_redraw()
 	_update_indicator_ui(delta)
+	if not _traffic_note_sent and car.speed_kmh > 5.0:
+		_traffic_note_sent = true
+		onboarding.trigger("traffic")
+	if not _parking_note_sent and car.global_position.distance_to(parking_target) < 20.0:
+		_parking_note_sent = true
+		onboarding.trigger("parking")
 	_update_pedestrians(delta)
 	for i in range(traffic.size()):
 		traffic_distance[i] = fposmod(traffic_distance[i] + delta * traffic_speed[i], 576.0)
@@ -1017,6 +1025,7 @@ func _make_horn_stream() -> AudioStreamWAV:
 	return stream
 
 func _set_indicator(direction: int) -> void:
+	onboarding.trigger("indicators")
 	indicator_direction = 0 if indicator_direction == direction else direction
 	indicator_clock = 0.0
 	_update_indicator_ui(0.0)
