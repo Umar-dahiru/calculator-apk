@@ -74,6 +74,29 @@ func _run_mission_smoke() -> void:
 	if not _check(minimap_route.size() == 4, "Mini-map should contain Level 1 route points"):
 		return
 
+	var mirror_controls: Array = game.get("mirror_controls")
+	game.call("_toggle_mirror", 0)
+	if not _check(not mirror_controls[0].visible, "Mirror tap should hide its rear-view panel"):
+		return
+	game.call("_toggle_mirror", 0)
+	if not _check(mirror_controls[0].visible, "Second mirror tap should show its rear-view panel"):
+		return
+	game.call("_cycle_camera")
+	if not _check(int(game.get("camera_view")) == 1, "Camera button should switch to cockpit view"):
+		return
+	game.call("_cycle_camera")
+	if not _check(int(game.get("camera_view")) == 2, "Camera button should switch to top view"):
+		return
+	game.call("_cycle_camera")
+	if not _check(int(game.get("camera_view")) == 0, "Camera button should return to chase view"):
+		return
+	game.call("_set_indicator", -1)
+	if not _check(int(game.get("indicator_direction")) == -1, "Left indicator should activate"):
+		return
+	game.call("_set_indicator", -1)
+	if not _check(int(game.get("indicator_direction")) == 0, "Second indicator tap should deactivate it"):
+		return
+
 	var pause_overlay: Control = game.get("pause_overlay")
 	game.call("_toggle_pause")
 	if not _check(pause_overlay.visible and paused, "Pause overlay should cover the HUD"):
