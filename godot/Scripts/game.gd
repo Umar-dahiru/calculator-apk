@@ -2080,7 +2080,7 @@ func _update_camera(delta: float) -> void:
 
 	if car_visual != null:
 		car_visual.rotation.z = lerpf(car_visual.rotation.z, -car.steer * 0.035, clampf(delta * 5.0, 0.0, 1.0))
-		car_visual.rotation.x = lerpf(car_visual.rotation.x, (0.025 if car.brake else (-0.018 if car.throttle else 0.0)) + clampf(car.linear_velocity.y * 0.02, -0.04, 0.04), clampf(delta * 4.0, 0.0, 1.0))
+		car_visual.rotation.x = lerpf(car_visual.rotation.x, (0.025 if car.brake else (-0.018 if car.throttle > 0.01 else 0.0)) + clampf(car.linear_velocity.y * 0.02, -0.04, 0.04), clampf(delta * 4.0, 0.0, 1.0))
 		for item in car_visual.get_children():
 			if item is Node3D and item.name == "WheelPivot":
 				item.rotate_object_local(Vector3.RIGHT, delta * car.speed_kmh * 0.035)
