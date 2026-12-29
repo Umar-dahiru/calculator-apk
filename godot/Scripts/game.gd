@@ -113,7 +113,7 @@ func _process(delta: float) -> void:
 	speed_label.text = "%03d KM/H" % roundi(car.speed_kmh)
 	rpm_label.text = "RPM %04d" % roundi(car.rpm)
 	gear_label.text = car.selector + (" %d" % car.gear if car.selector in ["D", "R"] else "")
-	if gear_selector != null: gear_selector.set_selected_gear(car.selector)
+	if gear_selector != null and gear_selector.selected_gear != car.selector: gear_selector.set_selected_gear(car.selector)
 	mode_label.text = ["FREE DRIVE", "PARKING", "RACE"][mode]
 
 	if mode != DriveMode.FREE_DRIVE:
@@ -866,9 +866,9 @@ func _build_hud() -> void:
 
 	var accelerator := preload("res://Scripts/pedal_control.gd").new()
 	accelerator.pedal_kind = "accelerator"
-	accelerator.position = Vector2(835, 302)
-	accelerator.size = Vector2(92, 150)
-	accelerator.custom_minimum_size = Vector2(92, 150)
+	accelerator.position = Vector2(825, 302)
+	accelerator.size = Vector2(110, 150)
+	accelerator.custom_minimum_size = Vector2(110, 150)
 	accelerator.state_changed.connect(func(active: bool): touch["accel"] = active)
 	panel.add_child(accelerator)
 
