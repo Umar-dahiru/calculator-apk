@@ -322,6 +322,7 @@ func _on_driving_started(settings: Dictionary) -> void:
 	hud_layer.visible = true
 	camera_view = 0
 	car.automatic = str(settings.get("transmission", "Auto")) == "Auto"
+	_set_setting("gearbox", "Auto" if car.automatic else "Manual")
 	configured_steering_axis = int(settings.get("axis", -1))
 	configured_steering_device = int(settings.get("device", 0))
 	steering_deadzone = float(settings.get("deadzone", 0.08))
