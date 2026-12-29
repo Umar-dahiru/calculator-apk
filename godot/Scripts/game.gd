@@ -1523,6 +1523,10 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	ac_knob_left.name = "ACKnobLeft"
 	var ac_knob_right := _add_child_box(root, Vector3(0.16, 0.08, 0.16), Vector3(0.34, 0.84, -0.18), Color(0.35, 0.38, 0.40))
 	ac_knob_right.name = "ACKnobRight"
+	var left_air_vent := _add_child_box(root, Vector3(0.30, 0.055, 0.04), Vector3(-0.34, 0.91, -1.17), Color(0.24, 0.28, 0.31))
+	left_air_vent.name = "AirVentLeft"
+	var right_air_vent := _add_child_box(root, Vector3(0.30, 0.055, 0.04), Vector3(0.34, 0.91, -1.17), Color(0.24, 0.28, 0.31))
+	right_air_vent.name = "AirVentRight"
 	if player_vehicle:
 		_add_cockpit_dial(root, Vector3(-0.28, 0.94, -0.96), 0.13, "KM/H", "speed")
 		_add_cockpit_dial(root, Vector3(0.10, 0.94, -0.96), 0.13, "RPM", "rpm")
