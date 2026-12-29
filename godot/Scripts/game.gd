@@ -1641,6 +1641,9 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	front_plate.name = "FrontNumberPlate"
 	var rear_plate := _add_child_box(root, Vector3(0.78, 0.22, 0.07), Vector3(0, 0.36, 2.56), Color(0.88, 0.90, 0.92))
 	rear_plate.name = "RearNumberPlate"
+	for side in [-1.0, 1.0]:
+		var exhaust_tip := _add_child_cylinder(root, 0.07, 0.07, 0.22, Vector3(side * 0.62, 0.25, 2.52), Color(0.38, 0.41, 0.44))
+		exhaust_tip.name = "ExhaustTipLeft" if side < 0.0 else "ExhaustTipRight"
 	if vehicle_class != "electric":
 		var front_grille := _add_child_box(root, Vector3(0.82, 0.26, 0.10), Vector3(0, 0.59, -2.51), Color(0.018, 0.024, 0.030))
 		front_grille.name = "FrontGrille"
