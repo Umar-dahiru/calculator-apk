@@ -2,9 +2,11 @@ extends Control
 class_name CityDrivePedalControl
 
 signal state_changed(active: bool)
+signal pressure_changed(value: float)
 
 @export_enum("accelerator", "brake") var pedal_kind := "accelerator"
 var pressed := false
+var pressure := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -12,24 +14,33 @@ func _ready() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventMouseButton:
-		_set_pressed(event.pressed)
+		var amount := 1.0
+		if event is InputEventScreenTouch and event.pressed:
+			amount = event.pressure if event.pressure > 0.0 else clampf(1.0 - event.position.y / maxf(size.y, 1.0) * 0.35, 0.25, 1.0)
+		_set_pressed(event.pressed, amount)
 		accept_event()
 	elif event is InputEventScreenDrag or event is InputEventMouseMotion:
-		if pressed: accept_event()
+		if pressed:
+			var amount := 1.0
+			if event is InputEventScreenDrag:
+				amount = event.pressure if event.pressure > 0.0 else clampf(1.0 - event.position.y / maxf(size.y, 1.0) * 0.35, 0.25, 1.0)
+			_set_pressed(true, amount)
+			accept_event()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		_set_pressed(false)
 
-func _set_pressed(value: bool) -> void:
-	if pressed == value: return
+func _set_pressed(value: bool, amount: float = 1.0) -> void:
 	pressed = value
+	pressure = clampf(amount, 0.0, 1.0) if pressed else 0.0
 	state_changed.emit(pressed)
+	pressure_changed.emit(pressure)
 	queue_redraw()
 
 func _draw() -> void:
 	var rect := Rect2(Vector2(7, 6), size - Vector2(14, 12))
-	var tilt := -0.055 if pressed and pedal_kind == "accelerator" else (0.035 if pressed else 0.0)
+	var tilt := -0.055 * pressure if pressed and pedal_kind == "accelerator" else (0.035 * pressure if pressed else 0.0)
 	draw_set_transform(rect.position + rect.size * 0.5, tilt, Vector2.ONE)
 	var local_rect := Rect2(-rect.size * 0.5, rect.size)
 	draw_style_box(_make_pedal_style(), local_rect)
