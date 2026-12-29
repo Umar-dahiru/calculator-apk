@@ -48,8 +48,8 @@ var mode_label: Label
 var timer_label: Label
 var coin_label: Label
 var clock_label: Label
-var speedometer: Control
-var minimap: Control
+var speedometer: CityDriveSpeedometer
+var minimap: CityDriveMinimap
 var left_indicator: Button
 var right_indicator: Button
 var horn_player: AudioStreamPlayer
