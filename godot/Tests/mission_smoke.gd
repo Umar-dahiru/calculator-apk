@@ -280,6 +280,9 @@ func _run_mission_smoke() -> void:
 	game.call("_set_indicator", -1)
 	if not _check(int(game.get("indicator_direction")) == -1, "Left indicator should activate"):
 		return
+	var indicator_click_player: AudioStreamPlayer = game.get("indicator_click_player")
+	if not _check(indicator_click_player.playing, "Indicator should click when activated"):
+		return
 	game.call("_set_indicator", -1)
 	if not _check(int(game.get("indicator_direction")) == 0, "Second indicator tap should deactivate it"):
 		return
