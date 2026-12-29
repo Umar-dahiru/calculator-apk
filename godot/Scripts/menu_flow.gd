@@ -81,7 +81,7 @@ func _process(delta: float) -> void:
 			"quality": "Low",
 			"tyres": "Road",
 			"paint": "Midnight Blue",
-			"traffic": "Medium",
+			"traffic": "Low",
 			"weather": "Clear",
 			"scenario": "Free Roam",
 			"control_preset": "Touch Wheel",
