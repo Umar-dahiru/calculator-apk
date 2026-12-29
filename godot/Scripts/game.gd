@@ -79,6 +79,7 @@ var gear_click_player: AudioStreamPlayer
 var manual_up_button: Button
 var manual_down_button: Button
 var brake_lamps: Array[MeshInstance3D] = []
+var reverse_lamps: Array[MeshInstance3D] = []
 var crash_scratches: Array[MeshInstance3D] = []
 var cockpit_dials: Array[MeshInstance3D] = []
 var fuel_level := 0.82
@@ -177,6 +178,10 @@ func _process(delta: float) -> void:
 
 	_update_camera(delta)
 	_update_mirrors()
+	for reverse_lamp in reverse_lamps:
+		var reverse_material := reverse_lamp.material_override as StandardMaterial3D
+		if reverse_material != null:
+			reverse_material.emission_energy_multiplier = 1.6 if car.selector == "R" else 0.0
 	_update_day_cycle(delta)
 	if session_ready:
 		session_elapsed += delta
@@ -1399,6 +1404,7 @@ func _add_cockpit_dial(parent: Node3D, at: Vector3, radius: float, caption: Stri
 func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_class: String = "SUV") -> Node3D:
 	if player_vehicle:
 		brake_lamps.clear()
+		reverse_lamps.clear()
 		cockpit_dials.clear()
 	var root := Node3D.new()
 	var rim_tint := Color(0.62, 0.66, 0.70)
@@ -1563,6 +1569,9 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 		rear_indicator.material_override = _emissive_material(Color(1.0, 0.38, 0.02))
 		var reverse_lamp := _add_child_box(root, Vector3(0.20, 0.12, 0.08), Vector3(side * 0.48, 0.40, 2.49), Color(0.90, 0.92, 0.96))
 		reverse_lamp.material_override = _emissive_material(Color(0.85, 0.90, 1.0))
+		if player_vehicle:
+			reverse_lamps.append(reverse_lamp)
+			(reverse_lamp.material_override as StandardMaterial3D).emission_energy_multiplier = 0.0
 	_add_child_box(root, Vector3(1.94, 0.18, 0.24), Vector3(0, 0.22, -2.48), Color(0.13, 0.15, 0.17))
 	_add_child_box(root, Vector3(1.94, 0.18, 0.24), Vector3(0, 0.22, 2.48), Color(0.13, 0.15, 0.17))
 	_add_child_box(root, Vector3(0.78, 0.22, 0.07), Vector3(0, 0.36, -2.56), Color(0.88, 0.90, 0.92))
