@@ -46,10 +46,18 @@ func _run_mission_smoke() -> void:
 		return
 	var onboarding: Node = game.get("onboarding")
 	onboarding.call("replay_tutorial")
-	if not _check(bool(onboarding.get("active")), "Replay tutorial should show a note"):
-		return
+	var note_count_label: Label = onboarding.get("count_label")
+	var seen_notes: Dictionary = onboarding.get("seen")
+	for expected_note in range(1, 6):
+		if not _check(bool(onboarding.get("active")), "Replay tutorial should show each note"):
+			return
+		if not _check(note_count_label.text.contains("%d / 5" % expected_note), "Tutorial notes should appear once in order"):
+			return
+		if not _check(seen_notes.size() == expected_note, "Each tutorial note should be marked seen once"):
+			return
+		onboarding.call("_dismiss")
 	var pending_notes: Array = onboarding.get("pending")
-	if not _check(pending_notes.size() == 4, "Replay tutorial should queue the remaining four notes"):
+	if not _check(not bool(onboarding.get("active")) and pending_notes.is_empty() and seen_notes.size() == 5, "Tutorial should finish after exactly five notes"):
 		return
 	if not _check(int(game.get("current_level")) == 1, "Level 1 must be the first mission"):
 		return
