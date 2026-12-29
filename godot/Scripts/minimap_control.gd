@@ -5,6 +5,7 @@ var heading := 0.0
 var player_position := Vector2(0.5, 0.72)
 var route_points := PackedVector2Array()
 var route_index := 0
+var show_route := true
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -23,10 +24,11 @@ func _draw() -> void:
 		draw_line(Vector2(x, inner.position.y), Vector2(x, inner.end.y), Color(0.66, 0.70, 0.68, 0.75), 5.0, true)
 		draw_line(Vector2(inner.position.x, y), Vector2(inner.end.x, y), Color(0.66, 0.70, 0.68, 0.75), 5.0, true)
 	var mapped_route := PackedVector2Array()
-	for route_point in route_points:
-		mapped_route.append(inner.position + Vector2(route_point.x * inner.size.x, route_point.y * inner.size.y))
-	if mapped_route.size() > 1:
-		draw_polyline(mapped_route, Color(0.12, 0.82, 1.0), 2.0, true)
+	if show_route:
+		for route_point in route_points:
+			mapped_route.append(inner.position + Vector2(route_point.x * inner.size.x, route_point.y * inner.size.y))
+		if mapped_route.size() > 1:
+			draw_polyline(mapped_route, Color(0.12, 0.82, 1.0), 2.0, true)
 	var dot := Vector2(inner.position.x + player_position.x * inner.size.x, inner.position.y + player_position.y * inner.size.y)
 	if route_index < mapped_route.size():
 		var direction := (mapped_route[route_index] - dot).normalized()
