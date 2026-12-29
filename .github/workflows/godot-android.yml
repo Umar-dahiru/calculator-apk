@@ -144,7 +144,10 @@ jobs:
           for traffic_name in ["Nexa Tour", "Velora S", "Voltline E", "Aero GT", "Kestrel Sport", "Maroq X", "Doka Trail", "Metroline 8"]:
               assert traffic_name in game, f"missing traffic vehicle: {traffic_name}"
           assert 'traffic_light_phase' in game and '_update_vehicle_indicators()' in game
-          print("Five-note tutorial, mission, HUD, settings, SUV and traffic regression checks passed.")
+          for landmark in ["Nexa Bank", "City School", "Central Mosque", "Community Church", "Unity Filling Station", "Market Residence", "Central Car Park"]:
+              assert landmark in game, f"missing civic landmark: {landmark}"
+          assert 'Zebra crossing stripe' in game and '"sell"' in game and '"talk"' in game and '"wait"' in game
+          print("Five-note tutorial, mission, HUD, settings, SUV, traffic, pedestrian and landmark regression checks passed.")
           PY
 
       - name: Verify APK architectures and package metadata
