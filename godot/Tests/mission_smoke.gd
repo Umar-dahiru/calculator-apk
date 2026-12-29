@@ -67,6 +67,22 @@ func _run_mission_smoke() -> void:
 	var settings_tabs: Dictionary = game.get("settings_tab_buttons")
 	if not _check(traffic.size() == 8, "Expected five sedans, SUV, pickup and bus"):
 		return
+	var pedestrians: Array = game.get("pedestrians")
+	if not _check(pedestrians.size() == 22, "City should include 22 pedestrian agents"):
+		return
+	var pedestrian_styles: Dictionary = {}
+	var crossing_people := 0
+	for pedestrian in pedestrians:
+		var style_name := str(pedestrian.get("style", ""))
+		pedestrian_styles[style_name] = true
+		var person: Node3D = pedestrian.get("node")
+		if absf(person.position.z) < 0.01: crossing_people += 1
+		if not _check(person.get_child_count() >= 8, "Pedestrians should include body, face, limbs and hands"):
+			return
+	if not _check(pedestrian_styles.has("native") and pedestrian_styles.has("hijab") and pedestrian_styles.has("child") and pedestrian_styles.has("vendor"), "Pedestrians should include native wear, hijab, children and vendors"):
+		return
+	if not _check(crossing_people == 3 and game.find_child("Market goods stall", true, false) != null, "People should cross at zebra crossings and sell goods"):
+		return
 	var visible_traffic := 0
 	for vehicle in traffic:
 		if vehicle.visible: visible_traffic += 1
