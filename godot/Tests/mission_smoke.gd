@@ -67,9 +67,13 @@ func _run_mission_smoke() -> void:
 	var world_environment: WorldEnvironment = game.get("world_environment")
 	if not _check(world_environment != null and world_environment.environment.sky != null, "City should render a sky environment"):
 		return
+	var player_mesh_parts: Array = player_visual.find_children("*", "MeshInstance3D", true, false)
 	for component in ["LEDHeadlamp", "TailLamp", "ReverseLamp", "RoofRail", "SideMirror", "DoorHandleFront", "DoorHandleRear", "DoorPanelGapFront", "DoorPanelGapRear", "ExhaustTip", "TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch"]:
-		var expected_count := 4 if component in ["TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch", "DoorPanelGapFront", "DoorPanelGapRear"] else (2 if component in ["LEDHeadlamp", "TailLamp", "ReverseLamp", "RoofRail", "SideMirror", "DoorHandleFront", "DoorHandleRear", "ExhaustTip"] else 1)
-		if not _check(player_visual.find_children(component + "*", "MeshInstance3D", true, false).size() == expected_count, "Player SUV component count mismatch: " + component):
+		var expected_count := 4 if component in ["TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch", "DoorPanelGapFront", "DoorPanelGapRear"] else 2
+		var actual_count := 0
+		for mesh_part in player_mesh_parts:
+			if str(mesh_part.name).begins_with(component): actual_count += 1
+		if not _check(actual_count == expected_count, "Player SUV component count mismatch: " + component + " expected " + str(expected_count) + " got " + str(actual_count)):
 			return
 	var wheel_pivots: Array = player_visual.find_children("WheelPivot", "Node3D", true, false)
 	if not _check(wheel_pivots.size() == 4, "SUV should have four animated wheel pivots"):
