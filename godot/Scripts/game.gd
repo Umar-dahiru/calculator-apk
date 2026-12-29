@@ -77,6 +77,10 @@ var brake_pedal_control: CityDrivePedalControl
 var accelerator_pedal_control: CityDrivePedalControl
 var route_line_instance: MeshInstance3D
 var moving_vehicle_probe: ReflectionProbe
+var mirror_viewports: Array[SubViewport] = []
+var mirror_cameras: Array[Camera3D] = []
+var mirror_controls: Array[TextureRect] = []
+var mirror_toggle_buttons: Array[Button] = []
 var steering_buttons: HBoxContainer
 var indicator_direction := 0
 var indicator_clock := 0.0
@@ -155,6 +159,7 @@ func _process(delta: float) -> void:
 		return
 
 	_update_camera(delta)
+	_update_mirrors()
 	_update_day_cycle(delta)
 	if session_ready:
 		session_elapsed += delta
@@ -1440,7 +1445,7 @@ func _build_hud() -> void:
 
 	var speedometer_control := SpeedometerScript.new()
 	speedometer = speedometer_control
-	speedometer_control.position = Vector2(414, 6)
+	speedometer_control.position = Vector2(414, 74)
 	speedometer_control.size = Vector2(132, 78)
 	panel.add_child(speedometer_control)
 
@@ -1481,7 +1486,7 @@ func _build_hud() -> void:
 	left_indicator.pressed.connect(func(): _set_indicator(-1))
 	right_indicator.pressed.connect(func(): _set_indicator(1))
 
-	pause_button = _add_hud_button(panel, "Ⅱ", Vector2(880, 112), Vector2(58, 58))
+	pause_button = _add_hud_button(panel, "Ⅱ", Vector2(880, 184), Vector2(58, 58))
 	pause_button.add_theme_font_size_override("font_size", 28)
 	pause_button.pressed.connect(_toggle_pause)
 	hud_layer.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -1544,6 +1549,7 @@ func _build_hud() -> void:
 	handbrake.button_down.connect(func(): touch["handbrake"] = true)
 	handbrake.button_up.connect(func(): touch["handbrake"] = false)
 	panel.add_child(handbrake)
+	_build_mirrors(panel)
 
 	mission_result_overlay = ColorRect.new()
 	mission_result_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1559,6 +1565,74 @@ func _build_hud() -> void:
 	mission_retry_button = _add_hud_button(result_card, "RETRY LEVEL", Vector2(80, 135), Vector2(200, 58))
 	mission_retry_button.pressed.connect(_retry_mission)
 
+
+func _build_mirrors(panel: Control) -> void:
+	var mirror_positions: Array[Vector2] = [Vector2(18, 118), Vector2(405, 8), Vector2(790, 115)]
+	var mirror_sizes: Array[Vector2] = [Vector2(150, 60), Vector2(150, 60), Vector2(150, 60)]
+	for i in range(3):
+		var viewport := SubViewport.new()
+		viewport.name = ["LeftMirrorViewport", "CentreMirrorViewport", "RightMirrorViewport"][i]
+		viewport.size = Vector2i(160, 64)
+		viewport.world_3d = get_viewport().world_3d
+		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		viewport.transparent_bg = false
+		add_child(viewport)
+		var mirror_camera := Camera3D.new()
+		mirror_camera.current = true
+		mirror_camera.fov = 82.0
+		mirror_camera.near = 0.1
+		mirror_camera.far = 110.0
+		viewport.add_child(mirror_camera)
+		mirror_viewports.append(viewport)
+		mirror_cameras.append(mirror_camera)
+		var frame := Panel.new()
+		frame.position = mirror_positions[i] - Vector2(4, 4)
+		frame.size = mirror_sizes[i] + Vector2(8, 8)
+		var frame_style := StyleBoxFlat.new()
+		frame_style.bg_color = Color(0.025, 0.035, 0.045, 0.96)
+		frame_style.border_color = Color(0.68, 0.76, 0.82)
+		frame_style.set_border_width_all(3)
+		frame_style.set_corner_radius_all(10)
+		frame.add_theme_stylebox_override("panel", frame_style)
+		panel.add_child(frame)
+		var mirror := TextureRect.new()
+		mirror.position = mirror_positions[i]
+		mirror.size = mirror_sizes[i]
+		mirror.texture = viewport.get_texture()
+		mirror.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		mirror.stretch_mode = TextureRect.STRETCH_SCALE
+		mirror.mouse_filter = Control.MOUSE_FILTER_PASS
+		panel.add_child(mirror)
+		mirror_controls.append(mirror)
+		var toggle := _add_hud_button(panel, "×", mirror_positions[i] + Vector2(mirror_sizes[i].x - 1, -5), Vector2(24, 24))
+		toggle.add_theme_font_size_override("font_size", 16)
+		toggle.pressed.connect(func(): _toggle_mirror(i))
+		mirror_toggle_buttons.append(toggle)
+	_update_mirrors()
+
+func _toggle_mirror(index: int) -> void:
+	if index < 0 or index >= mirror_controls.size():
+		return
+	mirror_controls[index].visible = not mirror_controls[index].visible
+	mirror_toggle_buttons[index].text = "×" if mirror_controls[index].visible else "M"
+
+func _update_mirrors() -> void:
+	if car == null or mirror_cameras.size() != 3:
+		return
+	var camera_positions: Array[Vector3] = [
+		Vector3(-1.0, 1.35, 0.15),
+		Vector3(0.0, 1.50, 2.15),
+		Vector3(1.0, 1.35, 0.15)
+	]
+	var look_targets: Array[Vector3] = [
+		Vector3(-7.0, 1.10, 9.0),
+		Vector3(0.0, 1.20, 14.0),
+		Vector3(7.0, 1.10, 9.0)
+	]
+	for i in range(3):
+		var mirror_camera := mirror_cameras[i]
+		mirror_camera.global_position = car.global_position + car.global_basis * camera_positions[i]
+		mirror_camera.look_at(car.global_position + car.global_basis * look_targets[i], Vector3.UP)
 
 func _add_hud_button(parent: Control, caption: String, at: Vector2, dimensions: Vector2) -> Button:
 	var button := Button.new()
