@@ -335,8 +335,7 @@ func _on_driving_started(settings: Dictionary) -> void:
 	car_visual.name = "PlayerVehicleVisual"
 	car.add_child(car_visual)
 	var traffic_setting := str(settings.get("traffic", "Medium"))
-	for i in range(traffic.size()):
-		traffic[i].visible = traffic_setting != "Low" or i < 2
+	_set_setting("traffic", traffic_setting)
 	car.wet_surface = str(settings.get("weather", "Clear")) == "Rain"
 	if car.wet_surface: onboarding.trigger("wet_road")
 	if bool(settings.get("ssr", true)) and RenderingServer.get_current_rendering_method() == "forward_plus": onboarding.trigger("reflection")
