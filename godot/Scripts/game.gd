@@ -876,10 +876,12 @@ func _build_hud() -> void:
 	speed_label.visible = false
 	rpm_label = _label(panel, "RPM 0850", 0.405, 0.14, 0.19, 0.045, 17)
 	rpm_label.visible = false
-	gear_label = _label(panel, "D", 0.70, 0.035, 0.07, 0.12, 30)
+	gear_label = _label(panel, "", 0.70, 0.035, 0.07, 0.12, 30)
+	gear_label.visible = false
 	timer_label = _label(panel, "", 0.40, 0.19, 0.20, 0.045, 17)
 	timer_label.visible = false
-	info_label = _label(panel, "CITY MARKET DISTRICT", 0.34, 0.34, 0.32, 0.05, 17)
+	info_label = _label(panel, "CITY MARKET DISTRICT", 0.02, 0.145, 0.25, 0.045, 15)
+	info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 	coin_label = _label(panel, "●  1,250", 0.018, 0.025, 0.13, 0.055, 23)
 	clock_label = _label(panel, "TIME  00:00", 0.018, 0.085, 0.15, 0.05, 19)
@@ -888,8 +890,8 @@ func _build_hud() -> void:
 
 	var speedometer_control := SpeedometerScript.new()
 	speedometer = speedometer_control
-	speedometer_control.position = Vector2(380, 52)
-	speedometer_control.size = Vector2(200, 120)
+	speedometer_control.position = Vector2(414, 6)
+	speedometer_control.size = Vector2(132, 78)
 	panel.add_child(speedometer_control)
 
 	var minimap_control := MinimapScript.new()
@@ -908,8 +910,8 @@ func _build_hud() -> void:
 	horn_button.button_down.connect(func(): horn_player.play())
 	horn_button.button_up.connect(func(): horn_player.stop())
 
-	left_indicator = _add_hud_button(panel, "◀", Vector2(24, 262), Vector2(70, 54))
-	right_indicator = _add_hud_button(panel, "▶", Vector2(104, 262), Vector2(70, 54))
+	left_indicator = _add_hud_button(panel, "◀", Vector2(202, 392), Vector2(70, 54))
+	right_indicator = _add_hud_button(panel, "▶", Vector2(282, 392), Vector2(70, 54))
 	left_indicator.add_theme_font_size_override("font_size", 30)
 	right_indicator.add_theme_font_size_override("font_size", 30)
 	left_indicator.pressed.connect(func(): _set_indicator(-1))
@@ -1252,7 +1254,7 @@ func _set_mode(next_mode: int) -> void:
 			car.reset_car(Vector3(-62.0, 0.55, 68.0), PI * 0.5)
 		else:
 			car.reset_car(Vector3(0.0, 0.55, 75.0), PI * 0.5)
-	info_label.text = "Explore the city" if mode == DriveMode.FREE_DRIVE else ("Find the green parking bay" if mode == DriveMode.PARKING else "Drive through every checkpoint")
+	info_label.text = "CITY MARKET DISTRICT" if mode == DriveMode.FREE_DRIVE else ("Find the green parking bay" if mode == DriveMode.PARKING else "Drive through every checkpoint")
 	timer_label.text = ""
 
 func _finish_mode(message: String) -> void:
