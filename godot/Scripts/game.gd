@@ -1679,7 +1679,7 @@ func _build_hud() -> void:
 	rpm_label.visible = false
 	gear_label = _label(panel, "", 0.70, 0.035, 0.07, 0.12, 30)
 	gear_label.visible = false
-	timer_label = _label(panel, "", 0.40, 0.19, 0.20, 0.045, 17)
+	timer_label = _label(panel, "", 0.02, 0.085, 0.18, 0.05, 16)
 	timer_label.visible = false
 	info_label = _label(panel, "CITY MARKET DISTRICT", 0.02, 0.19, 0.18, 0.045, 14)
 	info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
