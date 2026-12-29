@@ -1686,6 +1686,7 @@ func _build_hud() -> void:
 
 	coin_label = _label(panel, "●  1,250", 0.018, 0.025, 0.13, 0.055, 23)
 	clock_label = _label(panel, "TIME  00:00", 0.018, 0.085, 0.15, 0.05, 19)
+	clock_label.visible = false
 	coin_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.22))
 	clock_label.add_theme_color_override("font_color", Color(0.91, 0.95, 0.98))
 
@@ -1697,8 +1698,8 @@ func _build_hud() -> void:
 
 	var minimap_control := MinimapScript.new()
 	minimap = minimap_control
-	minimap_control.position = Vector2(810, 12)
-	minimap_control.size = Vector2(126, 90)
+	minimap_control.position = Vector2(800, 12)
+	minimap_control.size = Vector2(110, 78)
 	panel.add_child(minimap_control)
 
 	engine_start_button = _add_hud_button(panel, "START", Vector2(202, 18), Vector2(116, 52))
@@ -1731,8 +1732,8 @@ func _build_hud() -> void:
 	tyre_squeal_player.bus = "SFX"
 	panel.add_child(tyre_squeal_player)
 
-	left_indicator = _add_hud_button(panel, "◀", Vector2(202, 392), Vector2(70, 54))
-	right_indicator = _add_hud_button(panel, "▶", Vector2(282, 392), Vector2(70, 54))
+	left_indicator = _add_hud_button(panel, "◀", Vector2(202, 262), Vector2(72, 54))
+	right_indicator = _add_hud_button(panel, "▶", Vector2(282, 262), Vector2(72, 54))
 	left_indicator.add_theme_font_size_override("font_size", 30)
 	right_indicator.add_theme_font_size_override("font_size", 30)
 	left_indicator.pressed.connect(func(): _set_indicator(-1))
