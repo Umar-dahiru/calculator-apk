@@ -77,6 +77,9 @@ func _run_mission_smoke() -> void:
 	var cockpit_dials: Array = game.get("cockpit_dials")
 	if not _check(cockpit_dials.size() == 3, "Cockpit should include speed, RPM and fuel dials"):
 		return
+	for cockpit_part in ["LeatherSeatCushion", "LeatherSeatBack", "SeatHeadrest", "RearSeatCushion", "RearSeatBack", "SeatBelt", "Dashboard", "CenterScreen", "ACKnobLeft", "ACKnobRight", "AirVentLeft", "AirVentRight", "GearConsole", "GearKnob", "HandbrakeLever", "DoorPanel", "CabinPillar", "SunVisor", "RearViewMirror", "DriverHead", "DriverTorso", "DriverHand"]:
+		if not _check(player_visual.find_child(cockpit_part, true, false) != null, "Cockpit missing component: " + cockpit_part):
+			return
 	var onboarding: Node = game.get("onboarding")
 	onboarding.call("replay_tutorial")
 	var note_count_label: Label = onboarding.get("count_label")
