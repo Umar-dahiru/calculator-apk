@@ -1183,6 +1183,15 @@ func _add_pedestrian(at: Vector3, axis: Vector3, min_limit: float, max_limit: fl
 	person.add_child(hand_right)
 
 	add_child(person)
+	if style == "vendor":
+		var stall := Node3D.new()
+		stall.name = "Market goods stall"
+		stall.position = at + Vector3(0, 0, 1.2)
+		_add_child_box(stall, Vector3(1.65, 0.12, 0.78), Vector3(0, 0.82, 0), Color(0.30, 0.16, 0.08))
+		_add_child_box(stall, Vector3(1.70, 0.12, 0.82), Vector3(0, 1.45, 0), Color(0.55, 0.20, 0.10))
+		for goods_index in range(5):
+			_add_child_box(stall, Vector3(0.22, 0.18, 0.22), Vector3(-0.58 + float(goods_index) * 0.29, 0.98, 0), [Color(0.80, 0.18, 0.08), Color(0.92, 0.62, 0.08), Color(0.12, 0.52, 0.18)][goods_index % 3])
+		add_child(stall)
 	var behaviour := "sell" if style == "vendor" else ("talk" if style == "native" else ("wait" if style == "hijab" else ("cross" if absf(at.z) < 1.0 else "walk")))
 	pedestrians.append({
 		"node": person,
