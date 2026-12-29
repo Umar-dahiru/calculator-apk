@@ -8,7 +8,7 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [x] Create and maintain NOTES.md with implementation decisions, blockers and placeholders.
 
 ## A. Fixes (first)
-- [ ] A1 Pause hides every driving control while settings are open.
+- [x] A1 Pause hides every driving control while settings are open (headless pause-overlay state test passed).
 - [ ] A2 Speedometer is a small upright top-centre dial.
 - [ ] A3 Remove “Explore the city”.
 - [ ] A4 Remove the floating “D 1”.
@@ -17,17 +17,17 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [ ] A7 Location name remains inside screen bounds.
 
 ## B. Mission
-- [ ] B1 Start in a marked bay with gear P and engine off.
-- [ ] B2 Start action enables engine; launch sequence requires brake and D selection.
-- [ ] B3 Add Level 1 route line and mini-map direction arrow.
-- [ ] B4 Level 1 has a 3-minute timer and short route.
-- [ ] B5 Detect full-vehicle containment in the green parking bay.
-- [ ] B6 Success requires stopped vehicle and gear P.
-- [ ] B7 Calculate score from remaining time and parking accuracy.
-- [ ] B8 Apply crash penalties.
-- [ ] B9 Timeout failure with Retry.
-- [ ] B10 Heavy-damage failure with Retry.
-- [ ] B11 Add progression hooks for longer routes and tighter bays in later levels.
+- [x] B1 Start in a marked bay with gear P and engine off.
+- [x] B2 Start action enables engine; launch sequence requires brake and D selection.
+- [x] B3 Add Level 1 route line and mini-map direction arrow.
+- [x] B4 Level 1 has a 3-minute timer and short route.
+- [x] B5 Detect full-vehicle containment in the green parking bay.
+- [x] B6 Success requires stopped vehicle and gear P.
+- [x] B7 Calculate score from remaining time and parking accuracy.
+- [x] B8 Apply crash penalties.
+- [x] B9 Timeout failure with Retry.
+- [x] B10 Heavy-damage failure with Retry.
+- [x] B11 Add progression hooks for longer routes and tighter bays in later levels.
 
 ## C. Tutorial
 - [ ] C1 Show note 1: start engine, hold brake, select D.
