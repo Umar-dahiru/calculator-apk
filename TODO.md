@@ -66,7 +66,7 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [ ] E1 Leather steering wheel with stitching, three metal spokes and logo-free horn pad.
 - [ ] E2 Wheel smoothly returns to centre.
 - [ ] E3 Brushed-metal accelerator with rubber dots and press tilt.
-- [ ] E4 Accelerator pressure controls speed.
+- [x] E4 Accelerator pressure controls speed.
 - [ ] E5 Ridged brake pedal sinks and illuminates brake lights.
 - [ ] E6 Chrome gear slot and leather P/R/N/D knob.
 - [ ] E7 Gear selection click sound.
@@ -105,13 +105,13 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [ ] H8 Sky and shadows.
 
 ## I. Settings
-- [ ] I1 Pause settings use tabs, scrollable content and large buttons.
-- [ ] I2 Graphics: quality, shadows, traffic amount and view distance.
-- [ ] I3 Controls: wheel/buttons/tilt, sensitivity and control size.
-- [ ] I4 Driving: auto/manual, traffic-light help and route line.
-- [ ] I5 Sound: music, engine and horn sliders.
-- [ ] I6 Resume works.
-- [ ] I7 Restart works.
+- [x] I1 Pause settings use tabs, scrollable content and large buttons.
+- [x] I2 Graphics: quality, shadows, traffic amount and view distance.
+- [x] I3 Controls: wheel/buttons/tilt, sensitivity and control size.
+- [x] I4 Driving: auto/manual, traffic-light help and route line.
+- [x] I5 Sound: music, engine and horn sliders.
+- [x] I6 Resume works.
+- [x] I7 Restart works.
 - [ ] I8 Replay tutorial works.
 - [ ] I9 Quit works.
 
