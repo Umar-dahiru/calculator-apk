@@ -1,6 +1,8 @@
 extends RigidBody3D
 class_name CityDriveCar
 
+signal collision_damage(amount: int, total_damage: int)
+
 ## Four contact-patch forces, simplified brush tyre model and torque-based drivetrain.
 ## Torque is converted through engine curve, selected ratio, final drive and wheel radius.
 @export var vehicle_mass_kg := 1480.0
@@ -17,6 +19,7 @@ class_name CityDriveCar
 @export var track_width := 1.58
 
 var engine_running := false
+var damage_percent := 0
 var throttle := false
 var brake := false
 var handbrake := false
@@ -44,6 +47,9 @@ const REDLINE := 6500.0
 const IDLE_RPM := 780.0
 
 func _ready() -> void:
+	contact_monitor = true
+	max_contacts_reported = 8
+	body_entered.connect(_on_body_entered)
 	mass = vehicle_mass_kg
 	linear_damp = 0.015
 	angular_damp = 1.8
@@ -57,6 +63,14 @@ func _physics_process(delta: float) -> void:
 	_update_powertrain(delta)
 	_apply_tyre_forces(delta)
 	speed_kmh = linear_velocity.length() * 3.6
+
+func _on_body_entered(_body: Node) -> void:
+	var impact_speed := linear_velocity.length()
+	if impact_speed < 7.0:
+		return
+	var amount := clampi(roundi((impact_speed - 6.0) * 5.0), 5, 35)
+	damage_percent = mini(100, damage_percent + amount)
+	collision_damage.emit(amount, damage_percent)
 
 func _engine_torque(engine_rpm: float) -> float:
 	var normalized := clampf((engine_rpm - 800.0) / 5700.0, 0.0, 1.0)
@@ -185,6 +199,7 @@ func _apply_tyre_forces(delta: float) -> void:
 
 func reset_car(at: Vector3, facing: float) -> void:
 	engine_running = false
+	damage_percent = 0
 	global_transform = Transform3D(Basis(Vector3.UP, facing), at)
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
