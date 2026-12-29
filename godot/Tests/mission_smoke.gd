@@ -89,6 +89,48 @@ func _run_mission_smoke() -> void:
 	for vehicle_index in range(traffic.size()):
 		if not _check(traffic[vehicle_index].name == invented_names[vehicle_index], "Traffic vehicles should use invented names without real brands"):
 			return
+	var traffic_distances: Array = game.get("traffic_distance")
+	var traffic_brake_pairs: Array = game.get("traffic_brake_lamps")
+	for index in range(traffic_distances.size()):
+		traffic_distances[index] = 0.0
+	traffic_distances[0] = 216.0
+	game.set("traffic_light_phase", 0.0)
+	game.call("_process", 0.016)
+	if not _check(is_equal_approx(float(traffic_distances[0]), 216.0), "Traffic should stop at a red light"):
+		return
+	if not _check(traffic[0].position.x > 70.0 and traffic[0].position.x < 71.0, "Traffic should keep its lane through the intersection"):
+		return
+	var first_traffic_brakes: Array = traffic_brake_pairs[0]
+	if not _check(first_traffic_brakes[0].visible, "Traffic brake lamps should glow while stopped"):
+		return
+	game.set("traffic_light_phase", 9.0)
+	game.call("_process", 0.016)
+	if not _check(float(traffic_distances[0]) > 216.0 and float(traffic_distances[0]) < 216.1, "Traffic should creep through amber"):
+		return
+	game.set("traffic_light_phase", 11.0)
+	game.call("_process", 0.016)
+	if not _check(float(traffic_distances[0]) > 216.1 and not first_traffic_brakes[0].visible, "Traffic should proceed on green and release brake lamps"):
+		return
+	traffic_distances[0] = 2.0
+	game.set("session_elapsed", 0.0)
+	game.call("_update_vehicle_indicators")
+	var traffic_front_indicator: MeshInstance3D = traffic[0].get_node("IndicatorFrontLeft")
+	if not _check(traffic_front_indicator.visible, "Traffic should blink its indicator at a turn"):
+		return
+	traffic_distances[0] = 100.0
+	traffic_distances[1] = 100.5
+	game.set("traffic_light_phase", 11.0)
+	game.call("_process", 0.016)
+	if not _check(float(traffic_distances[0]) - 100.0 < 0.06 and float(traffic_distances[1]) - 100.5 < 0.06, "Traffic should slow to avoid another vehicle"):
+		return
+	traffic_distances[0] = 100.0
+	game.call("_place_traffic", traffic[0], 100.0)
+	var crossing_test_person: Node3D = pedestrians[0]["node"] if pedestrians.size() > 0 else null
+	if crossing_test_person != null:
+		crossing_test_person.global_position = traffic[0].global_position
+	game.call("_process", 0.016)
+	if not _check(float(traffic_distances[0]) == 100.0, "Traffic should stop to avoid a pedestrian"):
+		return
 	var pedestrians: Array = game.get("pedestrians")
 	if not _check(pedestrians.size() == 22, "City should include 22 pedestrian agents"):
 		return
