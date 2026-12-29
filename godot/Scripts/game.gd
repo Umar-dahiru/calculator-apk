@@ -505,7 +505,7 @@ func _build_roads() -> void:
 
 func _build_city_blocks() -> void:
 	var coords: Array[float] = [-104.0, -48.0, -20.0, 20.0, 48.0, 104.0]
-	var reserved_landmarks: Array[Vector2] = [Vector2(-48, -48), Vector2(48, -48), Vector2(-48, 20), Vector2(48, 20), Vector2(-20, -104), Vector2(20, -104), Vector2(104, 20)]
+	var reserved_landmarks: Array[Vector2] = [Vector2(-48, -48), Vector2(48, -48), Vector2(-48, 20), Vector2(48, 20), Vector2(-20, -104), Vector2(20, -104), Vector2(48, -104), Vector2(104, 20)]
 	var district_noise := FastNoiseLite.new()
 	district_noise.seed = 20261223
 	district_noise.frequency = 0.018
