@@ -61,3 +61,5 @@
 - Default startup now uses Low graphics, shadows off, Low traffic (two active traffic vehicles) and Low view distance for the 30 FPS low-end target. Medium shows four vehicles and High shows all eight; the eight vehicle classes remain available in the scene. The quality controls can be raised in pause settings.
 
 - The headless gameplay smoke suite passed in workflow run 188, covering automatic loading, parked/P/engine-off startup, engine start, brake-to-D interlock, route/minimap data, pause overlay, manual paddle visibility, Level 1 parking success and score, Level 2 progression, retry, timeout failure and heavy-damage failure. That run's separate static gate failed on an outdated indicator-position assertion; the indicator layout was then moved below camera/horn, and a fresh workflow run is required to validate the updated gate.
+
+- Workflow run 191 passed Android export, gameplay smoke tests, static feature checks, APK architecture/package verification and artifact upload. Its APK artifact is an interim build from commit 88e4366; later HUD/traffic/test changes are being built separately, so it is not the final deliverable.
