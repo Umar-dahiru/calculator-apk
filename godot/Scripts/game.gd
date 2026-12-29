@@ -179,7 +179,7 @@ func _process(delta: float) -> void:
 		mission_time_left = maxf(mission_time_left - delta, 0.0)
 		var seconds_left := int(ceil(mission_time_left))
 		timer_label.visible = true
-		timer_label.text = "LEVEL 1  %02d:%02d" % [seconds_left / 60, seconds_left % 60]
+		timer_label.text = "LEVEL %d  %02d:%02d" % [current_level, seconds_left / 60, seconds_left % 60]
 		_update_mission_route_progress()
 		if mission_time_left <= 0.0:
 			mission_failure_reason = "TIME EXPIRED"
@@ -2213,7 +2213,7 @@ func _select_gear(value: String) -> void:
 			onboarding.trigger("gear_select")
 			if not mission_started and not mission_finished:
 				mission_started = true
-				mission_time_left = 180.0
+				mission_time_left = level_time_limit
 				mission_route_index = 1
 				mission_crash_penalty = 0
 				info_label.text = "FOLLOW THE BLUE ROUTE"
