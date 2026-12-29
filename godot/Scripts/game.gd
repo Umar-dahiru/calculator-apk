@@ -1105,7 +1105,8 @@ func _build_pedestrians() -> void:
 
 func _add_pedestrian(at: Vector3, axis: Vector3, min_limit: float, max_limit: float, direction: float, speed: float, clothing: Color, style: String = "casual", skin: Color = Color(0.42, 0.27, 0.19)) -> void:
 	var person := Node3D.new()
-	person.name = "Pedestrian - " + style
+	var gender_label := "woman" if style == "hijab" else ("man" if style == "native" or style == "vendor" else ("child" if style == "child" else "adult"))
+	person.name = "Pedestrian - " + gender_label + " - " + style
 	person.position = at
 	if style == "child":
 		person.scale = Vector3(0.76, 0.76, 0.76)
