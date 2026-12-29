@@ -152,6 +152,10 @@ func _run_mission_smoke() -> void:
 	game.call("_start_engine")
 	if not _check(bool(car.get("engine_running")), "Start button should start the parked engine"):
 		return
+	var engine_player: AudioStreamPlayer = game.get("engine_player")
+	game.call("_process", 0.016)
+	if not _check(engine_player.playing, "Engine loop should play after engine start"):
+		return
 	car.set("brake", false)
 	game.call("_select_gear", "D")
 	if not _check(str(car.get("selector")) == "P", "Drive must be blocked without brake"):
@@ -192,9 +196,6 @@ func _run_mission_smoke() -> void:
 		return
 	game.call("_process", 0.016)
 	if not _check(bool(game.get("mission_finished")), "Stopped vehicle in bay with P should complete mission"):
-		return
-	var engine_player: AudioStreamPlayer = game.get("engine_player")
-	if not _check(engine_player.playing, "Engine loop should play while the engine is running"):
 		return
 	var result_label: Label = game.get("mission_result_label")
 	if not _check(result_label.text.contains("SCORE"), "Mission result should include a score"):
