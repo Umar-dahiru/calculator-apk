@@ -4,6 +4,8 @@ const CarScript = preload("res://Scripts/car_controller.gd")
 const MenuFlowScript = preload("res://Scripts/menu_flow.gd")
 const OnboardingScript = preload("res://Scripts/onboarding_manager.gd")
 const SteeringWheelScript = preload("res://Scripts/steering_wheel_control.gd")
+const SpeedometerScript = preload("res://Scripts/speedometer_control.gd")
+const MinimapScript = preload("res://Scripts/minimap_control.gd")
 const ROAD := Color(0.105, 0.115, 0.13)
 const GRASS := Color(0.16, 0.28, 0.19)
 const SIDEWALK := Color(0.48, 0.49, 0.47)
@@ -44,6 +46,17 @@ var rpm_label: Label
 var gear_label: Label
 var mode_label: Label
 var timer_label: Label
+var coin_label: Label
+var clock_label: Label
+var speedometer: Control
+var minimap: Control
+var left_indicator: Button
+var right_indicator: Button
+var horn_player: AudioStreamPlayer
+var pause_button: Button
+var indicator_direction := 0
+var indicator_clock := 0.0
+var session_elapsed := 0.0
 
 var touch := {
 	"left": false,
@@ -105,6 +118,17 @@ func _process(delta: float) -> void:
 
 	_update_camera(delta)
 	_update_day_cycle(delta)
+	if session_ready:
+		session_elapsed += delta
+		clock_label.text = "TIME  %02d:%02d" % [int(session_elapsed) / 60, int(session_elapsed) % 60]
+	if speedometer != null:
+		speedometer.speed_kmh = car.speed_kmh
+		speedometer.queue_redraw()
+	if minimap != null:
+		minimap.player_position = Vector2(clampf((car.global_position.x + 125.0) / 250.0, 0.0, 1.0), clampf((car.global_position.z + 125.0) / 250.0, 0.0, 1.0))
+		minimap.heading = car.rotation.y
+		minimap.queue_redraw()
+	_update_indicator_ui(delta)
 	_update_pedestrians(delta)
 	for i in range(traffic.size()):
 		traffic_distance[i] = fposmod(traffic_distance[i] + delta * traffic_speed[i], 576.0)
@@ -835,11 +859,54 @@ func _build_hud() -> void:
 	layer.add_child(panel)
 
 	mode_label = _label(panel, "FREE DRIVE", 0.39, 0.018, 0.22, 0.05, 22)
+	mode_label.visible = false
 	speed_label = _label(panel, "000 KM/H", 0.385, 0.065, 0.23, 0.075, 34)
+	speed_label.visible = false
 	rpm_label = _label(panel, "RPM 0850", 0.405, 0.14, 0.19, 0.045, 17)
-	gear_label = _label(panel, "D", 0.90, 0.055, 0.07, 0.12, 36)
+	rpm_label.visible = false
+	gear_label = _label(panel, "D", 0.70, 0.035, 0.07, 0.12, 30)
 	timer_label = _label(panel, "", 0.40, 0.19, 0.20, 0.045, 17)
-	info_label = _label(panel, "CITY MARKET DISTRICT", 0.33, 0.24, 0.34, 0.05, 17)
+	timer_label.visible = false
+	info_label = _label(panel, "CITY MARKET DISTRICT", 0.34, 0.34, 0.32, 0.05, 17)
+
+	coin_label = _label(panel, "●  1,250", 0.018, 0.025, 0.13, 0.055, 23)
+	clock_label = _label(panel, "TIME  00:00", 0.018, 0.085, 0.15, 0.05, 19)
+	coin_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.22))
+	clock_label.add_theme_color_override("font_color", Color(0.91, 0.95, 0.98))
+
+	var speedometer_control := SpeedometerScript.new()
+	speedometer = speedometer_control
+	speedometer_control.position = Vector2(380, 52)
+	speedometer_control.size = Vector2(200, 120)
+	panel.add_child(speedometer_control)
+
+	var minimap_control := MinimapScript.new()
+	minimap = minimap_control
+	minimap_control.position = Vector2(810, 12)
+	minimap_control.size = Vector2(126, 90)
+	panel.add_child(minimap_control)
+
+	var camera_button := _add_hud_button(panel, "CAM", Vector2(24, 198), Vector2(70, 58))
+	camera_button.pressed.connect(_cycle_camera)
+	var horn_button := _add_hud_button(panel, "HORN", Vector2(104, 198), Vector2(70, 58))
+	horn_player = AudioStreamPlayer.new()
+	horn_player.stream = _make_horn_stream()
+	horn_player.volume_db = -3.0
+	panel.add_child(horn_player)
+	horn_button.button_down.connect(func(): horn_player.play())
+	horn_button.button_up.connect(func(): horn_player.stop())
+
+	left_indicator = _add_hud_button(panel, "◀", Vector2(24, 262), Vector2(70, 54))
+	right_indicator = _add_hud_button(panel, "▶", Vector2(104, 262), Vector2(70, 54))
+	left_indicator.add_theme_font_size_override("font_size", 30)
+	right_indicator.add_theme_font_size_override("font_size", 30)
+	left_indicator.pressed.connect(func(): _set_indicator(-1))
+	right_indicator.pressed.connect(func(): _set_indicator(1))
+
+	pause_button = _add_hud_button(panel, "Ⅱ", Vector2(880, 112), Vector2(58, 58))
+	pause_button.add_theme_font_size_override("font_size", 28)
+	pause_button.pressed.connect(_toggle_pause)
+	hud_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 
 	# 960x480 touch-control layout. Keep all controls in the lower corners.
 	steering_wheel = SteeringWheelScript.new()
@@ -884,6 +951,54 @@ func _build_hud() -> void:
 	handbrake.button_down.connect(func(): touch["handbrake"] = true)
 	handbrake.button_up.connect(func(): touch["handbrake"] = false)
 	panel.add_child(handbrake)
+
+
+func _add_hud_button(parent: Control, caption: String, at: Vector2, dimensions: Vector2) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.position = at
+	button.size = dimensions
+	button.add_theme_font_size_override("font_size", 19)
+	button.add_theme_color_override("font_color", Color.WHITE)
+	button.add_theme_color_override("font_hover_color", Color(0.35, 0.88, 1.0))
+	button.add_theme_stylebox_override("normal", _round_button_style(Color(0.055, 0.085, 0.12, 0.94), Color(0.82, 0.89, 0.96)))
+	button.add_theme_stylebox_override("pressed", _round_button_style(Color(0.05, 0.40, 0.56), Color(0.32, 0.86, 1.0)))
+	button.focus_mode = Control.FOCUS_NONE
+	parent.add_child(button)
+	return button
+
+func _make_horn_stream() -> AudioStreamWAV:
+	var sample_rate := 22050
+	var sample_count := sample_rate
+	var bytes := PackedByteArray()
+	bytes.resize(sample_count * 2)
+	for i in range(sample_count):
+		var t := float(i) / float(sample_rate)
+		var wave := sin(TAU * 420.0 * t) * 0.62 + sin(TAU * 510.0 * t) * 0.38
+		bytes.encode_s16(i * 2, int(wave * 10500.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = sample_rate
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.data = bytes
+	return stream
+
+func _set_indicator(direction: int) -> void:
+	indicator_direction = 0 if indicator_direction == direction else direction
+	indicator_clock = 0.0
+	_update_indicator_ui(0.0)
+
+func _update_indicator_ui(delta: float) -> void:
+	if left_indicator == null or right_indicator == null:
+		return
+	indicator_clock += delta
+	var flash_on := indicator_direction != 0 and fposmod(indicator_clock, 0.8) < 0.42
+	left_indicator.modulate = Color(1.0, 0.72, 0.18) if indicator_direction == -1 and flash_on else Color.WHITE
+	right_indicator.modulate = Color(1.0, 0.72, 0.18) if indicator_direction == 1 and flash_on else Color.WHITE
+
+func _toggle_pause() -> void:
+	get_tree().paused = not get_tree().paused
+	pause_button.text = "▶" if get_tree().paused else "Ⅱ"
 
 func _round_button_style(fill: Color, border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
