@@ -8,7 +8,7 @@ Open `godot/project.godot` in Godot 4.4.1. The project uses the Compatibility re
 
 ## Android build
 
-The GitHub Actions workflow is `.github/workflows/godot-android.yml`. It validates the project, exports the Android APK for ARMv7 and ARM64, runs the headless gameplay regression suite, verifies APK metadata and signatures, and uploads the artifact `city-drive-godot-android-apk` when all checks pass.
+The GitHub Actions workflow is `.github/workflows/godot-android.yml`. It validates the project, exports the current ARMv7 Android APK, runs the headless gameplay regression suite, verifies APK metadata and signatures, and uploads the artifact `city-drive-godot-android-apk` when all checks pass.
 
 ## Current scope
 
