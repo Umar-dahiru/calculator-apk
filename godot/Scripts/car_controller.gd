@@ -111,7 +111,7 @@ func _update_powertrain(delta: float) -> void:
 		if _shift_cut: torque_input = 0.0 # torque interruption during gear change
 		_drive_force = _engine_torque(rpm) * selected_ratio * final_drive * 0.88 / wheel_radius * torque_input
 		if selector == "R": _drive_force = -_drive_force
-		if not throttle and selector == "D" and absf(forward_speed) > 1.0:
+		if throttle <= 0.01 and selector == "D" and absf(forward_speed) > 1.0:
 			_drive_force -= signf(forward_speed) * 170.0 # engine braking
 
 func _upshift() -> void:
@@ -189,7 +189,7 @@ func _apply_tyre_forces(delta: float) -> void:
 			long_force -= signf(longitudinal_speed) * minf(7200.0, max_force)
 		if i >= 2 and selector in ["D", "R"]:
 			long_force += _drive_force * 0.5
-		if absf(slip_ratio) > 0.28 and throttle:
+		if absf(slip_ratio) > 0.28 and throttle > 0.01:
 			traction_control_active = true
 			long_force *= 0.72
 		var combined := Vector2(long_force, lat_force)
