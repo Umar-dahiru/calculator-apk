@@ -1726,7 +1726,7 @@ func _build_hud() -> void:
 	music_player.name = "OriginalCityMusic"
 	music_player.stream = _make_music_stream()
 	music_player.bus = "Music"
-	music_player.volume_db = linear_to_db(maxf(float(settings_values["music"]), 0.001))
+	music_player.volume_db = 0.0
 	panel.add_child(music_player)
 	tyre_squeal_player = AudioStreamPlayer.new()
 	tyre_squeal_player.name = "TyreSquealPlayer"
