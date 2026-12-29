@@ -42,3 +42,16 @@
 - Added procedural bank, school, mosque, church, filling station, residences and car-park landmarks, plus drain grates, road signs and parked cars. Existing procedural roads, lane markings, curbs, lamps, trees and sky remain.
 - Added three low-resolution live SubViewport mirrors with individual hide/show toggles. Mirror rendering and all visual composition still require physical-device inspection.
 - The headless Android build/export and static regression gates have passed through the civic-landmark/pedestrian changes (run 115). Newer traffic/road/audio/mirror commits are still building in runs 116–122. Do not mark visual or device-dependent TODO items complete until a real Android run is verified.
+
+
+## Mission progression, controls and visual pass
+- Added Level 2 and Level 3 progression. Routes extend around the outer city loop and parking bays narrow from 6.5 m to 5.5 m and 4.8 m; time limits increase to 4 and 5 minutes. Success offers Next Level; failure offers Retry.
+- Parking validation now checks all four corners against the approximate 4.9 m × 2.0 m SUV footprint rather than a smaller rectangle.
+- Accelerator pressure is analog (uses Android touch pressure when available and touch position as a fallback); the physics controller now applies proportional throttle. The brake pedal sinks under pressure and rear lamp intensity follows braking.
+- Added stitched leather-style steering rim, leather-look gear knob, generated gear-click sound, manual +/− shift buttons and red P handbrake styling.
+- Added cockpit speed, RPM and fuel dials with moving needles. Fuel decreases gradually while the engine is running.
+- Added three low-resolution SubViewport rear-view mirrors with individual hide/show toggles. Moved the speedometer, location and timer labels to avoid overlapping the mirror layout.
+- Added simple distant vehicle proxies and detail visibility ranges for non-player vehicles and secondary scene geometry. Default frame cap is 30 FPS; actual sustained frame rate remains unmeasured on the target phone.
+- Vendor pedestrians now have a small goods stall. Pedestrians stop near the player; traffic slows for pedestrians and nearby vehicles, stops at red signal phases and blinks indicators at circuit corners.
+- Remaining known placeholders: Music slider has a bus but no music track; the generated procedural people/vehicles/buildings are low-poly original geometry rather than photorealistic CC0 downloads; traffic horsepower/dimensions are stored as metadata and do not yet drive individual vehicle physics. Player-facing traffic light guidance is active when enabled.
+- No visual/device checklist item has been ticked. Headless Godot startup/export is not equivalent to testing the controls, mirrors, lighting, collisions or performance on Android.
