@@ -267,7 +267,9 @@ func _run_mission_smoke() -> void:
 			return
 	if not _check(game.find_child("Shop -  CITY MARKET ", true, false) != null, "Market shops should be present"):
 		return
-	if not _check(_count_named_nodes(game, "East west asphalt", "StaticBody3D") == 3 and _count_named_nodes(game, "North south asphalt", "StaticBody3D") == 3, "City should have asphalt roads in both directions"):
+	var east_west_roads := _count_named_nodes(game, "East west asphalt", "StaticBody3D")
+	var north_south_roads := _count_named_nodes(game, "North south asphalt", "StaticBody3D")
+	if not _check(east_west_roads == 3 and north_south_roads == 3, "City should have asphalt roads in both directions (east-west=%d, north-south=%d)" % [east_west_roads, north_south_roads]):
 		return
 	if not _check(_count_named_nodes(game, "Broken lane marker", "MeshInstance3D") >= 100, "Roads should include broken lane markings"):
 		return
