@@ -31,6 +31,26 @@ func _run_mission_smoke() -> void:
 		return
 	if not _check(str(car.get("selector")) == "P", "Vehicle must start in Park"):
 		return
+	var steering_wheel_input: Control = game.get("steering_wheel")
+	var wheel_press := InputEventScreenTouch.new()
+	wheel_press.pressed = true
+	wheel_press.position = Vector2(80, 80)
+	steering_wheel_input.call("_gui_input", wheel_press)
+	var wheel_drag := InputEventScreenDrag.new()
+	wheel_drag.position = Vector2(5000, 80)
+	steering_wheel_input.call("_gui_input", wheel_drag)
+	if not _check(is_equal_approx(float(steering_wheel_input.get("wheel_angle")), PI), "Steering wheel should clamp at 180 degrees"):
+		return
+	var wheel_release := InputEventScreenTouch.new()
+	wheel_release.pressed = false
+	wheel_release.position = Vector2(5000, 80)
+	steering_wheel_input.call("_gui_input", wheel_release)
+	steering_wheel_input.call("_process", 0.1)
+	if not _check(float(steering_wheel_input.get("wheel_angle")) < PI, "Steering wheel should begin returning to centre"):
+		return
+	steering_wheel_input.call("_process", 2.0)
+	if not _check(absf(float(steering_wheel_input.get("wheel_angle"))) < 0.001, "Steering wheel should spring back to centre"):
+		return
 	var music_player: AudioStreamPlayer = game.get("music_player")
 	if not _check(music_player.playing, "Original city music should start after loading"):
 		return
