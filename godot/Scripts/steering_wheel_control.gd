@@ -43,6 +43,12 @@ func _draw() -> void:
 	var r := minf(size.x, size.y) * 0.43
 	draw_arc(c, r, 0.0, TAU, 72, Color(0.68, 0.73, 0.78), 19.0, true)
 	draw_arc(c, r, 0.0, TAU, 72, Color(0.018, 0.022, 0.028), 15.0, true)
+	draw_arc(c, r - 8.5, 0.0, TAU, 72, Color(0.42, 0.25, 0.16), 1.2, true)
+	for stitch in range(48):
+		var stitch_angle := float(stitch) * TAU / 48.0
+		var stitch_inner := c + Vector2(cos(stitch_angle), sin(stitch_angle)) * (r - 11.0)
+		var stitch_outer := c + Vector2(cos(stitch_angle), sin(stitch_angle)) * (r - 6.0)
+		draw_line(stitch_inner, stitch_outer, Color(0.68, 0.48, 0.32), 1.1, true)
 	for index in range(3):
 		var angle := wheel_angle + float(index) * TAU / 3.0 - PI * 0.5
 		var inner := c + Vector2(cos(angle), sin(angle)) * 12.0
