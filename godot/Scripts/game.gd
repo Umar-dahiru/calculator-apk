@@ -664,6 +664,7 @@ func _build_roadside_details() -> void:
 
 func _add_road_sign(at: Vector3, caption: String, tint: Color) -> void:
 	var sign := Node3D.new()
+	sign.name = "RoadSign - " + caption
 	sign.position = at
 	_add_child_cylinder(sign, 0.07, 0.09, 3.2, Vector3(0, 1.6, 0), Color(0.18, 0.20, 0.21))
 	_add_child_box(sign, Vector3(1.25, 0.88, 0.12), Vector3(0, 3.05, 0), tint)
@@ -1000,6 +1001,7 @@ func _build_trees_and_street_furniture() -> void:
 
 func _add_tree(at: Vector3) -> void:
 	var tree := Node3D.new()
+	tree.name = "StreetTree"
 	tree.position = at
 	var trunk := MeshInstance3D.new()
 	var trunk_mesh := CylinderMesh.new()
@@ -1024,6 +1026,7 @@ func _add_tree(at: Vector3) -> void:
 
 func _add_street_lamp(at: Vector3, side: float) -> void:
 	var lamp := Node3D.new()
+	lamp.name = "StreetLamp"
 	lamp.position = at
 	_add_child_cylinder(lamp, 0.10, 0.14, 6.4, Vector3(0, 3.2, 0), Color(0.16, 0.18, 0.18))
 	_add_child_box(lamp, Vector3(1.35, 0.13, 0.13), Vector3(side * 0.60, 6.25, 0), Color(0.18, 0.19, 0.18))
@@ -1032,6 +1035,7 @@ func _add_street_lamp(at: Vector3, side: float) -> void:
 
 func _add_traffic_signal(at: Vector3, facing: float) -> void:
 	var signal_node := Node3D.new()
+	signal_node.name = "TrafficSignal"
 	signal_node.position = at
 	signal_node.rotation.y = facing
 	_add_child_cylinder(signal_node, 0.10, 0.12, 4.8, Vector3(0, 2.4, 0), Color(0.16, 0.17, 0.18))
