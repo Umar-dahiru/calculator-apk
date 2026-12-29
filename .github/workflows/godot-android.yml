@@ -108,7 +108,9 @@ jobs:
           assert '_is_vehicle_inside_parking_bay()' in game
           assert 'Level1RouteLine' in game and 'minimap.route_points' in game
           assert 'parking_accuracy' in game and 'HEAVY DAMAGE' in game
-          assert 'collision_damage' in car and 'damage_percent' in car
+          assert 'current_level' in game and 'func _start_next_level()' in game
+          assert 'parking_bay_width = 5.5' in game and 'parking_bay_width = 4.8' in game
+          assert 'mission_next_button' in game and 'collision_damage' in car and 'damage_percent' in car
           assert 'if not engine_running:' in car
           for token in ["ProceduralSkyMaterial", "ReflectionProbe.UPDATE_ALWAYS", "MultiMeshInstance3D", "_facade_material"]:
               assert token in game, f"missing rendering/architecture feature: {token}"
@@ -142,6 +144,7 @@ jobs:
           assert 'func _build_mirrors(panel: Control)' in game and 'SubViewport.UPDATE_ALWAYS' in game
           assert 'func _toggle_mirror(index: int)' in game and 'mirror_camera.look_at' in game
           assert 'DoorPivotLeft' in game and 'CockpitSteeringWheel' in game
+          assert 'cockpit_dials' in game and 'FUEL' in game and 'RPM' in game
           assert 'spare_mesh' in game and 'TorusMesh' in game and 'brake_lamps' in game
           for traffic_name in ["Nexa Tour", "Velora S", "Voltline E", "Aero GT", "Kestrel Sport", "Maroq X", "Doka Trail", "Metroline 8"]:
               assert traffic_name in game, f"missing traffic vehicle: {traffic_name}"
