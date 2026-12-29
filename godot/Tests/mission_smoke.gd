@@ -181,6 +181,13 @@ func _run_mission_smoke() -> void:
 	var horn_player: AudioStreamPlayer = game.get("horn_player")
 	if not _check(is_equal_approx(horn_player.volume_db, linear_to_db(0.5)), "Horn slider should update horn volume"):
 		return
+	var horn_button: Button = game.get("horn_button_control")
+	horn_button.button_down.emit()
+	if not _check(horn_player.playing, "Horn should sound while its button is held"):
+		return
+	horn_button.button_up.emit()
+	if not _check(not horn_player.playing, "Horn should stop when its button is released"):
+		return
 
 	game.call("_start_engine")
 	if not _check(bool(car.get("engine_running")), "Start button should start the parked engine"):
