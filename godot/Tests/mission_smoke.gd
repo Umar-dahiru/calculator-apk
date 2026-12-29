@@ -35,6 +35,19 @@ func _run_mission_smoke() -> void:
 	if not _check(music_player.playing, "Original city music should start after loading"):
 		return
 	var player_visual: Node3D = game.get("car_visual")
+	if not _check(is_equal_approx(float(player_visual.get_meta("length_m")), 4.9) and is_equal_approx(float(player_visual.get_meta("width_m")), 2.0) and is_equal_approx(float(player_visual.get_meta("height_m")), 1.9), "Player SUV should be approximately 4.9 x 2.0 x 1.9 metres"):
+		return
+	var body_mesh: MeshInstance3D = player_visual.get_node_or_null("RoundedBodyPanels")
+	var body_material := body_mesh.material_override as StandardMaterial3D if body_mesh != null else null
+	if not _check(body_material != null and body_material.metallic > 0.5 and body_material.clearcoat > 0.5, "Player SUV body should use glossy metallic paint"):
+		return
+	for component in ["FrontBumper", "RearBumper", "FrontGrille", "FrontNumberPlate", "RearNumberPlate", "TintedWindshield", "TintedRearGlass", "WiperLeft", "WiperRight", "SpareWheel", "GroundShadow"]:
+		if not _check(player_visual.find_child(component, true, false) != null, "Player SUV missing exterior component: " + component):
+			return
+	for component in ["LEDHeadlamp", "TailLamp", "ReverseLamp", "RoofRail", "SideMirror", "DoorHandleFront", "DoorHandleRear", "ExhaustTip", "TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch"]:
+		var expected_count := 4 if component in ["TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch"] else (2 if component in ["LEDHeadlamp", "TailLamp", "ReverseLamp", "RoofRail", "SideMirror", "DoorHandleFront", "DoorHandleRear", "ExhaustTip"] else 1)
+		if not _check(player_visual.find_children(component, "MeshInstance3D", true, false).size() == expected_count, "Player SUV component count mismatch: " + component):
+			return
 	var left_door: Node3D = player_visual.get_node_or_null("DoorPivotLeft")
 	var right_door: Node3D = player_visual.get_node_or_null("DoorPivotRight")
 	if not _check(left_door != null and right_door != null, "Player SUV should have both opening doors"):
