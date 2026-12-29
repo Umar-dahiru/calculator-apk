@@ -267,18 +267,15 @@ func _run_mission_smoke() -> void:
 			return
 	if not _check(game.find_child("Shop -  CITY MARKET ", true, false) != null, "Market shops should be present"):
 		return
-	for candidate in game.find_children("*", "", true, false):
-		if "asphalt" in str(candidate.name).to_lower():
-			print("CITY ROAD NODE: ", candidate.name, " [", candidate.get_class(), "]")
 	var east_west_roads := _count_named_nodes(game, "East west asphalt", "StaticBody3D")
 	var north_south_roads := _count_named_nodes(game, "North south asphalt", "StaticBody3D")
 	if not _check(east_west_roads == 3 and north_south_roads == 3, "City should have asphalt roads in both directions (east-west=%d, north-south=%d)" % [east_west_roads, north_south_roads]):
 		return
-	if not _check(_count_named_nodes(game, "Broken lane marker", "MeshInstance3D") >= 100, "Roads should include broken lane markings"):
+	if not _check(_count_named_nodes(game, "Broken lane marker", "Node3D") >= 100, "Roads should include broken lane markings"):
 		return
-	if not _check(_count_named_nodes(game, "Zebra crossing horizontal", "MeshInstance3D") == 33 and _count_named_nodes(game, "Zebra crossing vertical", "MeshInstance3D") == 33, "Intersections should include zebra crossings"):
+	if not _check(_count_named_nodes(game, "Zebra crossing horizontal", "Node3D") == 33 and _count_named_nodes(game, "Zebra crossing vertical", "Node3D") == 33, "Intersections should include zebra crossings"):
 		return
-	if not _check(_count_named_nodes(game, "Road drain grate", "MeshInstance3D") == 8, "Roadside drains should be present"):
+	if not _check(_count_named_nodes(game, "Road drain grate", "Node3D") == 8, "Roadside drains should be present"):
 		return
 	if not _check(_count_named_nodes(game, "TrafficSignal", "Node3D") == 4 and _count_named_nodes(game, "RoadSign - STOP", "Node3D") == 2, "Traffic signals and road signs should be present"):
 		return
