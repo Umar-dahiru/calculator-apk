@@ -1309,7 +1309,9 @@ func _build_traffic() -> void:
 				brake_pair.append(part)
 		traffic_brake_lamps.append(brake_pair)
 		traffic_distance.append(float(i) * 576.0 / float(specs.size()))
-		traffic_speed.append(rng.randf_range(8.0, 12.5))
+		var horsepower := float(spec["hp"])
+		var cruise_speed := lerpf(8.0, 13.0, clampf((horsepower - 200.0) / 100.0, 0.0, 1.0))
+		traffic_speed.append(cruise_speed + rng.randf_range(-0.6, 0.6))
 		_place_traffic(vehicle, traffic_distance[i])
 
 func _build_player() -> void:
