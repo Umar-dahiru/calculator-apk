@@ -16,8 +16,8 @@ func _draw() -> void:
 	var cx := inner.position.x + inner.size.x * 0.5
 	var cy := inner.position.y + inner.size.y * 0.5
 	for offset in [-0.24, 0.0, 0.24]:
-		var x := cx + offset * inner.size.x
-		var y := cy + offset * inner.size.y
+		var x: float = cx + float(offset) * inner.size.x
+		var y: float = cy + float(offset) * inner.size.y
 		draw_line(Vector2(x, inner.position.y), Vector2(x, inner.end.y), Color(0.66, 0.70, 0.68, 0.75), 5.0, true)
 		draw_line(Vector2(inner.position.x, y), Vector2(inner.end.x, y), Color(0.66, 0.70, 0.68, 0.75), 5.0, true)
 	draw_line(Vector2(inner.position.x + 10, inner.end.y - 10), Vector2(cx, cy), Color(0.18, 0.78, 0.96), 2.5, true)
