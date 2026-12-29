@@ -69,3 +69,7 @@
 - Disabled SSR/SSAO at environment creation as well as in quality changes; both are unsupported by the mobile Compatibility renderer. Mobile quality tiers use MSAA/FXAA, 3D render scale, shadows and reflection-probe density.
 
 - Explicit WAV loop boundaries are now set for the generated music, engine and horn streams; the gear selector click is a one-shot sound. The headless suite caught a music-loop playback issue and now checks music playback after the loading screen.
+
+- Added a procedural masonry facade material to civic and market buildings, plus roof geometry and named doors/windows/balconies/signboards. The original procedural geometry, shader and generated audio are scoped under CC0 1.0 in ASSET_LICENSES.md; no third-party or paid packs were downloaded.
+- Expanded validation covers vehicle classes/specifications and styling, traffic-light behaviour and collision avoidance, pedestrian styles/behaviours, road furniture, building components, mirrors, controls and HUD bounds. Remaining visual/device-only checks are kept unchecked until they can be verified.
+- Player vehicle lighting now switches white reverse lamps with R and plays a short click when indicators are toggled.
