@@ -16,8 +16,12 @@ func _run_mission_smoke() -> void:
 		return
 	var game: Node = packed_scene.instantiate()
 	root.add_child(game)
-	await process_frame
-	game.call("_on_driving_started", {"transmission": "Auto"})
+	var wait_frames := 0
+	while not bool(game.get("session_ready")) and wait_frames < 240:
+		await process_frame
+		wait_frames += 1
+	if not _check(bool(game.get("session_ready")), "Loading flow did not enter driving state"):
+		return
 	await process_frame
 
 	var car := game.get("car") as RigidBody3D
