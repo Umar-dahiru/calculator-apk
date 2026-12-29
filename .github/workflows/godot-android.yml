@@ -139,7 +139,7 @@ jobs:
           assert "Explore the city" not in game
           assert 'gear_label.visible = false' in game
           assert '"ACCEL"' not in pedals and '"BRAKE"' not in pedals
-          assert 'Vector2(202, 392)' in game and 'Vector2(282, 392)' in game
+          assert 'Vector2(202, 262)' in game and 'Vector2(282, 262)' in game
           assert '0.02, 0.19, 0.18' in game
           assert 'pause_overlay.move_to_front()' in game
           assert 'ScrollContainer.new()' in game and 'func _show_settings_tab' in game
