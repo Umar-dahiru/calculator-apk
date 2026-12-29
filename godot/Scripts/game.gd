@@ -48,6 +48,7 @@ var mission_result_overlay: ColorRect
 var mission_result_label: Label
 var mission_retry_button: Button
 var mission_crash_penalty := 0
+var mission_failure_reason := "TIME EXPIRED"
 
 var info_label: Label
 var speed_label: Label
@@ -144,6 +145,7 @@ func _process(delta: float) -> void:
 		timer_label.text = "LEVEL 1  %02d:%02d" % [seconds_left / 60, seconds_left % 60]
 		_update_mission_route_progress()
 		if mission_time_left <= 0.0:
+			mission_failure_reason = "TIME EXPIRED"
 			_finish_mission(false)
 		elif mission_route_index >= mission_route_points.size() and _is_vehicle_inside_parking_bay() and car.speed_kmh < 1.0 and car.selector == "P":
 			_finish_mission(true)
@@ -330,13 +332,24 @@ func _is_vehicle_inside_parking_bay() -> bool:
 				return false
 	return true
 
+func _on_collision_damage(amount: int, total_damage: int) -> void:
+	if not mission_started or mission_finished:
+		return
+	mission_crash_penalty += amount * 10
+	if total_damage >= 70:
+		mission_failure_reason = "HEAVY DAMAGE"
+		_finish_mission(false)
+
 func _finish_mission(success: bool) -> void:
 	mission_finished = true
 	mission_started = false
 	_reset_touch_controls()
 	car.brake = true
-	var score := maxi(0, int(mission_time_left * 10.0) + (1000 if success else 0) - mission_crash_penalty)
-	mission_result_label.text = ("MISSION COMPLETE" if success else "TIME EXPIRED") + "\nSCORE  %d" % score
+	var center_error := Vector2(car.global_position.x - parking_target.x, car.global_position.z - parking_target.z).length()
+	var alignment := absf(car.global_basis.z.dot(Vector3.FORWARD))
+	var parking_accuracy := maxi(0, 1000 - roundi(center_error * 120.0) - roundi((1.0 - alignment) * 500.0))
+	var score := maxi(0, int(mission_time_left * 10.0) + (parking_accuracy if success else 0) - mission_crash_penalty)
+	mission_result_label.text = ("MISSION COMPLETE" if success else mission_failure_reason) + "\nSCORE  %d" % score
 	mission_retry_button.text = "RETRY LEVEL"
 	mission_result_overlay.visible = true
 
@@ -347,6 +360,7 @@ func _retry_mission() -> void:
 	mission_time_left = 180.0
 	mission_route_index = 1
 	mission_crash_penalty = 0
+	mission_failure_reason = "TIME EXPIRED"
 	car.reset_car(Vector3(0.0, 0.55, 75.0), PI * 0.5)
 	engine_start_button.text = "START"
 	engine_start_button.disabled = false
@@ -880,6 +894,7 @@ func _build_player() -> void:
 	shape.shape = box
 	shape.position.y = 0.05
 	car.add_child(shape)
+	car.collision_damage.connect(_on_collision_damage)
 
 	car_visual = _make_vehicle_mesh(Color(0.05, 0.24, 0.78))
 	car_visual.name = "PlayerVehicleVisual"
