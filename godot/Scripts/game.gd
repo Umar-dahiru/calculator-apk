@@ -323,6 +323,7 @@ func _build_world() -> void:
 	_build_environment()
 	_add_box("Terrain", Vector3(0, -0.4, 0), Vector3(250, 0.5, 250), GRASS, true)
 	_build_roads()
+	_build_roadside_details()
 	_build_city_blocks()
 	_build_civic_landmarks()
 	_build_market_district()
@@ -502,6 +503,40 @@ func _build_roads() -> void:
 		for stripe in range(-5, 6):
 			_add_box("Zebra crossing horizontal", Vector3(crossing, 0.095, stripe * 1.15), Vector3(11.0, 0.025, 0.62), Color(0.86, 0.88, 0.84), false)
 			_add_box("Zebra crossing vertical", Vector3(stripe * 1.15, 0.095, crossing), Vector3(0.62, 0.025, 11.0), Color(0.86, 0.88, 0.84), false)
+
+func _build_roadside_details() -> void:
+	for x in [-54.0, -18.0, 18.0, 54.0]:
+		for z in [-80.0, 80.0]:
+			_add_box("Road drain grate", Vector3(x, 0.17, z), Vector3(1.35, 0.035, 0.48), Color(0.10, 0.12, 0.13), false)
+			for bar in range(6):
+				_add_box("Drain grate slot", Vector3(x - 0.48 + float(bar) * 0.19, 0.195, z), Vector3(0.035, 0.018, 0.38), Color(0.42, 0.45, 0.47), false)
+	for x in [-10.0, 10.0]:
+		_add_road_sign(Vector3(x, 0, 72.0), "STOP", Color(0.78, 0.08, 0.05))
+		_add_road_sign(Vector3(x, 0, -72.0), "40", Color(0.12, 0.32, 0.62))
+	_add_road_sign(Vector3(0, 0, 10.0), "SCHOOL", Color(0.86, 0.62, 0.08))
+	_add_road_sign(Vector3(0, 0, -10.0), "MARKET", Color(0.18, 0.46, 0.26))
+	for i in range(4):
+		var parked := _make_vehicle_mesh([Color(0.60, 0.62, 0.64), Color(0.12, 0.14, 0.17), Color(0.70, 0.68, 0.60), Color(0.18, 0.28, 0.48)][i])
+		parked.name = "Parked roadside vehicle"
+		parked.scale = Vector3.ONE * 0.78
+		parked.position = Vector3(-45.0 + float(i) * 30.0, 0.0, 77.0)
+		parked.rotation.y = PI
+		add_child(parked)
+
+func _add_road_sign(at: Vector3, caption: String, tint: Color) -> void:
+	var sign := Node3D.new()
+	sign.position = at
+	_add_child_cylinder(sign, 0.07, 0.09, 3.2, Vector3(0, 1.6, 0), Color(0.18, 0.20, 0.21))
+	_add_child_box(sign, Vector3(1.25, 0.88, 0.12), Vector3(0, 3.05, 0), tint)
+	var label := Label3D.new()
+	label.text = caption
+	label.font_size = 34
+	label.outline_size = 6
+	label.modulate = Color.WHITE
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.position = Vector3(0, 3.05, 0.08)
+	sign.add_child(label)
+	add_child(sign)
 
 func _build_city_blocks() -> void:
 	var coords: Array[float] = [-104.0, -48.0, -20.0, 20.0, 48.0, 104.0]
