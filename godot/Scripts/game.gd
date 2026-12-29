@@ -840,6 +840,7 @@ func _create_landmark(landmark_name: String, at: Vector3, dimensions: Vector3, t
 	building.name = landmark_name
 	building.position = Vector3(at.x, dimensions.y * 0.5 - 0.12, at.z)
 	var body := MeshInstance3D.new()
+	body.name = "FacadeWall"
 	var body_mesh := BoxMesh.new()
 	body_mesh.size = dimensions
 	body.mesh = body_mesh
