@@ -840,6 +840,8 @@ func _create_landmark(landmark_name: String, at: Vector3, dimensions: Vector3, t
 	body.mesh = body_mesh
 	body.material_override = _material(tint)
 	building.add_child(body)
+	var roof := _add_child_box(building, Vector3(dimensions.x * 1.08, 0.30, dimensions.z * 1.08), Vector3(0, dimensions.y * 0.5 + 0.16, 0), tint.darkened(0.34))
+	roof.name = "Roof"
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = dimensions
