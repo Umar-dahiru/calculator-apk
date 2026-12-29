@@ -44,6 +44,9 @@ func _run_mission_smoke() -> void:
 		if vehicle.visible: visible_traffic += 1
 	if not _check(visible_traffic == 2, "Low traffic setting should show two vehicles"):
 		return
+	var main_camera: Camera3D = game.get("camera")
+	if not _check(is_equal_approx(main_camera.far, 110.0), "Low-end default should use near view distance"):
+		return
 	if not _check(mirrors.size() == 3, "Expected three live mirrors"):
 		return
 	if not _check(settings_tabs.size() == 4, "Expected four settings tabs"):
