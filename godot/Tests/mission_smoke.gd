@@ -119,6 +119,8 @@ func _run_mission_smoke() -> void:
 		return
 	traffic_distances[0] = 100.0
 	traffic_distances[1] = 100.5
+	game.call("_place_traffic", traffic[0], 100.0)
+	game.call("_place_traffic", traffic[1], 100.5)
 	game.set("traffic_light_phase", 11.0)
 	game.call("_process", 0.016)
 	if not _check(float(traffic_distances[0]) - 100.0 < 0.06 and float(traffic_distances[1]) - 100.5 < 0.06, "Traffic should slow to avoid another vehicle"):
