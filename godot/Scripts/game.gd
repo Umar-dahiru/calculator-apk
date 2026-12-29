@@ -1714,13 +1714,13 @@ func _build_hud() -> void:
 	engine_start_button.pressed.connect(_start_engine)
 	var camera_button := _add_hud_button(panel, "CAM", Vector2(24, 198), Vector2(70, 58))
 	camera_button.pressed.connect(_cycle_camera)
-	var horn_button := _add_hud_button(panel, "HORN", Vector2(104, 198), Vector2(70, 58))
+	horn_button_control = _add_hud_button(panel, "HORN", Vector2(104, 198), Vector2(70, 58))
 	horn_player = AudioStreamPlayer.new()
 	horn_player.stream = _make_horn_stream()
 	horn_player.volume_db = -3.0
 	panel.add_child(horn_player)
-	horn_button.button_down.connect(func(): horn_player.play())
-	horn_button.button_up.connect(func(): horn_player.stop())
+	horn_button_control.button_down.connect(func(): horn_player.play())
+	horn_button_control.button_up.connect(func(): horn_player.stop())
 	engine_player = AudioStreamPlayer.new()
 	engine_player.name = "EngineLoopPlayer"
 	engine_player.stream = _make_engine_stream()
