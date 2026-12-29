@@ -1493,6 +1493,10 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 		front_handle.name = "DoorHandleFront"
 		var rear_handle := _add_child_box(root, handle_size, Vector3(side * 1.01, 0.82, 1.05), Color(0.68, 0.72, 0.75))
 		rear_handle.name = "DoorHandleRear"
+		var front_door_gap := _add_child_box(root, Vector3(0.025, 0.42, 0.025), Vector3(side * 1.005, 0.75, 0.68), Color(0.025, 0.030, 0.035))
+		front_door_gap.name = "DoorPanelGapFront"
+		var rear_door_gap := _add_child_box(root, Vector3(0.025, 0.42, 0.025), Vector3(side * 1.005, 0.75, 1.48), Color(0.025, 0.030, 0.035))
+		rear_door_gap.name = "DoorPanelGapRear"
 		# Roof rails and window pillars.
 		var roof_rail := _add_child_box(root, Vector3(0.07, 0.07, 2.55), Vector3(side * 0.68, 1.50, 0.0), Color(0.20, 0.23, 0.26))
 		roof_rail.name = "RoofRail"
