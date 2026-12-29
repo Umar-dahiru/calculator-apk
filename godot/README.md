@@ -1,6 +1,6 @@
 # City Drive 3D — Godot 4 Android project
 
-This branch contains a mobile-first 3D driving prototype built with Godot 4.4.1. The original calculator app remains unchanged on `main`.
+This is the active mobile-first CITY DRIVE 3D project, built with Godot 4.4.1. The original calculator app remains unchanged on `main`.
 
 ## Current city and driving features
 
@@ -11,7 +11,7 @@ This branch contains a mobile-first 3D driving prototype built with Godot 4.4.1.
 - Lightweight animated pedestrians and looping city traffic.
 - Detailed procedural vehicle meshes with wheels, windows, lights and bumpers.
 - Smoother acceleration, coasting, braking, reverse, handbrake drift and speed-sensitive steering.
-- Touch driving controls, chase/hood/cockpit views, Free Drive, Parking and checkpoint Race modes.
+- Touch driving controls, chase/hood/cockpit views, mission-based parking progression, five-note tutorial, and tabbed pause/settings screens.
 - Compatibility renderer and both Android ARMv7 and ARM64 ABIs.
 
 ## Android build
