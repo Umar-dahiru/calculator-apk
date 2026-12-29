@@ -1744,7 +1744,7 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 				tread_instance.material_override = _material(Color(0.07, 0.075, 0.08))
 				wheel_pivot.add_child(tread_instance)
 			var arch := MeshInstance3D.new()
-			arch.name = "WheelArch"
+			arch.name = "WheelArchFrontLeft" if z < 0.0 and x < 0.0 else ("WheelArchFrontRight" if z < 0.0 else ("WheelArchRearLeft" if x < 0.0 else "WheelArchRearRight"))
 			var arch_mesh := TorusMesh.new()
 			arch_mesh.inner_radius = 0.39
 			arch_mesh.outer_radius = 0.47
