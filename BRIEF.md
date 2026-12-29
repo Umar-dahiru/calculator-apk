@@ -83,7 +83,7 @@ Pause screen with tabs, scrollable content and large buttons:
 - Use detail levels for distant objects.
 - Target 30 FPS on a low-end phone.
 - Work in this order: fixes, mission, tutorial, settings, player car, traffic, people, buildings, mirrors.
-- After each step, stop, list changes and wait for a screenshot.
+- After each item, record changes and test results in NOTES.md, then continue without waiting for a screenshot or routine approval.
 - Continue until every item is finished.
 - Work one item at a time: run the game, test, fix errors, tick the corresponding TODO checkbox, commit, then proceed.
 - Do not ask for confirmation. Choose the simplest implementation and record choices in NOTES.md.
