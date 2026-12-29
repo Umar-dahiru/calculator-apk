@@ -84,7 +84,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --path godot --script res://Tests/mission_smoke.gd
+          GODOT_BIN="$(find "$HOME/godot" -maxdepth 1 -type f -name 'Godot*' | head -n 1)"
+          chmod +x "$GODOT_BIN"
+          "$GODOT_BIN" --headless --path godot --script res://Tests/mission_smoke.gd
 
       - name: Check realism feature manifest and hard-gate wiring
         shell: bash
