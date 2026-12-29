@@ -116,7 +116,7 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [x] I9 Quit works.
 
 ## J. Performance and delivery
-- [ ] J1 Use only licensed/CC0 models and textures.
+- [x] J1 Use only licensed/CC0 models and textures (original procedural assets are scoped under CC0 1.0 in ASSET_LICENSES.md).
 - [x] J2 Add level of detail for distant objects.
 - [ ] J3 Verify target of 30 FPS on a low-end Android device.
 - [x] J4 Run full gameplay regression tests (headless mission smoke suite passed).
