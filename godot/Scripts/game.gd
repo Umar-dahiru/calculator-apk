@@ -1417,8 +1417,10 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	rounded_body.position = Vector3(0, 0.36, 0)
 	rounded_body.material_override = body_material
 	root.add_child(rounded_body)
-	_add_child_box(root, Vector3(1.88, 0.24, 1.42), Vector3(0, 0.72, -1.62), paint.lightened(0.07))
-	_add_child_box(root, Vector3(1.86, 0.26, 1.30), Vector3(0, 0.70, 1.70), paint.darkened(0.04))
+	var bonnet_length := 1.42 if vehicle_class != "luxury" else 1.62
+	var bonnet := _add_child_box(root, Vector3(1.88, 0.24, bonnet_length), Vector3(0, 0.72, -1.62), paint.lightened(0.07))
+	var rear_deck := _add_child_box(root, Vector3(1.86, 0.26, 1.30), Vector3(0, 0.70, 1.70), paint.darkened(0.04))
+	if vehicle_class == "premium": rear_deck.rotation.x = -0.13
 	_add_child_box(root, Vector3(1.70, 0.82, 2.55), Vector3(0, 0.91, 0.0), paint.darkened(0.025))
 	_add_child_box(root, Vector3(1.62, 0.12, 2.48), Vector3(0, 1.38, 0.0), paint.darkened(0.10))
 
@@ -1439,8 +1441,9 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 		_add_child_box(root, Vector3(0.07, 0.76, 0.10), Vector3(side * 0.83, 0.97, -1.18), Color(0.12, 0.14, 0.16))
 		_add_child_box(root, Vector3(0.10, 0.12, 0.38), Vector3(side * 1.02, 1.08, -0.95), Color(0.07, 0.09, 0.11))
 		_add_child_box(root, Vector3(0.18, 0.12, 0.30), Vector3(side * 1.08, 1.12, -0.95), Color(0.10, 0.16, 0.20))
-		_add_child_box(root, Vector3(0.05, 0.07, 0.28), Vector3(side * 1.01, 0.82, 0.34), Color(0.68, 0.72, 0.75))
-		_add_child_box(root, Vector3(0.05, 0.07, 0.28), Vector3(side * 1.01, 0.82, 1.05), Color(0.68, 0.72, 0.75))
+		var handle_size := Vector3(0.035, 0.045, 0.22) if vehicle_class == "electric" else Vector3(0.05, 0.07, 0.28)
+		_add_child_box(root, handle_size, Vector3(side * 1.01, 0.82, 0.34), Color(0.68, 0.72, 0.75))
+		_add_child_box(root, handle_size, Vector3(side * 1.01, 0.82, 1.05), Color(0.68, 0.72, 0.75))
 		# Roof rails and window pillars.
 		_add_child_box(root, Vector3(0.07, 0.07, 2.55), Vector3(side * 0.68, 1.50, 0.0), Color(0.20, 0.23, 0.26))
 		_add_child_box(root, Vector3(0.07, 0.58, 0.09), Vector3(side * 0.80, 1.08, -1.22), Color(0.16, 0.18, 0.20))
@@ -1505,13 +1508,33 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	_add_child_box(root, Vector3(1.25, 0.28, 0.08), Vector3(0, 0.46, -2.49), Color(0.035, 0.045, 0.055))
 	for slat in range(7):
 		_add_child_box(root, Vector3(0.035, 0.23, 0.025), Vector3(-0.48 + float(slat) * 0.16, 0.46, -2.54), Color(0.42, 0.47, 0.51))
+	var headlamp_size := Vector3(0.42, 0.20, 0.10)
+	var tail_lamp_size := Vector3(0.42, 0.20, 0.10)
+	if vehicle_class == "family":
+		headlamp_size = Vector3(0.50, 0.18, 0.10)
+		tail_lamp_size = Vector3(0.48, 0.20, 0.10)
+	elif vehicle_class == "luxury":
+		headlamp_size = Vector3(0.38, 0.16, 0.10)
+		tail_lamp_size = Vector3(0.40, 0.16, 0.10)
+	elif vehicle_class == "electric":
+		headlamp_size = Vector3(0.50, 0.10, 0.10)
+		tail_lamp_size = Vector3(0.50, 0.12, 0.10)
+	elif vehicle_class == "premium":
+		headlamp_size = Vector3(0.46, 0.12, 0.10)
+		tail_lamp_size = Vector3(0.44, 0.12, 0.10)
+	elif vehicle_class == "sport":
+		headlamp_size = Vector3(0.36, 0.14, 0.10)
+		tail_lamp_size = Vector3(0.38, 0.15, 0.10)
+	elif vehicle_class == "bus":
+		headlamp_size = Vector3(0.56, 0.26, 0.10)
+		tail_lamp_size = Vector3(0.55, 0.25, 0.10)
 	for side in [-0.72, 0.72]:
-		var headlamp := _add_child_box(root, Vector3(0.42, 0.20, 0.10), Vector3(side, 0.65, -2.48), Color(0.78, 0.88, 1.0))
+		var headlamp := _add_child_box(root, headlamp_size, Vector3(side, 0.65, -2.48), Color(0.78, 0.88, 1.0))
 		headlamp.material_override = _emissive_material(Color(0.78, 0.88, 1.0))
 		var front_indicator := _add_child_box(root, Vector3(0.18, 0.14, 0.08), Vector3(side * 1.10, 0.64, -2.47), Color(1.0, 0.52, 0.08))
 		front_indicator.name = "IndicatorFrontLeft" if side < 0.0 else "IndicatorFrontRight"
 		front_indicator.material_override = _emissive_material(Color(1.0, 0.42, 0.03))
-		var tail_lamp := _add_child_box(root, Vector3(0.42, 0.20, 0.10), Vector3(side, 0.62, 2.48), Color(0.72, 0.035, 0.025))
+		var tail_lamp := _add_child_box(root, tail_lamp_size, Vector3(side, 0.62, 2.48), Color(0.72, 0.035, 0.025))
 		tail_lamp.material_override = _emissive_material(Color(0.82, 0.025, 0.015))
 		if player_vehicle: brake_lamps.append(tail_lamp)
 		var rear_indicator := _add_child_box(root, Vector3(0.18, 0.14, 0.08), Vector3(side * 1.10, 0.61, 2.48), Color(1.0, 0.48, 0.05))
