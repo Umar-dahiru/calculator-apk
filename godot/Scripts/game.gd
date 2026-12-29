@@ -1604,9 +1604,10 @@ func _build_mirrors(panel: Control) -> void:
 		mirror.mouse_filter = Control.MOUSE_FILTER_PASS
 		panel.add_child(mirror)
 		mirror_controls.append(mirror)
-		var toggle := _add_hud_button(panel, "×", mirror_positions[i] + Vector2(mirror_sizes[i].x - 1, -5), Vector2(24, 24))
+		var toggle_x := minf(mirror_positions[i].x + mirror_sizes[i].x - 24.0, 936.0)
+		var toggle := _add_hud_button(panel, "×", Vector2(toggle_x, mirror_positions[i].y - 5.0), Vector2(24, 24))
 		toggle.add_theme_font_size_override("font_size", 16)
-		toggle.pressed.connect(func(): _toggle_mirror(i))
+		toggle.pressed.connect(_toggle_mirror.bind(i))
 		mirror_toggle_buttons.append(toggle)
 	_update_mirrors()
 
