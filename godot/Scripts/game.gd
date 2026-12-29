@@ -1605,11 +1605,15 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	front_plate.name = "FrontNumberPlate"
 	var rear_plate := _add_child_box(root, Vector3(0.78, 0.22, 0.07), Vector3(0, 0.36, 2.56), Color(0.88, 0.90, 0.92))
 	rear_plate.name = "RearNumberPlate"
-	var front_grille := _add_child_box(root, Vector3(0.82, 0.26, 0.10), Vector3(0, 0.59, -2.51), Color(0.018, 0.024, 0.030))
-	front_grille.name = "FrontGrille"
-	for grille_bar in range(5):
-		var grille_slat := _add_child_box(root, Vector3(0.025, 0.22, 0.025), Vector3(-0.30 + float(grille_bar) * 0.15, 0.59, -2.57), Color(0.36, 0.40, 0.44))
-		grille_slat.name = "GrilleSlat"
+	if vehicle_class != "electric":
+		var front_grille := _add_child_box(root, Vector3(0.82, 0.26, 0.10), Vector3(0, 0.59, -2.51), Color(0.018, 0.024, 0.030))
+		front_grille.name = "FrontGrille"
+		for grille_bar in range(5):
+			var grille_slat := _add_child_box(root, Vector3(0.025, 0.22, 0.025), Vector3(-0.30 + float(grille_bar) * 0.15, 0.59, -2.57), Color(0.36, 0.40, 0.44))
+			grille_slat.name = "GrilleSlat"
+	else:
+		var electric_front_panel := _add_child_box(root, Vector3(0.86, 0.28, 0.08), Vector3(0, 0.59, -2.50), paint.lightened(0.04))
+		electric_front_panel.name = "SmoothElectricFrontPanel"
 	for side in [-1.0, 1.0]:
 		_add_child_box(root, Vector3(0.025, 0.34, 0.025), Vector3(side * 1.01, 0.53, -0.78), Color(0.08, 0.09, 0.10))
 		_add_child_box(root, Vector3(0.025, 0.34, 0.025), Vector3(side * 1.01, 0.53, 0.72), Color(0.08, 0.09, 0.10))
