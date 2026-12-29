@@ -1487,19 +1487,19 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 		var mirror_arm := _add_child_box(root, Vector3(0.10, 0.12, 0.38), Vector3(side * 1.02, 1.08, -0.95), Color(0.07, 0.09, 0.11))
 		mirror_arm.name = "SideMirrorArm"
 		var side_mirror := _add_child_box(root, Vector3(0.18, 0.12, 0.30), Vector3(side * 1.08, 1.12, -0.95), Color(0.10, 0.16, 0.20))
-		side_mirror.name = "SideMirror"
+		side_mirror.name = "SideMirrorLeft" if side < 0.0 else "SideMirrorRight"
 		var handle_size := Vector3(0.035, 0.045, 0.22) if vehicle_class == "electric" else Vector3(0.05, 0.07, 0.28)
 		var front_handle := _add_child_box(root, handle_size, Vector3(side * 1.01, 0.82, 0.34), Color(0.68, 0.72, 0.75))
-		front_handle.name = "DoorHandleFront"
+		front_handle.name = "DoorHandleFrontLeft" if side < 0.0 else "DoorHandleFrontRight"
 		var rear_handle := _add_child_box(root, handle_size, Vector3(side * 1.01, 0.82, 1.05), Color(0.68, 0.72, 0.75))
-		rear_handle.name = "DoorHandleRear"
+		rear_handle.name = "DoorHandleRearLeft" if side < 0.0 else "DoorHandleRearRight"
 		var front_door_gap := _add_child_box(root, Vector3(0.025, 0.42, 0.025), Vector3(side * 1.005, 0.75, 0.68), Color(0.025, 0.030, 0.035))
-		front_door_gap.name = "DoorPanelGapFront"
+		front_door_gap.name = "DoorPanelGapFrontLeft" if side < 0.0 else "DoorPanelGapFrontRight"
 		var rear_door_gap := _add_child_box(root, Vector3(0.025, 0.42, 0.025), Vector3(side * 1.005, 0.75, 1.48), Color(0.025, 0.030, 0.035))
-		rear_door_gap.name = "DoorPanelGapRear"
+		rear_door_gap.name = "DoorPanelGapRearLeft" if side < 0.0 else "DoorPanelGapRearRight"
 		# Roof rails and window pillars.
 		var roof_rail := _add_child_box(root, Vector3(0.07, 0.07, 2.55), Vector3(side * 0.68, 1.50, 0.0), Color(0.20, 0.23, 0.26))
-		roof_rail.name = "RoofRail"
+		roof_rail.name = "RoofRailLeft" if side < 0.0 else "RoofRailRight"
 		_add_child_box(root, Vector3(0.07, 0.58, 0.09), Vector3(side * 0.80, 1.08, -1.22), Color(0.16, 0.18, 0.20))
 		_add_child_box(root, Vector3(0.07, 0.58, 0.09), Vector3(side * 0.80, 1.08, 1.22), Color(0.16, 0.18, 0.20))
 
@@ -1610,13 +1610,13 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	root.set_meta("tail_lamp_dimensions", tail_lamp_size)
 	for side in [-0.72, 0.72]:
 		var headlamp := _add_child_box(root, headlamp_size, Vector3(side, 0.65, -2.48), Color(0.78, 0.88, 1.0))
-		headlamp.name = "LEDHeadlamp"
+		headlamp.name = "LEDHeadlampLeft" if side < 0.0 else "LEDHeadlampRight"
 		headlamp.material_override = _emissive_material(Color(0.78, 0.88, 1.0))
 		var front_indicator := _add_child_box(root, Vector3(0.18, 0.14, 0.08), Vector3(side * 1.10, 0.64, -2.47), Color(1.0, 0.52, 0.08))
 		front_indicator.name = "IndicatorFrontLeft" if side < 0.0 else "IndicatorFrontRight"
 		front_indicator.material_override = _emissive_material(Color(1.0, 0.42, 0.03))
 		var tail_lamp := _add_child_box(root, tail_lamp_size, Vector3(side, 0.62, 2.48), Color(0.72, 0.035, 0.025))
-		tail_lamp.name = "TailLamp"
+		tail_lamp.name = "TailLampLeft" if side < 0.0 else "TailLampRight"
 		tail_lamp.material_override = _emissive_material(Color(0.82, 0.025, 0.015))
 		if player_vehicle: brake_lamps.append(tail_lamp)
 		var rear_indicator := _add_child_box(root, Vector3(0.18, 0.14, 0.08), Vector3(side * 1.10, 0.61, 2.48), Color(1.0, 0.48, 0.05))
@@ -1628,7 +1628,7 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 			traffic_brake_lamp.material_override = _emissive_material(Color(1.0, 0.025, 0.012))
 		rear_indicator.material_override = _emissive_material(Color(1.0, 0.38, 0.02))
 		var reverse_lamp := _add_child_box(root, Vector3(0.20, 0.12, 0.08), Vector3(side * 0.48, 0.40, 2.49), Color(0.90, 0.92, 0.96))
-		reverse_lamp.name = "ReverseLamp"
+		reverse_lamp.name = "ReverseLampLeft" if side < 0.0 else "ReverseLampRight"
 		reverse_lamp.material_override = _emissive_material(Color(0.85, 0.90, 1.0))
 		if player_vehicle:
 			reverse_lamps.append(reverse_lamp)
