@@ -158,7 +158,7 @@ func _physics_process(_delta: float) -> void:
 func _on_driving_started(settings: Dictionary) -> void:
 	session_ready = true
 	hud_layer.visible = true
-	camera_view = 2
+	camera_view = 0
 	car.automatic = str(settings.get("transmission", "Auto")) == "Auto"
 	configured_steering_axis = int(settings.get("axis", -1))
 	configured_steering_device = int(settings.get("device", 0))
@@ -186,8 +186,10 @@ func _on_driving_started(settings: Dictionary) -> void:
 	_build_reflection_probes(str(settings.get("probe_density", "Medium")))
 	if str(settings.get("scenario", "Free Roam")) == "Time Trial": _set_mode(DriveMode.RACE)
 	else: _set_mode(DriveMode.FREE_DRIVE)
-	car.select_gear("P")
 	car.brake = true
+	car.select_gear("P")
+	car.select_gear("D")
+	car.brake = false
 	onboarding.trigger("first_launch")
 	if str(settings.get("control_preset", "Touch Wheel")) == "USB Wheel": onboarding.trigger("steering_calibration")
 	elif str(settings.get("control_preset", "Touch Wheel")) == "Gamepad": onboarding.trigger("gamepad")
