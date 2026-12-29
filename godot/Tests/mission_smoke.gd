@@ -401,8 +401,8 @@ func _run_mission_smoke() -> void:
 	car.global_position = Vector3(70.5, 0.55, 0.0)
 	game.call("_set_setting", "traffic_help", "On")
 	game.call("_update_player_traffic_help")
-	var screen_location_label: Label = game.get("info_label")
-	if not _check(screen_location_label.text == "RED LIGHT - STOP", "Traffic-light help should warn at a red signal"):
+	var traffic_help_label: Label = game.get("info_label")
+	if not _check(traffic_help_label.text == "RED LIGHT - STOP", "Traffic-light help should warn at a red signal"):
 		return
 	game.call("_set_setting", "traffic_help", "Off")
 	game.call("_update_player_traffic_help")
