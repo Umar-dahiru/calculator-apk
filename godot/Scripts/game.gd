@@ -1738,7 +1738,7 @@ func _build_hud() -> void:
 	left_indicator.pressed.connect(func(): _set_indicator(-1))
 	right_indicator.pressed.connect(func(): _set_indicator(1))
 
-	pause_button = _add_hud_button(panel, "Ⅱ", Vector2(880, 184), Vector2(58, 58))
+	pause_button = _add_hud_button(panel, "Ⅱ", Vector2(914, 12), Vector2(44, 44))
 	pause_button.add_theme_font_size_override("font_size", 28)
 	pause_button.pressed.connect(_toggle_pause)
 	hud_layer.process_mode = Node.PROCESS_MODE_ALWAYS
