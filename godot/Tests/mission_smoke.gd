@@ -20,6 +20,12 @@ func _run_mission_smoke() -> void:
 	assert((game.get("traffic") as Array).size() == 8, "Expected five sedans, SUV, pickup and bus")
 	assert((game.get("mirror_viewports") as Array).size() == 3, "Expected three live mirrors")
 	assert((game.get("settings_tab_buttons") as Dictionary).size() == 4, "Expected four settings tabs")
+	assert(is_equal_approx(float(game.get("mission_time_left")), 180.0), "Level 1 timer should be three minutes")
+	assert(game.get("mission_route_instance") != null, "Level 1 route line should exist")
+	assert((game.get("minimap").get("route_points") as PackedVector2Array).size() == 4, "Mini-map should contain Level 1 route points")
+	game.call("_toggle_pause")
+	assert(bool(game.get("pause_overlay").visible) and is_instance_valid(game.get("pause_overlay")), "Pause overlay should cover the HUD")
+	game.call("_toggle_pause")
 
 	game.call("_start_engine")
 	car.set("brake", false)
@@ -41,6 +47,8 @@ func _run_mission_smoke() -> void:
 	assert(bool(game.call("_is_vehicle_inside_parking_bay")), "Full SUV footprint should fit in Level 1 bay")
 	game.call("_process", 0.016)
 	assert(bool(game.get("mission_finished")), "Stopped vehicle in bay with P should complete mission")
+	assert(str((game.get("mission_result_label") as Label).text).contains("SCORE"), "Mission result should include a score")
+	assert(int(game.get("mission_crash_penalty")) == 0, "A clean run should have no crash penalty")
 	assert(bool((game.get("mission_next_button") as Button).visible), "Successful Level 1 should offer Next Level")
 
 	game.call("_start_next_level")
@@ -61,6 +69,7 @@ func _run_mission_smoke() -> void:
 	game.call("_retry_mission")
 	game.set("mission_started", true)
 	game.call("_on_collision_damage", 35, 70)
+	assert(int(game.get("mission_crash_penalty")) == 350, "Crash penalty should be applied")
 	assert(bool(game.get("mission_finished")), "Heavy damage should fail the mission")
 	assert(str(game.get("mission_failure_reason")) == "HEAVY DAMAGE", "Damage reason should be reported")
 
