@@ -28,7 +28,7 @@ func _gui_input(event: InputEvent) -> void:
 			_choose(_gear_at(event.position.y))
 		else:
 			dragging = false
-		accept_event()
+			accept_event()
 	elif dragging and (event is InputEventScreenDrag or event is InputEventMouseMotion):
 		_choose(_gear_at(event.position.y))
 		accept_event()
@@ -47,9 +47,9 @@ func _draw() -> void:
 	draw_style_box(bg, slot)
 	var row_h := slot.size.y / 4.0
 	for i in range(4):
-		var gear := GEARS[i]
+		var gear: String = GEARS[i]
 		var y := slot.position.y + row_h * (float(i) + 0.5)
-		var active := gear == selected_gear
+		var active: bool = gear == selected_gear
 		draw_string(ThemeDB.fallback_font, Vector2(17, y + 8), gear, HORIZONTAL_ALIGNMENT_LEFT, 24, 24, Color(0.30, 0.88, 1.0) if active else Color(0.82, 0.86, 0.90))
 		if active:
 			draw_circle(Vector2(size.x - 17, y), 13, Color(0.78, 0.83, 0.88))
