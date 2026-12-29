@@ -109,6 +109,13 @@ func _ready() -> void:
 	_build_world()
 	_build_player()
 	_build_hud()
+	_set_setting("graphics", settings_values["graphics"])
+	_set_setting("shadows", settings_values["shadows"])
+	_set_setting("traffic", settings_values["traffic"])
+	_set_setting("view_distance", settings_values["view_distance"])
+	_set_setting("steering", settings_values["steering"])
+	_set_setting("gearbox", settings_values["gearbox"])
+	_set_setting("route_line", settings_values["route_line"])
 	_set_mode(DriveMode.FREE_DRIVE)
 	onboarding = OnboardingScript.new()
 	add_child(onboarding)
@@ -912,13 +919,15 @@ func _build_traffic() -> void:
 	for i in range(specs.size()):
 		var spec: Dictionary = specs[i]
 		var vehicle_class := str(spec["class"])
-		var vehicle := _make_vehicle_mesh(spec["paint"], false, vehicle_class)
+		var paint_color: Color = spec["paint"]
+		var vehicle_scale: Vector3 = spec["scale"]
+		var vehicle := _make_vehicle_mesh(paint_color, false, vehicle_class)
 		vehicle.name = str(spec["name"])
-		vehicle.scale = spec["scale"]
+		vehicle.scale = vehicle_scale
 		if vehicle_class == "pickup":
 			_add_child_box(vehicle, Vector3(1.65, 0.48, 1.25), Vector3(0, 0.82, 1.72), Color(0.12, 0.14, 0.15))
 			for side in [-1.0, 1.0]:
-				_add_child_box(vehicle, Vector3(0.10, 0.50, 1.28), Vector3(side * 0.84, 1.04, 1.72), spec["paint"])
+				_add_child_box(vehicle, Vector3(0.10, 0.50, 1.28), Vector3(side * 0.84, 1.04, 1.72), paint_color)
 		elif vehicle_class == "bus":
 			_add_child_box(vehicle, Vector3(1.88, 0.80, 2.65), Vector3(0, 1.55, 0.0), spec["paint"])
 			for side in [-1.0, 1.0]:
