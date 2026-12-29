@@ -1417,6 +1417,8 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	if vehicle_class == "luxury": rim_tint = Color(0.30, 0.33, 0.37)
 	elif vehicle_class == "sport": rim_tint = Color(0.12, 0.14, 0.17)
 	elif vehicle_class == "electric": rim_tint = Color(0.76, 0.79, 0.82)
+	root.set_meta("paint_color", paint)
+	root.set_meta("rim_color", rim_tint)
 	var body_material := _material(paint)
 	body_material.metallic = 0.68
 	body_material.roughness = 0.23
@@ -1556,6 +1558,8 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	elif vehicle_class == "bus":
 		headlamp_size = Vector3(0.56, 0.26, 0.10)
 		tail_lamp_size = Vector3(0.55, 0.25, 0.10)
+	root.set_meta("headlamp_dimensions", headlamp_size)
+	root.set_meta("tail_lamp_dimensions", tail_lamp_size)
 	for side in [-0.72, 0.72]:
 		var headlamp := _add_child_box(root, headlamp_size, Vector3(side, 0.65, -2.48), Color(0.78, 0.88, 1.0))
 		headlamp.material_override = _emissive_material(Color(0.78, 0.88, 1.0))
