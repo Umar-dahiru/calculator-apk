@@ -101,7 +101,7 @@ func _ready() -> void:
 	if OS.get_name() == "Android":
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 	rng.seed = 20261223
-	_play_boot_engine_sting()
+	# Engine remains silent and off until the player presses START.
 	_build_world()
 	_build_player()
 	_build_hud()
