@@ -112,6 +112,7 @@ var touch := {
 
 var traffic: Array[Node3D] = []
 var traffic_signals: Array = []
+var traffic_brake_lamps: Array = []
 var traffic_light_phase := 0.0
 var traffic_distance: Array[float] = []
 var traffic_speed: Array[float] = []
@@ -258,6 +259,8 @@ func _process(delta: float) -> void:
 				safe_speed = 0.0
 			elif traffic_light_phase < 10.0:
 				safe_speed = minf(safe_speed, 2.0)
+		for brake_lamp in traffic_brake_lamps[i]:
+			brake_lamp.visible = safe_speed < traffic_speed[i] - 0.5
 		traffic_distance[i] = fposmod(traffic_distance[i] + delta * safe_speed, 576.0)
 		_place_traffic(traffic[i], traffic_distance[i])
 
@@ -1297,6 +1300,11 @@ func _build_traffic() -> void:
 			_add_child_box(vehicle, Vector3(1.65, 0.12, 0.24), Vector3(0, 1.12, 2.24), Color(0.06, 0.07, 0.08))
 		add_child(vehicle)
 		traffic.append(vehicle)
+		var brake_pair: Array[MeshInstance3D] = []
+		for part in vehicle.get_children():
+			if part is MeshInstance3D and str(part.name).begins_with("TrafficBrakeLamp"):
+				brake_pair.append(part)
+		traffic_brake_lamps.append(brake_pair)
 		traffic_distance.append(float(i) * 576.0 / float(specs.size()))
 		traffic_speed.append(rng.randf_range(8.0, 12.5))
 		_place_traffic(vehicle, traffic_distance[i])
@@ -1508,6 +1516,11 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 		if player_vehicle: brake_lamps.append(tail_lamp)
 		var rear_indicator := _add_child_box(root, Vector3(0.18, 0.14, 0.08), Vector3(side * 1.10, 0.61, 2.48), Color(1.0, 0.48, 0.05))
 		rear_indicator.name = "IndicatorRearLeft" if side < 0.0 else "IndicatorRearRight"
+		if not player_vehicle:
+			var traffic_brake_lamp := _add_child_box(root, Vector3(0.30, 0.16, 0.07), Vector3(side * 0.72, 0.68, 2.51), Color(1.0, 0.025, 0.012))
+			traffic_brake_lamp.name = "TrafficBrakeLampLeft" if side < 0.0 else "TrafficBrakeLampRight"
+			traffic_brake_lamp.visible = false
+			traffic_brake_lamp.material_override = _emissive_material(Color(1.0, 0.025, 0.012))
 		rear_indicator.material_override = _emissive_material(Color(1.0, 0.38, 0.02))
 		var reverse_lamp := _add_child_box(root, Vector3(0.20, 0.12, 0.08), Vector3(side * 0.48, 0.40, 2.49), Color(0.90, 0.92, 0.96))
 		reverse_lamp.material_override = _emissive_material(Color(0.85, 0.90, 1.0))
