@@ -968,10 +968,13 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false) -> Node3D:
 	glass.roughness = 0.16
 	glass.clearcoat_enabled = true
 	glass.clearcoat = 0.9
-	_add_child_box(root, Vector3(1.40, 0.52, 0.07), Vector3(0, 1.08, -1.29), Color(0.06, 0.14, 0.19))
-	_add_child_box(root, Vector3(1.40, 0.48, 0.07), Vector3(0, 1.08, 1.29), Color(0.06, 0.14, 0.19))
+	var windshield := _add_child_box(root, Vector3(1.40, 0.52, 0.07), Vector3(0, 1.08, -1.29), Color(0.06, 0.14, 0.19))
+	windshield.material_override = glass
+	var rear_glass := _add_child_box(root, Vector3(1.40, 0.48, 0.07), Vector3(0, 1.08, 1.29), Color(0.06, 0.14, 0.19))
+	rear_glass.material_override = glass
 	for side in [-1.0, 1.0]:
-		_add_child_box(root, Vector3(0.07, 0.48, 1.95), Vector3(side * 0.84, 1.08, -0.02), Color(0.055, 0.13, 0.18))
+		var side_glass := _add_child_box(root, Vector3(0.07, 0.48, 1.95), Vector3(side * 0.84, 1.08, -0.02), Color(0.055, 0.13, 0.18))
+		side_glass.material_override = glass
 		_add_child_box(root, Vector3(0.07, 0.76, 0.10), Vector3(side * 0.83, 0.97, -1.18), Color(0.12, 0.14, 0.16))
 		_add_child_box(root, Vector3(0.10, 0.12, 0.38), Vector3(side * 1.02, 1.08, -0.95), Color(0.07, 0.09, 0.11))
 		_add_child_box(root, Vector3(0.18, 0.12, 0.30), Vector3(side * 1.08, 1.12, -0.95), Color(0.10, 0.16, 0.20))
@@ -983,7 +986,6 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false) -> Node3D:
 		_add_child_box(root, Vector3(0.07, 0.58, 0.09), Vector3(side * 0.80, 1.08, 1.22), Color(0.16, 0.18, 0.20))
 
 	# Visible cabin furniture and driver silhouette.
-	var seat_material := _material(Color(0.045, 0.055, 0.065))
 	for side in [-0.42, 0.42]:
 		_add_child_box(root, Vector3(0.58, 0.18, 0.62), Vector3(side, 0.63, -0.43), Color(0.055, 0.065, 0.075))
 		_add_child_box(root, Vector3(0.58, 0.72, 0.18), Vector3(side, 0.98, -0.67), Color(0.055, 0.065, 0.075))
