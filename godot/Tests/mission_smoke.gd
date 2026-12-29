@@ -34,6 +34,16 @@ func _run_mission_smoke() -> void:
 	var music_player: AudioStreamPlayer = game.get("music_player")
 	if not _check(music_player.playing, "Original city music should start after loading"):
 		return
+	var player_visual: Node3D = game.get("car_visual")
+	var left_door: Node3D = player_visual.get_node_or_null("DoorPivotLeft")
+	var right_door: Node3D = player_visual.get_node_or_null("DoorPivotRight")
+	if not _check(left_door != null and right_door != null, "Player SUV should have both opening doors"):
+		return
+	if not _check(absf(left_door.rotation.y) > 0.2 and absf(right_door.rotation.y) > 0.2, "Player doors should open at the start"):
+		return
+	var cockpit_dials: Array = game.get("cockpit_dials")
+	if not _check(cockpit_dials.size() == 3, "Cockpit should include speed, RPM and fuel dials"):
+		return
 	var onboarding: Node = game.get("onboarding")
 	onboarding.call("replay_tutorial")
 	if not _check(bool(onboarding.get("active")), "Replay tutorial should show a note"):
