@@ -1596,6 +1596,19 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 			arch.position = Vector3(x * 0.98, -0.12, z)
 			arch.material_override = _material(paint.darkened(0.18))
 			root.add_child(arch)
+	if not player_vehicle:
+		for detail in root.find_children("*", "GeometryInstance3D", true, false):
+			if detail is GeometryInstance3D:
+				detail.visibility_range_end = 150.0
+		var distant_proxy := MeshInstance3D.new()
+		var proxy_mesh := BoxMesh.new()
+		proxy_mesh.size = Vector3(1.85, 1.15, 4.55)
+		distant_proxy.mesh = proxy_mesh
+		distant_proxy.position.y = 0.48
+		distant_proxy.material_override = body_material
+		distant_proxy.visibility_range_begin = 140.0
+		distant_proxy.visibility_range_end = 280.0
+		root.add_child(distant_proxy)
 	return root
 
 func _build_hud() -> void:
@@ -2416,6 +2429,7 @@ func _add_child_box(parent: Node3D, size: Vector3, at: Vector3, tint: Color) -> 
 	instance.mesh = mesh
 	instance.position = at
 	instance.material_override = _material(tint)
+	instance.visibility_range_end = 150.0
 	parent.add_child(instance)
 	return instance
 
@@ -2428,6 +2442,7 @@ func _add_child_cylinder(parent: Node3D, top_radius: float, bottom_radius: float
 	instance.mesh = mesh
 	instance.position = at
 	instance.material_override = _material(tint)
+	instance.visibility_range_end = 150.0
 	parent.add_child(instance)
 	return instance
 
