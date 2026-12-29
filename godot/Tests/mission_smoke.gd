@@ -183,6 +183,10 @@ func _run_mission_smoke() -> void:
 			return
 		if not _check(landmark.find_child("Roof", false, false) != null, "Landmark should have a roof: " + landmark_name):
 			return
+		if not _check(landmark.find_child("FacadeWall", false, false) != null and landmark.find_children("Window", "MeshInstance3D", true, false).size() >= 2, "Landmark should have a facade and windows: " + landmark_name):
+			return
+		if not _check(landmark.find_child("EntranceDoor", true, false) != null and landmark.find_child("Balcony", true, false) != null and landmark.find_child("Signboard", true, false) != null, "Landmark should have a door, balcony and signboard: " + landmark_name):
+			return
 	if not _check(game.find_child("Shop -  CITY MARKET ", true, false) != null, "Market shops should be present"):
 		return
 	if not _check(pedestrian_behaviours.has("walk") and pedestrian_behaviours.has("wait") and pedestrian_behaviours.has("talk") and pedestrian_behaviours.has("sell") and pedestrian_behaviours.has("cross"), "Pedestrians should walk, wait, talk, sell and cross"):
