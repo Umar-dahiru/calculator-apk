@@ -1689,7 +1689,7 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	for x in [-0.98, 0.98]:
 		for z in [-1.62, 1.62]:
 			var wheel_pivot := Node3D.new()
-			wheel_pivot.name = "WheelPivot"
+			wheel_pivot.name = "WheelPivotFrontLeft" if z < 0.0 and x < 0.0 else ("WheelPivotFrontRight" if z < 0.0 else ("WheelPivotRearLeft" if x < 0.0 else "WheelPivotRearRight"))
 			wheel_pivot.position = Vector3(x, -0.12, z)
 			root.add_child(wheel_pivot)
 			var tire := MeshInstance3D.new()
