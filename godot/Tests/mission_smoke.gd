@@ -31,6 +31,9 @@ func _run_mission_smoke() -> void:
 		return
 	if not _check(str(car.get("selector")) == "P", "Vehicle must start in Park"):
 		return
+	var music_player: AudioStreamPlayer = game.get("music_player")
+	if not _check(music_player.playing, "Original city music should start after loading"):
+		return
 	if not _check(int(game.get("current_level")) == 1, "Level 1 must be the first mission"):
 		return
 
