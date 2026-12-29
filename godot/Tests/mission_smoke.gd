@@ -3,9 +3,17 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("_run_mission_smoke")
 
+func _check(condition: bool, message: String) -> bool:
+	if condition:
+		return true
+	push_error("CITY DRIVE SMOKE FAILED: " + message)
+	quit(1)
+	return false
+
 func _run_mission_smoke() -> void:
 	var packed_scene := load("res://Main.tscn") as PackedScene
-	assert(packed_scene != null, "Main scene failed to load")
+	if not _check(packed_scene != null, "Main scene failed to load"):
+		return
 	var game: Node = packed_scene.instantiate()
 	root.add_child(game)
 	await process_frame
@@ -13,33 +21,52 @@ func _run_mission_smoke() -> void:
 	await process_frame
 
 	var car := game.get("car") as RigidBody3D
-	assert(car != null, "Player car was not created")
-	assert(not bool(car.get("engine_running")), "Engine must start off")
-	assert(str(car.get("selector")) == "P", "Vehicle must start in Park")
-	assert(int(game.get("current_level")) == 1, "Level 1 must be the first mission")
+	if not _check(car != null, "Player car was not created"):
+		return
+	if not _check(not bool(car.get("engine_running")), "Engine must start off"):
+		return
+	if not _check(str(car.get("selector")) == "P", "Vehicle must start in Park"):
+		return
+	if not _check(int(game.get("current_level")) == 1, "Level 1 must be the first mission"):
+		return
+
 	var traffic: Array = game.get("traffic")
 	var mirrors: Array = game.get("mirror_viewports")
 	var settings_tabs: Dictionary = game.get("settings_tab_buttons")
-	assert(traffic.size() == 8, "Expected five sedans, SUV, pickup and bus")
-	assert(mirrors.size() == 3, "Expected three live mirrors")
-	assert(settings_tabs.size() == 4, "Expected four settings tabs")
-	assert(is_equal_approx(float(game.get("mission_time_left")), 180.0), "Level 1 timer should be three minutes")
-	assert(game.get("mission_route_instance") != null, "Level 1 route line should exist")
+	if not _check(traffic.size() == 8, "Expected five sedans, SUV, pickup and bus"):
+		return
+	if not _check(mirrors.size() == 3, "Expected three live mirrors"):
+		return
+	if not _check(settings_tabs.size() == 4, "Expected four settings tabs"):
+		return
+	if not _check(is_equal_approx(float(game.get("mission_time_left")), 180.0), "Level 1 timer should be three minutes"):
+		return
+	if not _check(game.get("mission_route_instance") != null, "Level 1 route line should exist"):
+		return
 	var minimap: Node = game.get("minimap")
 	var minimap_route: PackedVector2Array = minimap.get("route_points")
-	assert(minimap_route.size() == 4, "Mini-map should contain Level 1 route points")
+	if not _check(minimap_route.size() == 4, "Mini-map should contain Level 1 route points"):
+		return
+
+	var pause_overlay: Control = game.get("pause_overlay")
 	game.call("_toggle_pause")
-	assert(bool(game.get("pause_overlay").visible) and is_instance_valid(game.get("pause_overlay")), "Pause overlay should cover the HUD")
+	if not _check(pause_overlay.visible and get_tree().paused, "Pause overlay should cover the HUD"):
+		return
 	game.call("_toggle_pause")
+	if not _check(not pause_overlay.visible and not get_tree().paused, "Resume should unpause the game"):
+		return
 
 	game.call("_start_engine")
 	car.set("brake", false)
 	game.call("_select_gear", "D")
-	assert(str(car.get("selector")) == "P", "Drive must be blocked without brake")
+	if not _check(str(car.get("selector")) == "P", "Drive must be blocked without brake"):
+		return
 	car.set("brake", true)
 	game.call("_select_gear", "D")
-	assert(str(car.get("selector")) == "D", "Drive should engage with brake held")
-	assert(bool(game.get("mission_started")), "Mission timer should start when Drive is selected")
+	if not _check(str(car.get("selector")) == "D", "Drive should engage with brake held"):
+		return
+	if not _check(bool(game.get("mission_started")), "Mission timer should start when Drive is selected"):
+		return
 
 	var target: Vector3 = game.get("parking_target")
 	car.global_position = Vector3(target.x, 0.55, target.z)
@@ -50,37 +77,53 @@ func _run_mission_smoke() -> void:
 	var route_before_parking: Array = game.get("mission_route_points")
 	game.set("mission_route_index", route_before_parking.size())
 	game.call("_select_gear", "P")
-	assert(bool(game.call("_is_vehicle_inside_parking_bay")), "Full SUV footprint should fit in Level 1 bay")
+	if not _check(bool(game.call("_is_vehicle_inside_parking_bay")), "Full SUV footprint should fit in Level 1 bay"):
+		return
 	game.call("_process", 0.016)
-	assert(bool(game.get("mission_finished")), "Stopped vehicle in bay with P should complete mission")
+	if not _check(bool(game.get("mission_finished")), "Stopped vehicle in bay with P should complete mission"):
+		return
 	var result_label: Label = game.get("mission_result_label")
-	assert(result_label.text.contains("SCORE"), "Mission result should include a score")
-	assert(int(game.get("mission_crash_penalty")) == 0, "A clean run should have no crash penalty")
+	if not _check(result_label.text.contains("SCORE"), "Mission result should include a score"):
+		return
+	if not _check(int(game.get("mission_crash_penalty")) == 0, "A clean run should have no crash penalty"):
+		return
 	var next_button: Button = game.get("mission_next_button")
-	assert(next_button.visible, "Successful Level 1 should offer Next Level")
+	if not _check(next_button.visible, "Successful Level 1 should offer Next Level"):
+		return
 
 	game.call("_start_next_level")
-	assert(int(game.get("current_level")) == 2, "Next Level should load Level 2")
-	assert(is_equal_approx(float(game.get("parking_bay_width")), 5.5), "Level 2 bay should be narrower")
+	if not _check(int(game.get("current_level")) == 2, "Next Level should load Level 2"):
+		return
+	if not _check(is_equal_approx(float(game.get("parking_bay_width")), 5.5), "Level 2 bay should be narrower"):
+		return
 	var level_two_route: Array = game.get("mission_route_points")
-	assert(level_two_route.size() == 5, "Level 2 should have a longer route")
+	if not _check(level_two_route.size() == 5, "Level 2 should have a longer route"):
+		return
 	game.call("_retry_mission")
-	assert(not bool(game.get("mission_finished")), "Retry should clear mission result")
-	assert(str(car.get("selector")) == "P", "Retry should reset gear to Park")
-	assert(not bool(car.get("engine_running")), "Retry should turn engine off")
+	if not _check(not bool(game.get("mission_finished")), "Retry should clear mission result"):
+		return
+	if not _check(str(car.get("selector")) == "P", "Retry should reset gear to Park"):
+		return
+	if not _check(not bool(car.get("engine_running")), "Retry should turn engine off"):
+		return
 
 	game.set("mission_started", true)
 	game.set("mission_time_left", 0.01)
 	game.call("_process", 0.016)
-	assert(bool(game.get("mission_finished")), "Timer expiry should fail the mission")
-	assert(str(game.get("mission_failure_reason")) == "TIME EXPIRED", "Timeout reason should be reported")
+	if not _check(bool(game.get("mission_finished")), "Timer expiry should fail the mission"):
+		return
+	if not _check(str(game.get("mission_failure_reason")) == "TIME EXPIRED", "Timeout reason should be reported"):
+		return
 
 	game.call("_retry_mission")
 	game.set("mission_started", true)
 	game.call("_on_collision_damage", 35, 70)
-	assert(int(game.get("mission_crash_penalty")) == 350, "Crash penalty should be applied")
-	assert(bool(game.get("mission_finished")), "Heavy damage should fail the mission")
-	assert(str(game.get("mission_failure_reason")) == "HEAVY DAMAGE", "Damage reason should be reported")
+	if not _check(int(game.get("mission_crash_penalty")) == 350, "Crash penalty should be applied"):
+		return
+	if not _check(bool(game.get("mission_finished")), "Heavy damage should fail the mission"):
+		return
+	if not _check(str(game.get("mission_failure_reason")) == "HEAVY DAMAGE", "Damage reason should be reported"):
+		return
 
 	print("CITY DRIVE MISSION SMOKE: startup, brake interlock, parking success, level progression, retry, timeout and damage failure passed.")
-	quit()
+	quit(0)
