@@ -1418,7 +1418,7 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	rounded_body.material_override = body_material
 	root.add_child(rounded_body)
 	var bonnet_length := 1.42 if vehicle_class != "luxury" else 1.62
-	var bonnet := _add_child_box(root, Vector3(1.88, 0.24, bonnet_length), Vector3(0, 0.72, -1.62), paint.lightened(0.07))
+	_add_child_box(root, Vector3(1.88, 0.24, bonnet_length), Vector3(0, 0.72, -1.62), paint.lightened(0.07))
 	var rear_deck := _add_child_box(root, Vector3(1.86, 0.26, 1.30), Vector3(0, 0.70, 1.70), paint.darkened(0.04))
 	if vehicle_class == "premium": rear_deck.rotation.x = -0.13
 	_add_child_box(root, Vector3(1.70, 0.82, 2.55), Vector3(0, 0.91, 0.0), paint.darkened(0.025))
