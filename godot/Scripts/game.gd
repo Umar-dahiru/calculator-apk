@@ -69,6 +69,7 @@ var gear_click_player: AudioStreamPlayer
 var manual_up_button: Button
 var manual_down_button: Button
 var brake_lamps: Array[MeshInstance3D] = []
+var crash_scratches: Array[MeshInstance3D] = []
 var pause_button: Button
 var engine_start_button: Button
 var pause_overlay: Control
@@ -409,9 +410,28 @@ func _on_collision_damage(amount: int, total_damage: int) -> void:
 	if not mission_started or mission_finished:
 		return
 	mission_crash_penalty += amount * 10
+	_add_crash_scratches(amount)
 	if total_damage >= 70:
 		mission_failure_reason = "HEAVY DAMAGE"
 		_finish_mission(false)
+
+func _add_crash_scratches(amount: int) -> void:
+	if car_visual == null:
+		return
+	var scratch_count := clampi(int(amount / 8), 1, 5)
+	for i in range(scratch_count):
+		if crash_scratches.size() >= 24:
+			break
+		var scratch := MeshInstance3D.new()
+		var scratch_mesh := BoxMesh.new()
+		scratch_mesh.size = Vector3(0.018, 0.018, rng.randf_range(0.18, 0.42))
+		scratch.mesh = scratch_mesh
+		var side := -1.0 if rng.randf() < 0.5 else 1.0
+		scratch.position = Vector3(side * 1.005, rng.randf_range(0.42, 0.72), rng.randf_range(-1.55, 1.55))
+		scratch.rotation.y = rng.randf_range(-0.22, 0.22)
+		scratch.material_override = _material(Color(0.64, 0.65, 0.63))
+		car_visual.add_child(scratch)
+		crash_scratches.append(scratch)
 
 func _finish_mission(success: bool) -> void:
 	mission_finished = true
@@ -437,6 +457,9 @@ func _retry_mission() -> void:
 	mission_route_index = 1
 	mission_crash_penalty = 0
 	mission_failure_reason = "TIME EXPIRED"
+	for scratch in crash_scratches:
+		if is_instance_valid(scratch): scratch.queue_free()
+	crash_scratches.clear()
 	car.reset_car(Vector3(0.0, 0.55, 75.0), PI * 0.5)
 	if gear_selector != null: gear_selector.set_selected_gear("P")
 	engine_start_button.text = "START"
