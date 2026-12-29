@@ -97,8 +97,13 @@ jobs:
           menu = Path("godot/Scripts/menu_flow.gd").read_text()
           tutorial = Path("godot/Scripts/onboarding_manager.gd").read_text()
           shader = Path("godot/Shaders/facade_pbr.gdshader").read_text()
-          for name in ["_boot", "_main_menu", "_profile", "_graphics", "_controls", "_car", "_route", "_briefing"]:
-              assert f"func {name}(" in menu, f"missing screen: {name}"
+          assert "LOAD_SECONDS := 1.8" in menu
+          assert "driving_started.emit({" in menu
+          assert '"transmission": "Auto"' in menu
+          assert "func _boot(" not in menu and "func _briefing(" not in menu
+          assert 'camera_view = 0' in game
+          assert 'car.select_gear("D")' in game
+          assert 'car.brake = false' in game
           for token in ["ProceduralSkyMaterial", "ReflectionProbe.UPDATE_ALWAYS", "MultiMeshInstance3D", "_facade_material"]:
               assert token in game, f"missing rendering/architecture feature: {token}"
           for token in ["RigidBody3D", "select_gear", "ABS_SLIP_LIMIT", "_engine_torque", "wheel_radius", "final_drive"]:
