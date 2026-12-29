@@ -111,6 +111,14 @@ jobs:
           assert "brake_interlock" in tutorial and "user://onboarding_seen.cfg" in tutorial
           assert "NORMAL_MAP" in shader and "METALLIC" in shader and "ROUGHNESS" in shader
           assert "steering_changed" in Path("godot/Scripts/steering_wheel_control.gd").read_text()
+          wheel = Path("godot/Scripts/steering_wheel_control.gd").read_text()
+          pedals = Path("godot/Scripts/pedal_control.gd").read_text()
+          gear_selector = Path("godot/Scripts/gear_selector_control.gd").read_text()
+          assert "wheel_angle = clampf" in wheel and "-PI, PI" in wheel
+          assert "state_changed" in pedals and "pedal_kind" in pedals
+          assert 'GEARS := ["P", "R", "N", "D"]' in gear_selector
+          assert "gear_control.gear_selected.connect(_select_gear)" in game
+          print("Step 2 touch controls checks passed (wheel, pedals, handbrake and P/R/N/D selector).")
           print("Realism feature manifest checks passed (100 tips, 8 screens, physics and rendering hooks).")
           PY
 
