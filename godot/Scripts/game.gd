@@ -324,7 +324,6 @@ func _physics_process(_delta: float) -> void:
 func _on_driving_started(settings: Dictionary) -> void:
 	session_ready = true
 	hud_layer.visible = true
-	if music_player != null and not music_player.playing: music_player.play()
 	camera_view = 0
 	car.automatic = str(settings.get("transmission", "Auto")) == "Auto"
 	_set_setting("gearbox", "Auto" if car.automatic else "Manual")
@@ -361,6 +360,12 @@ func _on_driving_started(settings: Dictionary) -> void:
 	onboarding.trigger("first_launch")
 	if str(settings.get("control_preset", "Touch Wheel")) == "USB Wheel": onboarding.trigger("steering_calibration")
 	elif str(settings.get("control_preset", "Touch Wheel")) == "Gamepad": onboarding.trigger("gamepad")
+	call_deferred("_start_city_music")
+
+func _start_city_music() -> void:
+	if music_player != null:
+		music_player.stream_paused = false
+		music_player.play()
 
 func _build_world() -> void:
 	_build_environment()
