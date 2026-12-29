@@ -183,6 +183,9 @@ func _run_mission_smoke() -> void:
 	game.call("_process", 0.016)
 	if not _check(bool(game.get("mission_finished")), "Stopped vehicle in bay with P should complete mission"):
 		return
+	var engine_player: AudioStreamPlayer = game.get("engine_player")
+	if not _check(engine_player.playing, "Engine loop should play while the engine is running"):
+		return
 	var result_label: Label = game.get("mission_result_label")
 	if not _check(result_label.text.contains("SCORE"), "Mission result should include a score"):
 		return
