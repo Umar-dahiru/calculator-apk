@@ -1120,36 +1120,41 @@ func _update_pedestrians(delta: float) -> void:
 
 func _build_traffic() -> void:
 	var specs: Array[Dictionary] = [
-		{"name": "Nexa Tour", "paint": Color(0.82, 0.84, 0.86), "scale": Vector3(0.92, 0.76, 1.00), "class": "family"},
-		{"name": "Velora S", "paint": Color(0.035, 0.045, 0.055), "scale": Vector3(0.91, 0.76, 0.97), "class": "luxury"},
-		{"name": "Voltline E", "paint": Color(0.72, 0.08, 0.07), "scale": Vector3(0.925, 0.76, 0.963), "class": "electric"},
-		{"name": "Aero GT", "paint": Color(0.34, 0.37, 0.40), "scale": Vector3(0.93, 0.763, 0.986), "class": "premium"},
-		{"name": "Kestrel Sport", "paint": Color(0.035, 0.16, 0.58), "scale": Vector3(0.915, 0.76, 0.963), "class": "sport"},
-		{"name": "Maroq X", "paint": Color(0.22, 0.27, 0.30), "scale": Vector3(1.0, 1.0, 1.0), "class": "suv"},
-		{"name": "Doka Trail", "paint": Color(0.18, 0.30, 0.19), "scale": Vector3(1.0, 1.0, 1.08), "class": "pickup"},
-		{"name": "Metroline 8", "paint": Color(0.88, 0.65, 0.12), "scale": Vector3(1.25, 1.65, 1.60), "class": "bus"}
+		{"name": "Nexa Tour", "paint": Color(0.82, 0.84, 0.86), "dimensions": Vector3(4.91, 1.84, 1.45), "hp": 232, "class": "family"},
+		{"name": "Velora S", "paint": Color(0.035, 0.045, 0.055), "dimensions": Vector3(4.76, 1.82, 1.44), "hp": 255, "class": "luxury"},
+		{"name": "Voltline E", "paint": Color(0.72, 0.08, 0.07), "dimensions": Vector3(4.72, 1.85, 1.44), "hp": 271, "class": "electric"},
+		{"name": "Aero GT", "paint": Color(0.34, 0.37, 0.40), "dimensions": Vector3(4.83, 1.86, 1.45), "hp": 268, "class": "premium"},
+		{"name": "Kestrel Sport", "paint": Color(0.035, 0.16, 0.58), "dimensions": Vector3(4.72, 1.83, 1.44), "hp": 255, "class": "sport"},
+		{"name": "Maroq X", "paint": Color(0.22, 0.27, 0.30), "dimensions": Vector3(4.90, 2.00, 1.90), "hp": 250, "class": "suv"},
+		{"name": "Doka Trail", "paint": Color(0.18, 0.30, 0.19), "dimensions": Vector3(5.20, 2.00, 1.90), "hp": 210, "class": "pickup"},
+		{"name": "Metroline 8", "paint": Color(0.88, 0.65, 0.12), "dimensions": Vector3(8.20, 2.50, 3.20), "hp": 280, "class": "bus"}
 	]
 	for i in range(specs.size()):
 		var spec: Dictionary = specs[i]
 		var vehicle_class := str(spec["class"])
 		var paint_color: Color = spec["paint"]
-		var vehicle_scale: Vector3 = spec["scale"]
+		var dimensions: Vector3 = spec["dimensions"]
+		var vehicle_scale := Vector3(dimensions.y / 2.0, dimensions.z / 1.9, dimensions.x / 4.9)
 		var vehicle := _make_vehicle_mesh(paint_color, false, vehicle_class)
 		vehicle.name = str(spec["name"])
 		vehicle.scale = vehicle_scale
+		vehicle.set_meta("length_m", dimensions.x)
+		vehicle.set_meta("width_m", dimensions.y)
+		vehicle.set_meta("height_m", dimensions.z)
+		vehicle.set_meta("horsepower", int(spec["hp"]))
 		if vehicle_class == "pickup":
 			_add_child_box(vehicle, Vector3(1.65, 0.48, 1.25), Vector3(0, 0.82, 1.72), Color(0.12, 0.14, 0.15))
 			for side in [-1.0, 1.0]:
 				_add_child_box(vehicle, Vector3(0.10, 0.50, 1.28), Vector3(side * 0.84, 1.04, 1.72), paint_color)
 		elif vehicle_class == "bus":
-			_add_child_box(vehicle, Vector3(1.88, 0.80, 2.65), Vector3(0, 1.55, 0.0), spec["paint"])
+			_add_child_box(vehicle, Vector3(1.88, 0.80, 2.65), Vector3(0, 1.55, 0.0), paint_color)
 			for side in [-1.0, 1.0]:
 				for window_index in range(4):
 					_add_child_box(vehicle, Vector3(0.08, 0.54, 0.48), Vector3(side * 0.96, 1.68, -1.05 + float(window_index) * 0.70), Color(0.035, 0.10, 0.15))
 			for side in [-1.0, 1.0]:
 				_add_child_cylinder(vehicle, 0.36, 0.36, 0.28, Vector3(side * 0.98, 0.25, 0.0), Color(0.025, 0.03, 0.035))
 		elif vehicle_class == "electric":
-			_add_child_box(vehicle, Vector3(1.40, 0.20, 0.12), Vector3(0, 0.56, -2.52), spec["paint"])
+			_add_child_box(vehicle, Vector3(1.40, 0.20, 0.12), Vector3(0, 0.56, -2.52), paint_color)
 			_add_child_box(vehicle, Vector3(1.48, 0.045, 2.25), Vector3(0, 1.49, 0.0), Color(0.025, 0.045, 0.065))
 		elif vehicle_class == "sport":
 			_add_child_box(vehicle, Vector3(1.65, 0.12, 0.24), Vector3(0, 1.12, 2.24), Color(0.06, 0.07, 0.08))
