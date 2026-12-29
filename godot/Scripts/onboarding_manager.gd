@@ -4,7 +4,7 @@ class_name CityDriveOnboarding
 ## One-at-a-time context tutorial queue; seen IDs persist across sessions.
 const MANIFEST := "res://Data/onboarding.json"
 const SAVE := "user://onboarding_seen.cfg"
-const PRIORITY := {"brake_interlock": 100, "gear_select": 95, "first_launch": 90, "steering_calibration": 80, "controls": 70, "abs": 60, "kickdown": 55, "wet_road": 50, "lighting": 30, "reflection": 25, "city": 10}
+const PRIORITY := {"first_launch": 100, "acceleration": 90, "braking": 90, "indicators": 80, "traffic": 70, "parking": 60}
 var tips: Array[Dictionary] = []
 var seen: Dictionary = {}
 var pending: Array[String] = []
@@ -83,7 +83,7 @@ func _show_next() -> void:
 		var cfg := ConfigFile.new()
 		cfg.set_value("onboarding", "seen", seen)
 		cfg.save(SAVE)
-		count_label.text = "DRIVING NOTE  •  %03d / 100" % int(tip["id"])
+		count_label.text = "DRIVING NOTE  •  %d / 5" % int(tip["id"])
 		text_label.text = str(tip["text"])
 		active = true
 		card.visible = true
