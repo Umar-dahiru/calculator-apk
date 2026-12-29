@@ -1845,7 +1845,7 @@ func _build_hud() -> void:
 
 	# 960x480 touch-control layout. Keep all controls in the lower corners.
 	steering_wheel = SteeringWheelScript.new()
-	steering_wheel.position = Vector2(24, 296)
+	steering_wheel.position = Vector2(24, 320)
 	steering_wheel.size = Vector2(160, 160)
 	steering_wheel.custom_minimum_size = Vector2(160, 160)
 	panel.add_child(steering_wheel)
