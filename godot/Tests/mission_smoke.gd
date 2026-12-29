@@ -71,15 +71,21 @@ func _run_mission_smoke() -> void:
 	if not _check(pedestrians.size() == 22, "City should include 22 pedestrian agents"):
 		return
 	var pedestrian_styles: Dictionary = {}
+	var pedestrian_skin_tones: Dictionary = {}
+	var pedestrian_clothes: Dictionary = {}
 	var crossing_people := 0
 	for pedestrian in pedestrians:
 		var style_name := str(pedestrian.get("style", ""))
 		pedestrian_styles[style_name] = true
 		var person: Node3D = pedestrian.get("node")
+		pedestrian_skin_tones[str(person.get_meta("skin_tone"))] = true
+		pedestrian_clothes[str(person.get_meta("clothing_color"))] = true
 		if absf(person.position.z) < 0.01: crossing_people += 1
 		if not _check(person.get_child_count() >= 8, "Pedestrians should include body, face, limbs and hands"):
 			return
 	if not _check(pedestrian_styles.has("native") and pedestrian_styles.has("hijab") and pedestrian_styles.has("child") and pedestrian_styles.has("vendor"), "Pedestrians should include native wear, hijab, children and vendors"):
+		return
+	if not _check(pedestrian_skin_tones.size() >= 6 and pedestrian_clothes.size() >= 5, "Pedestrians should use varied skin tones and clothing colours"):
 		return
 	if not _check(crossing_people == 3 and game.find_child("Market goods stall", true, false) != null, "People should cross at zebra crossings and sell goods"):
 		return
