@@ -296,6 +296,9 @@ func _run_mission_smoke() -> void:
 	if not _check(int(game.get("indicator_direction")) == 0, "Second indicator tap should deactivate it"):
 		return
 
+	var hud_steering_wheel: Control = game.get("steering_wheel")
+	if not _check(hud_steering_wheel.position.y >= 320.0 and hud_steering_wheel.position.y + hud_steering_wheel.size.y <= 480.0, "Steering wheel should sit below indicators without leaving the screen"):
+		return
 	var speedometer_dial: Control = game.get("speedometer")
 	if not _check(speedometer_dial.size.x <= 150.0 and speedometer_dial.size.y <= 96.0 and is_zero_approx(speedometer_dial.rotation), "Speedometer should be a compact upright dial"):
 		return
