@@ -50,7 +50,7 @@ func _draw() -> void:
 		var gear := GEARS[i]
 		var y := slot.position.y + row_h * (float(i) + 0.5)
 		var active := gear == selected_gear
-		draw_string(ThemeDB.fallback_font, Vector2(17, y + 8), gear, HORIZONTAL_ALIGNMENT_LEFT, 24, 21, Color(0.30, 0.88, 1.0) if active else Color(0.82, 0.86, 0.90))
+		draw_string(ThemeDB.fallback_font, Vector2(17, y + 8), gear, HORIZONTAL_ALIGNMENT_LEFT, 24, 24, Color(0.30, 0.88, 1.0) if active else Color(0.82, 0.86, 0.90))
 		if active:
 			draw_circle(Vector2(size.x - 17, y), 13, Color(0.78, 0.83, 0.88))
 			draw_circle(Vector2(size.x - 17, y), 8, Color(0.18, 0.24, 0.30))
