@@ -66,8 +66,13 @@ var horn_player: AudioStreamPlayer
 var pause_button: Button
 var engine_start_button: Button
 var pause_overlay: Control
-var settings_values := {"graphics": "Medium", "steering": "Wheel", "gearbox": "Auto", "sound": "On"}
+var settings_values := {"graphics": "Medium", "shadows": "On", "traffic": "Medium", "view_distance": "Medium", "steering": "Wheel", "sensitivity": 0.85, "control_size": 1.0, "gearbox": "Auto", "traffic_help": "On", "route_line": "On", "music": 0.65, "engine_sound": 0.8, "horn_sound": 0.8}
 var setting_buttons: Dictionary = {}
+var settings_tab_buttons: Dictionary = {}
+var settings_content: VBoxContainer
+var brake_pedal_control: CityDrivePedalControl
+var accelerator_pedal_control: CityDrivePedalControl
+var route_line_instance: MeshInstance3D
 var steering_buttons: HBoxContainer
 var indicator_direction := 0
 var indicator_clock := 0.0
@@ -313,6 +318,7 @@ func _build_mission_route() -> void:
 	var route_instance := MeshInstance3D.new()
 	route_instance.name = "Level1RouteLine"
 	route_instance.mesh = route_mesh
+	route_line_instance = route_instance
 	add_child(route_instance)
 
 func _update_mission_route_progress() -> void:
@@ -1070,6 +1076,7 @@ func _build_hud() -> void:
 	panel.add_child(gear_control)
 
 	var brake_pedal := preload("res://Scripts/pedal_control.gd").new()
+	brake_pedal_control = brake_pedal
 	brake_pedal.pedal_kind = "brake"
 	brake_pedal.position = Vector2(694, 350)
 	brake_pedal.size = Vector2(126, 102)
@@ -1078,6 +1085,7 @@ func _build_hud() -> void:
 	panel.add_child(brake_pedal)
 
 	var accelerator := preload("res://Scripts/pedal_control.gd").new()
+	accelerator_pedal_control = accelerator
 	accelerator.pedal_kind = "accelerator"
 	accelerator.position = Vector2(825, 302)
 	accelerator.size = Vector2(110, 150)
@@ -1174,70 +1182,203 @@ func _toggle_pause() -> void:
 
 func _build_pause_settings(parent: Control) -> void:
 	setting_buttons.clear()
+	settings_tab_buttons.clear()
 	var shade := ColorRect.new()
 	pause_overlay = shade
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.015, 0.025, 0.04, 0.84)
+	shade.color = Color(0.015, 0.025, 0.04, 0.90)
 	shade.visible = false
 	shade.process_mode = Node.PROCESS_MODE_ALWAYS
 	parent.add_child(shade)
 	var card := Panel.new()
-	card.position = Vector2(190, 28)
-	card.size = Vector2(580, 424)
+	card.position = Vector2(80, 20)
+	card.size = Vector2(800, 440)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.085, 0.12, 0.98)
+	style.bg_color = Color(0.055, 0.085, 0.12, 0.99)
 	style.border_color = Color(0.30, 0.72, 0.88)
 	style.set_border_width_all(3)
 	style.set_corner_radius_all(20)
 	card.add_theme_stylebox_override("panel", style)
 	shade.add_child(card)
-	var heading := _label(card, "PAUSED  /  SETTINGS", 0.08, 0.025, 0.84, 0.12, 27)
+	var heading := _label(card, "PAUSED  /  SETTINGS", 0.03, 0.02, 0.94, 0.10, 26)
 	heading.add_theme_color_override("font_color", Color(0.42, 0.86, 1.0))
-	_add_setting_row(card, "GRAPHICS", "graphics", ["Low", "Medium", "High"], 0.20)
-	_add_setting_row(card, "STEERING", "steering", ["Wheel", "Buttons", "Tilt"], 0.37)
-	_add_setting_row(card, "GEARBOX", "gearbox", ["Auto", "Manual"], 0.54)
-	_add_setting_row(card, "SOUND", "sound", ["On", "Off"], 0.71)
-	var resume := _add_hud_button(card, "RESUME DRIVING", Vector2(145, 350), Vector2(290, 58))
-	resume.add_theme_font_size_override("font_size", 23)
-	resume.pressed.connect(_toggle_pause)
+	var tabs := HBoxContainer.new()
+	tabs.position = Vector2(24, 66)
+	tabs.size = Vector2(752, 48)
+	tabs.add_theme_constant_override("separation", 10)
+	card.add_child(tabs)
+	for tab_name in ["Graphics", "Controls", "Driving", "Sound"]:
+		var tab := Button.new()
+		tab.text = tab_name.to_upper()
+		tab.custom_minimum_size = Vector2(180, 46)
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.add_theme_font_size_override("font_size", 17)
+		tab.focus_mode = Control.FOCUS_NONE
+		tab.pressed.connect(func(): _show_settings_tab(tab_name))
+		tabs.add_child(tab)
+		settings_tab_buttons[tab_name] = tab
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(24, 124)
+	scroll.size = Vector2(752, 226)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	card.add_child(scroll)
+	settings_content = VBoxContainer.new()
+	settings_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	settings_content.add_theme_constant_override("separation", 10)
+	scroll.add_child(settings_content)
+	var footer := HBoxContainer.new()
+	footer.position = Vector2(18, 370)
+	footer.size = Vector2(764, 54)
+	footer.add_theme_constant_override("separation", 8)
+	card.add_child(footer)
+	var resume := _settings_action_button("RESUME", _toggle_pause)
+	var restart := _settings_action_button("RESTART", _retry_mission)
+	var replay := _settings_action_button("REPLAY TUTORIAL", func(): onboarding.replay_tutorial())
+	var quit := _settings_action_button("QUIT", func(): get_tree().quit())
+	for action_button in [resume, restart, replay, quit]:
+		footer.add_child(action_button)
+	_show_settings_tab("Graphics")
 
-func _add_setting_row(parent: Control, caption: String, key: String, choices: Array, y: float) -> void:
-	var name_label := _label(parent, caption, 0.055, y, 0.25, 0.12, 18)
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var option_width := 118.0 if choices.size() == 3 else 177.0
-	var gap := 8.0
-	var total := option_width * choices.size() + gap * (choices.size() - 1)
-	var start_x := 555.0 - total
-	for i in range(choices.size()):
-		var choice := str(choices[i])
-		var button := _add_hud_button(parent, choice, Vector2(start_x + i * (option_width + gap), y * 424.0), Vector2(option_width, 48))
-		button.add_theme_font_size_override("font_size", 17)
+func _settings_action_button(caption: String, callback: Callable) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(175, 52)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 16)
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_stylebox_override("normal", _round_button_style(Color(0.055, 0.085, 0.12, 0.96), Color(0.82, 0.89, 0.96)))
+	button.pressed.connect(callback)
+	return button
+
+func _show_settings_tab(tab_name: String) -> void:
+	if settings_content == null:
+		return
+	for child in settings_content.get_children():
+		child.queue_free()
+	for name in settings_tab_buttons.keys():
+		var tab: Button = settings_tab_buttons[name]
+		var active := str(name) == tab_name
+		tab.add_theme_stylebox_override("normal", _round_button_style(Color(0.04, 0.38, 0.53) if active else Color(0.055, 0.085, 0.12), Color(0.32, 0.86, 1.0) if active else Color(0.82, 0.89, 0.96)))
+	match tab_name:
+		"Graphics":
+			_add_settings_choice_row("QUALITY", "graphics", ["Low", "Medium", "High"])
+			_add_settings_choice_row("SHADOWS", "shadows", ["On", "Off"])
+			_add_settings_choice_row("TRAFFIC AMOUNT", "traffic", ["Low", "Medium", "High"])
+			_add_settings_choice_row("VIEW DISTANCE", "view_distance", ["Near", "Medium", "Far"])
+		"Controls":
+			_add_settings_choice_row("STEERING", "steering", ["Wheel", "Buttons", "Tilt"])
+			_add_settings_slider_row("SENSITIVITY", "sensitivity", 0.1, 1.0, 0.05)
+			_add_settings_slider_row("CONTROL SIZE", "control_size", 0.75, 1.25, 0.05)
+		"Driving":
+			_add_settings_choice_row("GEARBOX", "gearbox", ["Auto", "Manual"])
+			_add_settings_choice_row("TRAFFIC LIGHT HELP", "traffic_help", ["On", "Off"])
+			_add_settings_choice_row("ROUTE LINE", "route_line", ["On", "Off"])
+		"Sound":
+			_add_settings_slider_row("MUSIC", "music", 0.0, 1.0, 0.05)
+			_add_settings_slider_row("ENGINE", "engine_sound", 0.0, 1.0, 0.05)
+			_add_settings_slider_row("HORN", "horn_sound", 0.0, 1.0, 0.05)
+
+func _add_settings_choice_row(caption: String, key: String, choices: Array) -> void:
+	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = 48
+	row.add_theme_constant_override("separation", 8)
+	settings_content.add_child(row)
+	var label := Label.new()
+	label.text = caption
+	label.custom_minimum_size = Vector2(190, 46)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 17)
+	row.add_child(label)
+	var option_box := HBoxContainer.new()
+	option_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	option_box.add_theme_constant_override("separation", 8)
+	row.add_child(option_box)
+	if not setting_buttons.has(key):
+		setting_buttons[key] = {}
+	for choice_value in choices:
+		var choice := str(choice_value)
+		var button := Button.new()
+		button.text = choice.to_upper()
+		button.custom_minimum_size = Vector2(112, 46)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 15)
+		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(func(): _set_setting(key, choice))
-		if not setting_buttons.has(key): setting_buttons[key] = {}
+		option_box.add_child(button)
 		setting_buttons[key][choice] = button
 	_update_setting_button_styles()
 
-func _set_setting(key: String, value: String) -> void:
+func _add_settings_slider_row(caption: String, key: String, minimum: float, maximum: float, step: float) -> void:
+	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = 48
+	row.add_theme_constant_override("separation", 10)
+	settings_content.add_child(row)
+	var label := Label.new()
+	label.text = caption
+	label.custom_minimum_size = Vector2(190, 46)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 17)
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = minimum
+	slider.max_value = maximum
+	slider.step = step
+	slider.value = float(settings_values.get(key, minimum))
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.custom_minimum_size.y = 42
+	slider.value_changed.connect(func(next_value: float): _set_setting(key, next_value))
+	row.add_child(slider)
+
+func _set_setting(key: String, value: Variant) -> void:
 	settings_values[key] = value
 	_update_setting_button_styles()
-	if key == "gearbox": car.automatic = value == "Auto"
-	elif key == "sound": AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), value == "Off")
+	if key == "gearbox":
+		car.automatic = str(value) == "Auto"
 	elif key == "graphics":
-		var low := value == "Low"
-		var high := value == "High"
+		var low := str(value) == "Low"
+		var high := str(value) == "High"
 		if world_environment != null:
 			world_environment.environment.ssao_enabled = not low
 			world_environment.environment.ssr_enabled = high
-		if sun_light != null: sun_light.shadow_enabled = not low
 		_build_reflection_probes("High" if high else ("Low" if low else "Medium"))
+	elif key == "shadows":
+		if sun_light != null:
+			sun_light.shadow_enabled = str(value) == "On"
+	elif key == "traffic":
+		var visible_count := 2 if str(value) == "Low" else (4 if str(value) == "Medium" else traffic.size())
+		for i in range(traffic.size()):
+			traffic[i].visible = i < visible_count
+	elif key == "view_distance":
+		if camera != null:
+			camera.far = 110.0 if str(value) == "Near" else (180.0 if str(value) == "Medium" else 260.0)
 	elif key == "steering":
-		if steering_wheel != null: steering_wheel.visible = value == "Wheel"
-		if steering_buttons != null: steering_buttons.visible = value == "Buttons"
-		if value != "Buttons": touch["left"] = false; touch["right"] = false
-		if value == "Tilt": Input.set_use_accumulated_input(true)
-		if value == "Wheel": steering_wheel.set_process(true)
-		if value == "Buttons": steering_wheel.set_process(false)
-		if value == "Tilt": steering_wheel.set_process(false)
+		if steering_wheel != null: steering_wheel.visible = str(value) == "Wheel"
+		if steering_buttons != null: steering_buttons.visible = str(value) == "Buttons"
+		if str(value) != "Buttons":
+			touch["left"] = false
+			touch["right"] = false
+		if steering_wheel != null:
+			steering_wheel.set_process(str(value) == "Wheel")
+	elif key == "sensitivity":
+		if steering_wheel != null:
+			steering_wheel.sensitivity = float(value)
+	elif key == "control_size":
+		var scale_value := float(value)
+		if steering_wheel != null: steering_wheel.scale = Vector2.ONE * scale_value
+		if brake_pedal_control != null: brake_pedal_control.scale = Vector2.ONE * scale_value
+		if accelerator_pedal_control != null: accelerator_pedal_control.scale = Vector2.ONE * scale_value
+	elif key == "route_line":
+		if route_line_instance != null: route_line_instance.visible = str(value) == "On"
+	elif key == "horn_sound":
+		if horn_player != null:
+			horn_player.volume_db = linear_to_db(maxf(float(value), 0.001))
+	elif key == "music":
+		var music_bus := AudioServer.get_bus_index("Music")
+		if music_bus >= 0: AudioServer.set_bus_volume_linear(music_bus, maxf(float(value), 0.001))
+	elif key == "engine_sound":
+		var engine_bus := AudioServer.get_bus_index("Engine")
+		if engine_bus >= 0: AudioServer.set_bus_volume_linear(engine_bus, maxf(float(value), 0.001))
 
 func _update_setting_button_styles() -> void:
 	for key in setting_buttons.keys():
