@@ -1642,7 +1642,7 @@ func _build_hud() -> void:
 	gear_label.visible = false
 	timer_label = _label(panel, "", 0.40, 0.19, 0.20, 0.045, 17)
 	timer_label.visible = false
-	info_label = _label(panel, "CITY MARKET DISTRICT", 0.02, 0.145, 0.25, 0.045, 15)
+	info_label = _label(panel, "CITY MARKET DISTRICT", 0.02, 0.19, 0.18, 0.045, 14)
 	info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 	coin_label = _label(panel, "●  1,250", 0.018, 0.025, 0.13, 0.055, 23)
