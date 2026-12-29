@@ -160,6 +160,9 @@ func _run_mission_smoke() -> void:
 	game.call("_select_gear", "D")
 	if not _check(str(car.get("selector")) == "D", "Drive should engage with brake held"):
 		return
+	var gear_click_player: AudioStreamPlayer = game.get("gear_click_player")
+	if not _check(gear_click_player.playing, "Successful gear selection should play a click"):
+		return
 	if not _check(bool(game.get("mission_started")), "Mission timer should start when Drive is selected"):
 		return
 	var accelerator: Control = game.get("accelerator_pedal_control")
