@@ -658,7 +658,7 @@ func _build_roadside_details() -> void:
 	_add_road_sign(Vector3(0, 0, -10.0), "MARKET", Color(0.18, 0.46, 0.26))
 	for i in range(4):
 		var parked := _make_vehicle_mesh([Color(0.60, 0.62, 0.64), Color(0.12, 0.14, 0.17), Color(0.70, 0.68, 0.60), Color(0.18, 0.28, 0.48)][i])
-		parked.name = "Parked roadside vehicle"
+		parked.name = _unique_child_name(self, "Parked roadside vehicle")
 		parked.scale = Vector3.ONE * 0.78
 		parked.position = Vector3(-45.0 + float(i) * 30.0, 0.0, 77.0)
 		parked.rotation.y = PI
@@ -666,7 +666,7 @@ func _build_roadside_details() -> void:
 
 func _add_road_sign(at: Vector3, caption: String, tint: Color) -> void:
 	var sign := Node3D.new()
-	sign.name = "RoadSign - " + caption
+	sign.name = _unique_child_name(self, "RoadSign - " + caption)
 	sign.position = at
 	_add_child_cylinder(sign, 0.07, 0.09, 3.2, Vector3(0, 1.6, 0), Color(0.18, 0.20, 0.21))
 	_add_child_box(sign, Vector3(1.25, 0.88, 0.12), Vector3(0, 3.05, 0), tint)
@@ -949,7 +949,7 @@ func _create_shop(at: Vector3, width: float, height: float, depth: float, shop_n
 
 func _create_market_stall(at: Vector3, stall_name: String, canopy_color: Color) -> void:
 	var stall := Node3D.new()
-	stall.name = "Market stall - " + stall_name
+	stall.name = _unique_child_name(self, "Market stall - " + stall_name)
 	stall.position = at
 
 	_add_child_box(stall, Vector3(5.0, 0.26, 3.2), Vector3(0, 3.45, 0), canopy_color)
@@ -1008,7 +1008,7 @@ func _build_trees_and_street_furniture() -> void:
 
 func _add_tree(at: Vector3) -> void:
 	var tree := Node3D.new()
-	tree.name = "StreetTree"
+	tree.name = _unique_child_name(self, "StreetTree")
 	tree.position = at
 	var trunk := MeshInstance3D.new()
 	var trunk_mesh := CylinderMesh.new()
@@ -1033,7 +1033,7 @@ func _add_tree(at: Vector3) -> void:
 
 func _add_street_lamp(at: Vector3, side: float) -> void:
 	var lamp := Node3D.new()
-	lamp.name = "StreetLamp"
+	lamp.name = _unique_child_name(self, "StreetLamp")
 	lamp.position = at
 	_add_child_cylinder(lamp, 0.10, 0.14, 6.4, Vector3(0, 3.2, 0), Color(0.16, 0.18, 0.18))
 	_add_child_box(lamp, Vector3(1.35, 0.13, 0.13), Vector3(side * 0.60, 6.25, 0), Color(0.18, 0.19, 0.18))
@@ -1042,7 +1042,7 @@ func _add_street_lamp(at: Vector3, side: float) -> void:
 
 func _add_traffic_signal(at: Vector3, facing: float) -> void:
 	var signal_node := Node3D.new()
-	signal_node.name = "TrafficSignal"
+	signal_node.name = _unique_child_name(self, "TrafficSignal")
 	signal_node.position = at
 	signal_node.rotation.y = facing
 	_add_child_cylinder(signal_node, 0.10, 0.12, 4.8, Vector3(0, 2.4, 0), Color(0.16, 0.17, 0.18))
@@ -2662,7 +2662,7 @@ func _add_child_cylinder(parent: Node3D, top_radius: float, bottom_radius: float
 
 func _add_box(label: String, pos: Vector3, size: Vector3, tint: Color, solid: bool) -> Node3D:
 	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
-	root.name = label
+	root.name = _unique_child_name(self, label)
 	root.position = pos
 	_add_child_box(root, size, Vector3.ZERO, tint)
 	if solid:
@@ -2673,6 +2673,14 @@ func _add_box(label: String, pos: Vector3, size: Vector3, tint: Color, solid: bo
 		root.add_child(collision)
 	add_child(root)
 	return root
+
+func _unique_child_name(parent: Node, base_name: String) -> String:
+	var candidate := base_name
+	var suffix := 2
+	while parent.has_node(NodePath(candidate)):
+		candidate = "%s %d" % [base_name, suffix]
+		suffix += 1
+	return candidate
 
 func _material(tint: Color) -> StandardMaterial3D:
 	var key := tint.to_html()
