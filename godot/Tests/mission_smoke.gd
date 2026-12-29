@@ -158,6 +158,7 @@ func _run_mission_smoke() -> void:
 		return
 	var pedestrian_styles: Dictionary = {}
 	var pedestrian_behaviours: Dictionary = {}
+	var pedestrian_genders: Dictionary = {}
 	var pedestrian_skin_tones: Dictionary = {}
 	var pedestrian_clothes: Dictionary = {}
 	var crossing_people := 0
@@ -165,6 +166,7 @@ func _run_mission_smoke() -> void:
 		var person: Node3D = pedestrian.get("node")
 		var style_name := str(person.get_meta("style"))
 		pedestrian_styles[style_name] = true
+		pedestrian_genders[str(person.get_meta("gender"))] = true
 		pedestrian_behaviours[str(pedestrian.get("behaviour", ""))] = true
 		pedestrian_skin_tones[str(person.get_meta("skin_tone"))] = true
 		pedestrian_clothes[str(person.get_meta("clothing_color"))] = true
@@ -174,6 +176,8 @@ func _run_mission_smoke() -> void:
 	if not _check(pedestrian_styles.has("native") and pedestrian_styles.has("hijab") and pedestrian_styles.has("child") and pedestrian_styles.has("vendor"), "Pedestrians should include native wear, hijab, children and vendors"):
 		return
 	if not _check(pedestrian_skin_tones.size() >= 6 and pedestrian_clothes.size() >= 5, "Pedestrians should use varied skin tones and clothing colours"):
+		return
+	if not _check(pedestrian_genders.has("man") and pedestrian_genders.has("woman") and pedestrian_genders.has("child"), "City should include men, women and children"):
 		return
 	if not _check(crossing_people == 3 and game.find_child("Market goods stall", true, false) != null, "People should cross at zebra crossings and sell goods"):
 		return
