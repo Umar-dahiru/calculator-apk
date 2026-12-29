@@ -84,7 +84,7 @@ var fuel_level := 0.82
 var pause_button: Button
 var engine_start_button: Button
 var pause_overlay: Control
-var settings_values := {"graphics": "Medium", "shadows": "On", "traffic": "Medium", "view_distance": "Medium", "steering": "Wheel", "sensitivity": 0.85, "control_size": 1.0, "gearbox": "Auto", "traffic_help": "On", "route_line": "On", "music": 0.65, "engine_sound": 0.8, "horn_sound": 0.8}
+var settings_values := {"graphics": "Low", "shadows": "Off", "traffic": "Low", "view_distance": "Low", "steering": "Wheel", "sensitivity": 0.85, "control_size": 1.0, "gearbox": "Auto", "traffic_help": "On", "route_line": "On", "music": 0.65, "engine_sound": 0.8, "horn_sound": 0.8}
 var setting_buttons: Dictionary = {}
 var settings_tab_buttons: Dictionary = {}
 var settings_content: VBoxContainer
@@ -348,9 +348,9 @@ func _on_driving_started(settings: Dictionary) -> void:
 	onboarding.trigger("city")
 	if world_environment != null:
 		world_environment.environment.background_mode = Environment.BG_SKY if bool(settings.get("sky", true)) else Environment.BG_COLOR
-		world_environment.environment.ssr_enabled = bool(settings.get("ssr", true))
-		world_environment.environment.ssao_enabled = str(settings.get("quality", "Balanced")) != "Low"
-	_build_reflection_probes(str(settings.get("probe_density", "Medium")))
+	_set_setting("graphics", str(settings.get("quality", "Low")))
+	_set_setting("shadows", str(settings.get("shadows", settings_values["shadows"])))
+	_set_setting("view_distance", str(settings.get("view_distance", settings_values["view_distance"])))
 	if str(settings.get("scenario", "Free Roam")) == "Time Trial": _set_mode(DriveMode.RACE)
 	else: _set_mode(DriveMode.FREE_DRIVE)
 	car.engine_running = false
