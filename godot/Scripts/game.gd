@@ -209,6 +209,11 @@ func _process(delta: float) -> void:
 				safe_speed = minf(safe_speed, 3.0)
 		if car.global_position.distance_to(traffic[i].global_position) < 8.0:
 			safe_speed = minf(safe_speed, 2.0)
+		for pedestrian in pedestrians:
+			var person: Node3D = pedestrian["node"]
+			if traffic[i].global_position.distance_to(person.global_position) < 5.0:
+				safe_speed = 0.0
+				break
 		var side := int(traffic_distance[i] / 144.0)
 		var along := fposmod(traffic_distance[i], 144.0)
 		if (side == 1 or side == 3) and absf(along - 72.0) < 14.0:
