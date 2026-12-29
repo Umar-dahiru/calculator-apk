@@ -822,34 +822,38 @@ func _build_pedestrians() -> void:
 		Color(0.12, 0.23, 0.46), Color(0.62, 0.22, 0.13), Color(0.18, 0.40, 0.24),
 		Color(0.72, 0.58, 0.30), Color(0.33, 0.28, 0.42), Color(0.75, 0.73, 0.66)
 	]
+	var styles: Array[String] = ["native", "hijab", "child", "casual", "vendor", "native", "casual"]
+	var skin_tones: Array[Color] = [Color(0.28, 0.16, 0.10), Color(0.42, 0.25, 0.17), Color(0.58, 0.37, 0.26), Color(0.68, 0.46, 0.34), Color(0.36, 0.21, 0.14), Color(0.50, 0.31, 0.21), Color(0.74, 0.53, 0.40)]
 	for i in range(7):
 		_add_pedestrian(
 			Vector3(-62.0 + float(i) * 19.0, 0, 60.0),
 			Vector3.RIGHT, -66.0, 66.0, 1.0 if i % 2 == 0 else -1.0,
-			rng.randf_range(1.0, 1.6), clothes[i % clothes.size()]
+			rng.randf_range(1.0, 1.6), clothes[i % clothes.size()], styles[i % styles.size()], skin_tones[i % skin_tones.size()]
 		)
 	for i in range(7):
 		_add_pedestrian(
 			Vector3(-62.0 + float(i) * 19.0, 0, 84.0),
 			Vector3.RIGHT, -66.0, 66.0, -1.0 if i % 2 == 0 else 1.0,
-			rng.randf_range(0.9, 1.5), clothes[(i + 2) % clothes.size()]
+			rng.randf_range(0.9, 1.5), clothes[(i + 2) % clothes.size()], styles[(i + 2) % styles.size()], skin_tones[(i + 2) % skin_tones.size()]
 		)
 	for i in range(5):
 		_add_pedestrian(
 			Vector3(60.0, 0, -52.0 + float(i) * 24.0),
 			Vector3.BACK, -66.0, 66.0, 1.0 if i % 2 == 0 else -1.0,
-			rng.randf_range(0.9, 1.35), clothes[(i + 3) % clothes.size()]
+			rng.randf_range(0.9, 1.35), clothes[(i + 3) % clothes.size()], styles[(i + 4) % styles.size()], skin_tones[(i + 4) % skin_tones.size()]
 		)
 
-func _add_pedestrian(at: Vector3, axis: Vector3, min_limit: float, max_limit: float, direction: float, speed: float, clothing: Color) -> void:
+func _add_pedestrian(at: Vector3, axis: Vector3, min_limit: float, max_limit: float, direction: float, speed: float, clothing: Color, style: String = "casual", skin: Color = Color(0.42, 0.27, 0.19)) -> void:
 	var person := Node3D.new()
-	person.name = "Walking pedestrian"
+	person.name = "Pedestrian - " + style
 	person.position = at
+	if style == "child":
+		person.scale = Vector3(0.76, 0.76, 0.76)
 
 	var torso := MeshInstance3D.new()
 	var torso_mesh := CapsuleMesh.new()
-	torso_mesh.radius = 0.30
-	torso_mesh.height = 1.12
+	torso_mesh.radius = 0.30 if style != "native" else 0.36
+	torso_mesh.height = 1.12 if style != "native" else 1.28
 	torso.mesh = torso_mesh
 	torso.position.y = 1.08
 	torso.material_override = _material(clothing)
@@ -857,26 +861,69 @@ func _add_pedestrian(at: Vector3, axis: Vector3, min_limit: float, max_limit: fl
 
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.23
-	head_mesh.height = 0.46
+	head_mesh.radius = 0.23 if style != "child" else 0.25
+	head_mesh.height = 0.46 if style != "child" else 0.50
 	head.mesh = head_mesh
 	head.position.y = 1.82
-	head.material_override = _material(Color(0.48, 0.31, 0.22))
+	head.material_override = _material(skin)
 	person.add_child(head)
 
-	var hair := MeshInstance3D.new()
-	var hair_mesh := SphereMesh.new()
-	hair_mesh.radius = 0.235
-	hair_mesh.height = 0.22
-	hair.mesh = hair_mesh
-	hair.position.y = 1.98
-	hair.material_override = _material(Color(0.08, 0.065, 0.05))
-	person.add_child(hair)
+	if style == "hijab":
+		var scarf := MeshInstance3D.new()
+		var scarf_mesh := SphereMesh.new()
+		scarf_mesh.radius = 0.27
+		scarf_mesh.height = 0.54
+		scarf.mesh = scarf_mesh
+		scarf.position.y = 1.96
+		scarf.material_override = _material(clothing.darkened(0.12))
+		person.add_child(scarf)
+		_add_child_box(person, Vector3(0.50, 0.36, 0.12), Vector3(0, 1.40, -0.05), clothing)
+	else:
+		var hair := MeshInstance3D.new()
+		var hair_mesh := SphereMesh.new()
+		hair_mesh.radius = 0.235
+		hair_mesh.height = 0.22
+		hair.mesh = hair_mesh
+		hair.position.y = 1.98
+		hair.material_override = _material(Color(0.08, 0.065, 0.05))
+		person.add_child(hair)
+	if style == "native":
+		_add_child_cylinder(person, 0.22, 0.24, 0.12, Vector3(0, 2.08, 0), Color(0.16, 0.10, 0.06))
+		_add_child_box(person, Vector3(0.42, 0.18, 0.12), Vector3(0, 1.68, -0.05), clothing.lightened(0.08))
 
-	var arm_left := _add_limb(person, Vector3(-0.38, 1.15, 0), Color(0.48, 0.31, 0.22), 0.13, 0.72)
-	var arm_right := _add_limb(person, Vector3(0.38, 1.15, 0), Color(0.48, 0.31, 0.22), 0.13, 0.72)
+	var eye_left := MeshInstance3D.new()
+	var eye_mesh := SphereMesh.new()
+	eye_mesh.radius = 0.025
+	eye_mesh.height = 0.05
+	eye_left.mesh = eye_mesh
+	eye_left.position = Vector3(-0.075, 1.84, -0.195)
+	eye_left.material_override = _material(Color(0.025, 0.02, 0.018))
+	person.add_child(eye_left)
+	var eye_right := MeshInstance3D.new()
+	eye_right.mesh = eye_mesh
+	eye_right.position = Vector3(0.075, 1.84, -0.195)
+	eye_right.material_override = _material(Color(0.025, 0.02, 0.018))
+	person.add_child(eye_right)
+
+	var arm_left := _add_limb(person, Vector3(-0.38, 1.15, 0), skin, 0.13, 0.72)
+	var arm_right := _add_limb(person, Vector3(0.38, 1.15, 0), skin, 0.13, 0.72)
 	var leg_left := _add_limb(person, Vector3(-0.15, 0.42, 0), Color(0.12, 0.13, 0.15), 0.15, 0.78)
 	var leg_right := _add_limb(person, Vector3(0.15, 0.42, 0), Color(0.12, 0.13, 0.15), 0.15, 0.78)
+	_add_child_box(person, Vector3(0.18, 0.10, 0.30), Vector3(-0.15, 0.05, -0.04), Color(0.045, 0.05, 0.06))
+	_add_child_box(person, Vector3(0.18, 0.10, 0.30), Vector3(0.15, 0.05, -0.04), Color(0.045, 0.05, 0.06))
+	var hand_left := MeshInstance3D.new()
+	var hand_mesh := SphereMesh.new()
+	hand_mesh.radius = 0.085
+	hand_mesh.height = 0.17
+	hand_left.mesh = hand_mesh
+	hand_left.position = Vector3(-0.38, 0.78, 0)
+	hand_left.material_override = _material(skin)
+	person.add_child(hand_left)
+	var hand_right := MeshInstance3D.new()
+	hand_right.mesh = hand_mesh
+	hand_right.position = Vector3(0.38, 0.78, 0)
+	hand_right.material_override = _material(skin)
+	person.add_child(hand_right)
 
 	add_child(person)
 	pedestrians.append({
