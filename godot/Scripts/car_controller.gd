@@ -21,7 +21,7 @@ signal collision_damage(amount: int, total_damage: int)
 var engine_running := false
 var damage_percent := 0
 var tyre_squeal_level := 0.0
-var throttle := false
+var throttle := 0.0
 var brake := false
 var handbrake := false
 var steer := 0.0
@@ -87,16 +87,16 @@ func _update_powertrain(delta: float) -> void:
 	var wheel_rpm := absf(forward_speed) / (TAU * wheel_radius) * 60.0
 	var coupled_rpm := wheel_rpm * ratio * final_drive
 	if selector == "P" or selector == "N":
-		rpm = move_toward(rpm, IDLE_RPM + (900.0 if throttle else 0.0), delta * 1700.0)
+		rpm = move_toward(rpm, IDLE_RPM + 900.0 * throttle, delta * 1700.0)
 	else:
 		rpm = clampf(maxf(IDLE_RPM, coupled_rpm), IDLE_RPM, REDLINE + 250.0)
-		if throttle and absf(forward_speed) < 1.0:
+		if throttle > 0.01 and absf(forward_speed) < 1.0:
 			rpm = move_toward(rpm, 1900.0, delta * 2400.0)
-	var load := 1.0 if throttle else (0.18 if selector == "D" else 0.0)
+	var load := clampf(throttle, 0.0, 1.0) if throttle > 0.01 else (0.18 if selector == "D" else 0.0)
 	if automatic and selector == "D" and not _shift_cut:
 		var upshift_at := 3000.0 - load * 380.0
 		var downshift_at := 1350.0 + load * 250.0
-		if throttle and load > 0.88 and rpm < 4200.0 and gear > 1:
+		if throttle > 0.88 and load > 0.88 and rpm < 4200.0 and gear > 1:
 			_downshift() # kickdown under high accelerator demand
 		elif rpm > upshift_at and gear < 6:
 			_upshift()
@@ -107,7 +107,7 @@ func _update_powertrain(delta: float) -> void:
 	_drive_force = 0.0
 	if selector == "D" or selector == "R":
 		var selected_ratio := ratio if selector == "D" else 3.25
-		var torque_input := 1.0 if throttle else (0.17 if selector == "D" else 0.0)
+		var torque_input := clampf(throttle, 0.0, 1.0) if throttle > 0.01 else (0.17 if selector == "D" else 0.0)
 		if _shift_cut: torque_input = 0.0 # torque interruption during gear change
 		_drive_force = _engine_torque(rpm) * selected_ratio * final_drive * 0.88 / wheel_radius * torque_input
 		if selector == "R": _drive_force = -_drive_force
