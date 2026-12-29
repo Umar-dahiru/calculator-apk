@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 	_shift_cut = _shift_timer > 0.0
 	_update_powertrain(delta)
 	_apply_tyre_forces(delta)
-	speed_kmh = linear_velocity.length() * 3.6
+	speed_kmh = Vector2(linear_velocity.x, linear_velocity.z).length() * 3.6
 
 func _on_body_entered(_body: Node) -> void:
 	var impact_speed := linear_velocity.length()
@@ -206,6 +206,11 @@ func reset_car(at: Vector3, facing: float) -> void:
 	global_transform = Transform3D(Basis(Vector3.UP, facing), at)
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
+	speed_kmh = 0.0
+	rpm = 0.0
+	_last_forward_speed = 0.0
+	_smooth_steer = 0.0
+	tyre_squeal_level = 0.0
 	steer = 0.0
 	throttle = 0.0
 	brake = true
