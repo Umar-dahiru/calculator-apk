@@ -215,6 +215,18 @@ func _run_mission_smoke() -> void:
 	var level_two_route: Array = game.get("mission_route_points")
 	if not _check(level_two_route.size() == 5, "Level 2 should have a longer route"):
 		return
+	if not _check(is_equal_approx(float(game.get("mission_time_left")), 240.0), "Level 2 should have a longer timer"):
+		return
+	game.call("_start_next_level")
+	if not _check(int(game.get("current_level")) == 3, "Next Level should load Level 3"):
+		return
+	if not _check(is_equal_approx(float(game.get("parking_bay_width")), 4.8), "Level 3 bay should be the tightest"):
+		return
+	var level_three_route: Array = game.get("mission_route_points")
+	if not _check(level_three_route.size() == 6, "Level 3 should have the longest route"):
+		return
+	if not _check(is_equal_approx(float(game.get("mission_time_left")), 300.0), "Level 3 should have the longest timer"):
+		return
 	game.call("_retry_mission")
 	if not _check(not bool(game.get("mission_finished")), "Retry should clear mission result"):
 		return
