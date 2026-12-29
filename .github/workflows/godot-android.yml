@@ -147,7 +147,8 @@ jobs:
           for landmark in ["Nexa Bank", "City School", "Central Mosque", "Community Church", "Unity Filling Station", "Market Residence", "Central Car Park"]:
               assert landmark in game, f"missing civic landmark: {landmark}"
           assert 'Zebra crossing stripe' in game and '"sell"' in game and '"talk"' in game and '"wait"' in game
-          print("Five-note tutorial, mission, HUD, settings, SUV, traffic, pedestrian and landmark regression checks passed.")
+          assert 'Road drain grate' in game and 'func _add_road_sign' in game and 'Parked roadside vehicle' in game
+          print("Five-note tutorial, mission, HUD, settings, SUV, traffic, pedestrian, landmark and road regression checks passed.")
           PY
 
       - name: Verify APK architectures and package metadata
