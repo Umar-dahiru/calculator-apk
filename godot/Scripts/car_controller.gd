@@ -207,7 +207,7 @@ func reset_car(at: Vector3, facing: float) -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	steer = 0.0
-	throttle = false
+	throttle = 0.0
 	brake = true
 	handbrake = false
 	selector = "P"
@@ -225,7 +225,7 @@ func start_engine() -> bool:
 
 func stop_engine() -> void:
 	engine_running = false
-	throttle = false
+	throttle = 0.0
 	rpm = 0.0
 	_drive_force = 0.0
 
