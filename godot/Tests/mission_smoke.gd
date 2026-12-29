@@ -84,6 +84,7 @@ func _run_mission_smoke() -> void:
 	if not _check(wheel_pivots.size() == 4, "SUV should have four animated wheel pivots"):
 		return
 	car.set("steer", 0.5)
+	car.set("speed_kmh", 72.0)
 	car.linear_velocity = Vector3(0.0, -2.0, -20.0)
 	game.call("_process", 0.016)
 	var front_wheel_pivot: Node3D
