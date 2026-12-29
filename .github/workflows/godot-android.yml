@@ -80,6 +80,12 @@ jobs:
           fi
           "$GODOT_BIN" --headless --path godot --export-debug "Android" build/CityDrive3D.apk
 
+      - name: Run headless mission gameplay smoke tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --script res://Tests/mission_smoke.gd
+
       - name: Check realism feature manifest and hard-gate wiring
         shell: bash
         run: |
