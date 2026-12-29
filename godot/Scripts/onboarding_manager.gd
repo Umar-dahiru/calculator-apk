@@ -103,7 +103,7 @@ func replay_tutorial() -> void:
 	cfg.save(SAVE)
 	card.visible = false
 	active = false
-	pending = ["first_launch", "acceleration", "indicators", "traffic", "parking"]
+	pending.append_array(["first_launch", "acceleration", "indicators", "traffic", "parking"])
 	_show_next()
 
 func reset_onboarding() -> void:
