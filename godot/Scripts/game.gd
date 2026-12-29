@@ -1259,6 +1259,7 @@ func _show_settings_tab(tab_name: String) -> void:
 		return
 	for child in settings_content.get_children():
 		child.queue_free()
+	setting_buttons.clear()
 	for name in settings_tab_buttons.keys():
 		var tab: Button = settings_tab_buttons[name]
 		var active := str(name) == tab_name
