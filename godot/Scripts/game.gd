@@ -39,6 +39,12 @@ var mode_time := 0.0
 var checkpoint_index := 0
 var race_points: Array[Vector3] = []
 var parking_target := Vector3(68.0, 0.15, 38.0)
+var current_level := 1
+var level_time_limit := 180.0
+var parking_bay_width := 6.5
+var parking_bay_depth := 9.0
+var parking_bay_marker: Node3D
+var mission_route_instance: MeshInstance3D
 var mission_started := false
 var mission_finished := false
 var mission_time_left := 180.0
@@ -47,6 +53,7 @@ var mission_route_index := 1
 var mission_result_overlay: ColorRect
 var mission_result_label: Label
 var mission_retry_button: Button
+var mission_next_button: Button
 var mission_crash_penalty := 0
 var mission_failure_reason := "TIME EXPIRED"
 
@@ -359,19 +366,54 @@ func _build_world() -> void:
 	for point in race_points:
 		_add_box("Race gate", point + Vector3(0, 1.2, 0), Vector3(3.2, 2.4, 0.35), Color(1.0, 0.56, 0.06), false)
 	_add_box("Starting parking bay", Vector3(0.0, 0.15, 75.0), Vector3(6.5, 0.12, 9.0), Color(0.18, 0.30, 0.72), false)
-	parking_target = Vector3(68.0, 0.15, 38.0)
-	_add_box("Parking bay", parking_target, Vector3(6.5, 0.12, 9.0), Color(0.08, 0.68, 0.28), false)
-	_add_box("Parking divider left", parking_target + Vector3(-3.5, 0.07, 0), Vector3(0.16, 0.025, 9.0), Color.WHITE, false)
-	_add_box("Parking divider right", parking_target + Vector3(3.5, 0.07, 0), Vector3(0.16, 0.025, 9.0), Color.WHITE, false)
+	_configure_mission_level()
+
+func _configure_mission_level() -> void:
+	match current_level:
+		1:
+			parking_target = Vector3(68.0, 0.15, 38.0)
+			parking_bay_width = 6.5
+			parking_bay_depth = 9.0
+			level_time_limit = 180.0
+		2:
+			parking_target = Vector3(-68.0, 0.15, -38.0)
+			parking_bay_width = 5.5
+			parking_bay_depth = 8.2
+			level_time_limit = 240.0
+		_:
+			parking_target = Vector3(68.0, 0.15, -38.0)
+			parking_bay_width = 4.8
+			parking_bay_depth = 7.5
+			level_time_limit = 300.0
+	mission_time_left = level_time_limit
+	_build_parking_bay_marker()
 	_build_mission_route()
 
+func _build_parking_bay_marker() -> void:
+	if parking_bay_marker != null and is_instance_valid(parking_bay_marker):
+		parking_bay_marker.queue_free()
+	parking_bay_marker = Node3D.new()
+	parking_bay_marker.name = "Level%dGreenParkingBay" % current_level
+	parking_bay_marker.position = parking_target
+	var green := Color(0.08, 0.82, 0.30)
+	var half_width := parking_bay_width * 0.5
+	var half_depth := parking_bay_depth * 0.5
+	_add_child_box(parking_bay_marker, Vector3(parking_bay_width, 0.05, 0.12), Vector3(0, 0.08, -half_depth), green)
+	_add_child_box(parking_bay_marker, Vector3(parking_bay_width, 0.05, 0.12), Vector3(0, 0.08, half_depth), green)
+	_add_child_box(parking_bay_marker, Vector3(0.12, 0.05, parking_bay_depth), Vector3(-half_width, 0.08, 0), green)
+	_add_child_box(parking_bay_marker, Vector3(0.12, 0.05, parking_bay_depth), Vector3(half_width, 0.08, 0), green)
+	add_child(parking_bay_marker)
+
 func _build_mission_route() -> void:
-	mission_route_points = [
-		Vector3(0.0, 0.24, 75.0),
-		Vector3(48.0, 0.24, 72.0),
-		Vector3(68.0, 0.24, 72.0),
-		Vector3(68.0, 0.24, 38.0)
-	]
+	if mission_route_instance != null and is_instance_valid(mission_route_instance):
+		mission_route_instance.queue_free()
+	match current_level:
+		1:
+			mission_route_points = [Vector3(0.0, 0.24, 75.0), Vector3(48.0, 0.24, 72.0), Vector3(68.0, 0.24, 72.0), Vector3(68.0, 0.24, 38.0)]
+		2:
+			mission_route_points = [Vector3(0.0, 0.24, 75.0), Vector3(0.0, 0.24, 72.0), Vector3(-68.0, 0.24, 72.0), Vector3(-68.0, 0.24, -72.0), Vector3(-68.0, 0.24, -38.0)]
+		_:
+			mission_route_points = [Vector3(0.0, 0.24, 75.0), Vector3(48.0, 0.24, 72.0), Vector3(68.0, 0.24, 72.0), Vector3(68.0, 0.24, -72.0), Vector3(68.0, 0.24, -38.0)]
 	var route_mesh := ImmediateMesh.new()
 	var route_material := StandardMaterial3D.new()
 	route_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -383,11 +425,12 @@ func _build_mission_route() -> void:
 	for point in mission_route_points:
 		route_mesh.surface_add_vertex(point)
 	route_mesh.surface_end()
-	var route_instance := MeshInstance3D.new()
-	route_instance.name = "Level1RouteLine"
-	route_instance.mesh = route_mesh
-	route_line_instance = route_instance
-	add_child(route_instance)
+	mission_route_instance = MeshInstance3D.new()
+	mission_route_instance.name = "Level%dRouteLine" % current_level
+	mission_route_instance.mesh = route_mesh
+	mission_route_instance.visible = str(settings_values.get("route_line", "On")) == "On"
+	route_line_instance = mission_route_instance
+	add_child(mission_route_instance)
 
 func _update_mission_route_progress() -> void:
 	while mission_route_index < mission_route_points.size():
@@ -402,7 +445,7 @@ func _is_vehicle_inside_parking_bay() -> bool:
 	for x in [-0.95, 0.95]:
 		for z in [-2.10, 2.10]:
 			var corner: Vector3 = car.global_transform * Vector3(x, 0.0, z)
-			if absf(corner.x - parking_target.x) > 3.25 or absf(corner.z - parking_target.z) > 4.5:
+			if absf(corner.x - parking_target.x) > parking_bay_width * 0.5 - 0.08 or absf(corner.z - parking_target.z) > parking_bay_depth * 0.5 - 0.08:
 				return false
 	return true
 
@@ -442,9 +485,32 @@ func _finish_mission(success: bool) -> void:
 	var alignment := absf(car.global_basis.z.dot(Vector3.FORWARD))
 	var parking_accuracy := maxi(0, 1000 - roundi(center_error * 120.0) - roundi((1.0 - alignment) * 500.0))
 	var score := maxi(0, int(mission_time_left * 10.0) + (parking_accuracy if success else 0) - mission_crash_penalty)
-	mission_result_label.text = ("MISSION COMPLETE" if success else mission_failure_reason) + "\nSCORE  %d" % score
-	mission_retry_button.text = "RETRY LEVEL"
+	mission_result_label.text = ("LEVEL %d COMPLETE" % current_level if success else mission_failure_reason) + "\nSCORE  %d" % score
+	mission_retry_button.text = "RETRY"
+	mission_retry_button.position = Vector2(24, 135)
+	mission_next_button.visible = success and current_level < 3
 	mission_result_overlay.visible = true
+
+func _start_next_level() -> void:
+	if current_level >= 3:
+		return
+	current_level += 1
+	mission_result_overlay.visible = false
+	mission_finished = false
+	mission_started = false
+	mission_crash_penalty = 0
+	mission_failure_reason = "TIME EXPIRED"
+	mission_route_index = 1
+	_configure_mission_level()
+	car.reset_car(Vector3(0.0, 0.55, 75.0), PI * 0.5)
+	if gear_selector != null: gear_selector.set_selected_gear("P")
+	engine_start_button.text = "START"
+	engine_start_button.disabled = false
+	timer_label.visible = false
+	info_label.text = "LEVEL %d  /  CITY MARKET DISTRICT" % current_level
+	if minimap != null:
+		minimap.route_index = 1
+		minimap.queue_redraw()
 
 func _retry_mission() -> void:
 	get_tree().paused = false
@@ -453,7 +519,7 @@ func _retry_mission() -> void:
 	mission_result_overlay.visible = false
 	mission_finished = false
 	mission_started = false
-	mission_time_left = 180.0
+	mission_time_left = level_time_limit
 	mission_route_index = 1
 	mission_crash_penalty = 0
 	mission_failure_reason = "TIME EXPIRED"
@@ -1616,8 +1682,11 @@ func _build_hud() -> void:
 	result_card.size = Vector2(360, 220)
 	mission_result_overlay.add_child(result_card)
 	mission_result_label = _label(result_card, "MISSION COMPLETE", 0.05, 0.12, 0.90, 0.40, 28)
-	mission_retry_button = _add_hud_button(result_card, "RETRY LEVEL", Vector2(80, 135), Vector2(200, 58))
+	mission_retry_button = _add_hud_button(result_card, "RETRY", Vector2(24, 135), Vector2(145, 58))
 	mission_retry_button.pressed.connect(_retry_mission)
+	mission_next_button = _add_hud_button(result_card, "NEXT LEVEL", Vector2(190, 135), Vector2(145, 58))
+	mission_next_button.visible = false
+	mission_next_button.pressed.connect(_start_next_level)
 
 
 func _build_mirrors(panel: Control) -> void:
