@@ -264,6 +264,12 @@ func _run_mission_smoke() -> void:
 	if not _check(minimap_route.size() == 4, "Mini-map should contain Level 1 route points"):
 		return
 
+	var mirror_viewports: Array = game.get("mirror_viewports")
+	if not _check(mirror_viewports.size() == 3, "Player should have left, centre and right live mirror viewports"):
+		return
+	for mirror_viewport in mirror_viewports:
+		if not _check(mirror_viewport.size.x <= 320 and mirror_viewport.size.y <= 180 and mirror_viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "Mirror feeds should be low-resolution and live"):
+			return
 	var mirror_controls: Array = game.get("mirror_controls")
 	game.call("_toggle_mirror", 0)
 	if not _check(not mirror_controls[0].visible, "Mirror tap should hide its rear-view panel"):
