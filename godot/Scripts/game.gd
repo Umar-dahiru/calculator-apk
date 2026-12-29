@@ -1321,8 +1321,6 @@ func _build_traffic() -> void:
 			for side in [-1.0, 1.0]:
 				_add_child_cylinder(vehicle, 0.36, 0.36, 0.28, Vector3(side * 0.98, 0.25, 0.0), Color(0.025, 0.03, 0.035))
 		elif vehicle_class == "electric":
-			var smooth_front := _add_child_box(vehicle, Vector3(1.40, 0.20, 0.12), Vector3(0, 0.56, -2.52), paint_color)
-			smooth_front.name = "SmoothElectricFrontPanel"
 			var glass_roof := _add_child_box(vehicle, Vector3(1.48, 0.045, 2.25), Vector3(0, 1.49, 0.0), Color(0.025, 0.045, 0.065))
 			glass_roof.name = "GlassRoof"
 		elif vehicle_class == "sport":
@@ -1555,10 +1553,7 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	cockpit_wheel.material_override = _material(Color(0.045, 0.055, 0.065))
 	root.add_child(cockpit_wheel)
 
-	# Front fascia, grille, LED lamps and rear lighting.
-	_add_child_box(root, Vector3(1.25, 0.28, 0.08), Vector3(0, 0.46, -2.49), Color(0.035, 0.045, 0.055))
-	for slat in range(7):
-		_add_child_box(root, Vector3(0.035, 0.23, 0.025), Vector3(-0.48 + float(slat) * 0.16, 0.46, -2.54), Color(0.42, 0.47, 0.51))
+	# Front fascia, grille-free EV nose, LED lamps and rear lighting.
 	var headlamp_size := Vector3(0.42, 0.20, 0.10)
 	var tail_lamp_size := Vector3(0.42, 0.20, 0.10)
 	if vehicle_class == "family":
