@@ -844,7 +844,7 @@ func _create_landmark(landmark_name: String, at: Vector3, dimensions: Vector3, t
 	var body_mesh := BoxMesh.new()
 	body_mesh.size = dimensions
 	body.mesh = body_mesh
-	body.material_override = _material(tint)
+	body.material_override = _facade_material(tint, 0.06, 0.80)
 	building.add_child(body)
 	var roof := _add_child_box(building, Vector3(dimensions.x * 1.08, 0.30, dimensions.z * 1.08), Vector3(0, dimensions.y * 0.5 + 0.16, 0), tint.darkened(0.34))
 	roof.name = "Roof"
@@ -912,7 +912,7 @@ func _create_shop(at: Vector3, width: float, height: float, depth: float, shop_n
 	var body_mesh := BoxMesh.new()
 	body_mesh.size = Vector3(width, height, depth)
 	body.mesh = body_mesh
-	body.material_override = _material(Color(0.65, 0.61, 0.52))
+	body.material_override = _facade_material(Color(0.65, 0.61, 0.52), 0.04, 0.84)
 	shop.add_child(body)
 
 	var collision := CollisionShape3D.new()
