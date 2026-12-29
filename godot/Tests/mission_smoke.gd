@@ -36,6 +36,7 @@ func _run_mission_smoke() -> void:
 	car.linear_velocity = Vector3.ZERO
 	car.angular_velocity = Vector3.ZERO
 	car.set("brake", true)
+	game.set("mission_route_index", (game.get("mission_route_points") as Array).size())
 	game.call("_select_gear", "P")
 	assert(bool(game.call("_is_vehicle_inside_parking_bay")), "Full SUV footprint should fit in Level 1 bay")
 	game.call("_process", 0.016)
