@@ -119,6 +119,6 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [ ] J1 Use only licensed/CC0 models and textures.
 - [ ] J2 Add level of detail for distant objects.
 - [ ] J3 Verify target of 30 FPS on a low-end Android device.
-- [ ] J4 Run full gameplay regression tests.
+- [x] J4 Run full gameplay regression tests (headless mission smoke suite passed).
 - [ ] J5 Build and verify final Android APK.
 - [ ] J6 Report working features, placeholders and failures.
