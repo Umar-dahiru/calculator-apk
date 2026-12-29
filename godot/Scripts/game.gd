@@ -1597,10 +1597,19 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 		if player_vehicle:
 			reverse_lamps.append(reverse_lamp)
 			(reverse_lamp.material_override as StandardMaterial3D).emission_energy_multiplier = 0.0
-	_add_child_box(root, Vector3(1.94, 0.18, 0.24), Vector3(0, 0.22, -2.48), Color(0.13, 0.15, 0.17))
-	_add_child_box(root, Vector3(1.94, 0.18, 0.24), Vector3(0, 0.22, 2.48), Color(0.13, 0.15, 0.17))
-	_add_child_box(root, Vector3(0.78, 0.22, 0.07), Vector3(0, 0.36, -2.56), Color(0.88, 0.90, 0.92))
-	_add_child_box(root, Vector3(0.78, 0.22, 0.07), Vector3(0, 0.36, 2.56), Color(0.88, 0.90, 0.92))
+	var front_bumper := _add_child_box(root, Vector3(1.94, 0.18, 0.24), Vector3(0, 0.22, -2.48), Color(0.13, 0.15, 0.17))
+	front_bumper.name = "FrontBumper"
+	var rear_bumper := _add_child_box(root, Vector3(1.94, 0.18, 0.24), Vector3(0, 0.22, 2.48), Color(0.13, 0.15, 0.17))
+	rear_bumper.name = "RearBumper"
+	var front_plate := _add_child_box(root, Vector3(0.78, 0.22, 0.07), Vector3(0, 0.36, -2.56), Color(0.88, 0.90, 0.92))
+	front_plate.name = "FrontNumberPlate"
+	var rear_plate := _add_child_box(root, Vector3(0.78, 0.22, 0.07), Vector3(0, 0.36, 2.56), Color(0.88, 0.90, 0.92))
+	rear_plate.name = "RearNumberPlate"
+	var front_grille := _add_child_box(root, Vector3(0.82, 0.26, 0.10), Vector3(0, 0.59, -2.51), Color(0.018, 0.024, 0.030))
+	front_grille.name = "FrontGrille"
+	for grille_bar in range(5):
+		var grille_slat := _add_child_box(root, Vector3(0.025, 0.22, 0.025), Vector3(-0.30 + float(grille_bar) * 0.15, 0.59, -2.57), Color(0.36, 0.40, 0.44))
+		grille_slit.name = "GrilleSlat"
 	for side in [-1.0, 1.0]:
 		_add_child_box(root, Vector3(0.025, 0.34, 0.025), Vector3(side * 1.01, 0.53, -0.78), Color(0.08, 0.09, 0.10))
 		_add_child_box(root, Vector3(0.025, 0.34, 0.025), Vector3(side * 1.01, 0.53, 0.72), Color(0.08, 0.09, 0.10))
