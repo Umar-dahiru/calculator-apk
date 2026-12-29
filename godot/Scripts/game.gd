@@ -1527,23 +1527,32 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 		_add_cockpit_dial(root, Vector3(-0.28, 0.94, -0.96), 0.13, "KM/H", "speed")
 		_add_cockpit_dial(root, Vector3(0.10, 0.94, -0.96), 0.13, "RPM", "rpm")
 		_add_cockpit_dial(root, Vector3(0.39, 0.94, -0.96), 0.09, "FUEL", "fuel")
-	_add_child_box(root, Vector3(0.34, 0.12, 0.48), Vector3(0.30, 0.70, 0.30), Color(0.07, 0.08, 0.09))
-	_add_child_cylinder(root, 0.07, 0.07, 0.14, Vector3(0.30, 0.84, 0.24), Color(0.68, 0.72, 0.75))
-	_add_child_box(root, Vector3(0.05, 0.20, 0.32), Vector3(0.53, 0.75, 0.38), Color(0.16, 0.17, 0.18))
-	_add_child_box(root, Vector3(0.70, 0.08, 0.10), Vector3(0, 1.40, -1.10), Color(0.12, 0.13, 0.14))
-	_add_child_box(root, Vector3(0.34, 0.07, 0.08), Vector3(0, 1.34, -1.18), Color(0.25, 0.28, 0.30))
+	var gear_console := _add_child_box(root, Vector3(0.34, 0.12, 0.48), Vector3(0.30, 0.70, 0.30), Color(0.07, 0.08, 0.09))
+	gear_console.name = "GearConsole"
+	var gear_knob := _add_child_cylinder(root, 0.07, 0.07, 0.14, Vector3(0.30, 0.84, 0.24), Color(0.68, 0.72, 0.75))
+	gear_knob.name = "GearKnob"
+	var handbrake_lever := _add_child_box(root, Vector3(0.05, 0.20, 0.32), Vector3(0.53, 0.75, 0.38), Color(0.16, 0.17, 0.18))
+	handbrake_lever.name = "HandbrakeLever"
+	var sun_visor := _add_child_box(root, Vector3(0.70, 0.08, 0.10), Vector3(0, 1.40, -1.10), Color(0.12, 0.13, 0.14))
+	sun_visor.name = "SunVisor"
+	var rear_view_mirror := _add_child_box(root, Vector3(0.34, 0.07, 0.08), Vector3(0, 1.34, -1.18), Color(0.25, 0.28, 0.30))
+	rear_view_mirror.name = "RearViewMirror"
 	for side in [-1.0, 1.0]:
-		_add_child_box(root, Vector3(0.08, 0.42, 1.50), Vector3(side * 0.79, 0.78, 0.05), Color(0.055, 0.065, 0.075))
-		_add_child_box(root, Vector3(0.045, 0.48, 0.06), Vector3(side * 0.25, 1.03, -0.48), Color(0.66, 0.68, 0.70))
+		var door_panel := _add_child_box(root, Vector3(0.08, 0.42, 1.50), Vector3(side * 0.79, 0.78, 0.05), Color(0.055, 0.065, 0.075))
+		door_panel.name = "DoorPanel"
+		var front_pillar := _add_child_box(root, Vector3(0.045, 0.48, 0.06), Vector3(side * 0.25, 1.03, -0.48), Color(0.66, 0.68, 0.70))
+		front_pillar.name = "CabinPillar"
 		var hand := MeshInstance3D.new()
 		var hand_mesh := SphereMesh.new()
 		hand_mesh.radius = 0.075
 		hand_mesh.height = 0.15
 		hand.mesh = hand_mesh
+		hand.name = "DriverHand"
 		hand.position = Vector3(side * 0.18, 1.00, -0.70)
 		hand.material_override = _material(Color(0.42, 0.27, 0.19))
 		root.add_child(hand)
 	var driver_head := MeshInstance3D.new()
+	driver_head.name = "DriverHead"
 	var driver_head_mesh := SphereMesh.new()
 	driver_head_mesh.radius = 0.17
 	driver_head_mesh.height = 0.34
@@ -1551,7 +1560,8 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	driver_head.position = Vector3(-0.42, 1.34, -0.42)
 	driver_head.material_override = _material(Color(0.42, 0.27, 0.19))
 	root.add_child(driver_head)
-	_add_child_box(root, Vector3(0.34, 0.42, 0.22), Vector3(-0.42, 1.00, -0.40), Color(0.10, 0.14, 0.20))
+	var driver_torso := _add_child_box(root, Vector3(0.34, 0.42, 0.22), Vector3(-0.42, 1.00, -0.40), Color(0.10, 0.14, 0.20))
+	driver_torso.name = "DriverTorso"
 
 	var cockpit_wheel := MeshInstance3D.new()
 	cockpit_wheel.name = "CockpitSteeringWheel"
