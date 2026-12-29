@@ -256,7 +256,7 @@ func _on_driving_started(settings: Dictionary) -> void:
 	var paint_name := str(settings.get("paint", "Midnight Blue"))
 	var paint := Color(0.045, 0.12, 0.30) if paint_name == "Midnight Blue" else (Color(0.12, 0.14, 0.17) if paint_name == "Graphite" else (Color(0.82, 0.84, 0.82) if paint_name == "Pearl White" else Color(0.55, 0.035, 0.025)))
 	if car_visual != null: car_visual.queue_free()
-	car_visual = _make_vehicle_mesh(paint)
+	car_visual = _make_vehicle_mesh(paint, true)
 	car_visual.name = "PlayerVehicleVisual"
 	car.add_child(car_visual)
 	var traffic_setting := str(settings.get("traffic", "Medium"))
@@ -909,13 +909,13 @@ func _build_player() -> void:
 
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(1.85, 1.0, 4.2)
+	box.size = Vector3(2.0, 1.5, 4.9)
 	shape.shape = box
-	shape.position.y = 0.05
+	shape.position.y = 0.40
 	car.add_child(shape)
 	car.collision_damage.connect(_on_collision_damage)
 
-	car_visual = _make_vehicle_mesh(Color(0.05, 0.24, 0.78))
+	car_visual = _make_vehicle_mesh(Color(0.05, 0.24, 0.78), true)
 	car_visual.name = "PlayerVehicleVisual"
 	car.add_child(car_visual)
 	var moving_probe := ReflectionProbe.new()
@@ -934,19 +934,77 @@ func _build_player() -> void:
 	add_child(camera)
 	_update_camera(1.0)
 
-func _make_vehicle_mesh(paint: Color) -> Node3D:
+func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false) -> Node3D:
 	var root := Node3D.new()
-	_add_child_box(root, Vector3(1.9, 0.52, 4.15), Vector3(0, 0.34, 0), paint)
-	_add_child_box(root, Vector3(1.62, 0.23, 1.20), Vector3(0, 0.55, -1.44), paint.lightened(0.08))
-	_add_child_box(root, Vector3(1.62, 0.23, 1.05), Vector3(0, 0.55, 1.48), paint.darkened(0.05))
+	var body_material := _material(paint)
+	body_material.metallic = 0.68
+	body_material.roughness = 0.23
+	body_material.clearcoat = 0.88
+	body_material.clearcoat_roughness = 0.12
 
-	var cabin_color := Color(0.045, 0.10, 0.15)
-	_add_child_box(root, Vector3(1.48, 0.76, 1.95), Vector3(0, 0.88, -0.10), cabin_color)
-	_add_child_box(root, Vector3(1.33, 0.10, 1.72), Vector3(0, 1.29, -0.10), Color(0.12, 0.14, 0.16))
-	_add_child_box(root, Vector3(1.50, 0.16, 0.12), Vector3(0, 0.88, -1.10), Color(0.17, 0.20, 0.22))
-	_add_child_box(root, Vector3(1.50, 0.16, 0.12), Vector3(0, 0.88, 0.90), Color(0.17, 0.20, 0.22))
-	_add_child_box(root, Vector3(1.42, 0.10, 0.10), Vector3(0, 0.76, -1.05), Color(0.12, 0.24, 0.31))
-	_add_child_box(root, Vector3(1.42, 0.10, 0.10), Vector3(0, 0.76, 0.86), Color(0.12, 0.24, 0.31))
+	var shadow := MeshInstance3D.new()
+	var shadow_mesh := PlaneMesh.new()
+	shadow_mesh.size = Vector2(2.35, 5.25)
+	shadow.mesh = shadow_mesh
+	shadow.position.y = 0.025
+	var shadow_material := StandardMaterial3D.new()
+	shadow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shadow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shadow_material.albedo_color = Color(0.01, 0.015, 0.02, 0.28)
+	shadow.material_override = shadow_material
+	root.add_child(shadow)
+
+	# SUV-sized rounded visual volumes: 4.9 m long, 2.0 m wide, about 1.9 m high.
+	_add_child_box(root, Vector3(2.0, 0.58, 4.9), Vector3(0, 0.36, 0), paint)
+	_add_child_box(root, Vector3(1.88, 0.24, 1.42), Vector3(0, 0.72, -1.62), paint.lightened(0.07))
+	_add_child_box(root, Vector3(1.86, 0.26, 1.30), Vector3(0, 0.70, 1.70), paint.darkened(0.04))
+	_add_child_box(root, Vector3(1.70, 0.82, 2.55), Vector3(0, 0.91, 0.0), paint.darkened(0.025))
+	_add_child_box(root, Vector3(1.62, 0.12, 2.48), Vector3(0, 1.38, 0.0), paint.darkened(0.10))
+
+	var glass := StandardMaterial3D.new()
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.albedo_color = Color(0.045, 0.11, 0.16, 0.76)
+	glass.metallic = 0.28
+	glass.roughness = 0.16
+	glass.clearcoat_enabled = true
+	glass.clearcoat = 0.9
+	_add_child_box(root, Vector3(1.40, 0.52, 0.07), Vector3(0, 1.08, -1.29), Color(0.06, 0.14, 0.19))
+	_add_child_box(root, Vector3(1.40, 0.48, 0.07), Vector3(0, 1.08, 1.29), Color(0.06, 0.14, 0.19))
+	for side in [-1.0, 1.0]:
+		_add_child_box(root, Vector3(0.07, 0.48, 1.95), Vector3(side * 0.84, 1.08, -0.02), Color(0.055, 0.13, 0.18))
+		_add_child_box(root, Vector3(0.07, 0.76, 0.10), Vector3(side * 0.83, 0.97, -1.18), Color(0.12, 0.14, 0.16))
+		_add_child_box(root, Vector3(0.10, 0.12, 0.38), Vector3(side * 1.02, 1.08, -0.95), Color(0.07, 0.09, 0.11))
+		_add_child_box(root, Vector3(0.18, 0.12, 0.30), Vector3(side * 1.08, 1.12, -0.95), Color(0.10, 0.16, 0.20))
+		_add_child_box(root, Vector3(0.05, 0.07, 0.28), Vector3(side * 1.01, 0.82, 0.34), Color(0.68, 0.72, 0.75))
+		_add_child_box(root, Vector3(0.05, 0.07, 0.28), Vector3(side * 1.01, 0.82, 1.05), Color(0.68, 0.72, 0.75))
+		# Roof rails and window pillars.
+		_add_child_box(root, Vector3(0.07, 0.07, 2.55), Vector3(side * 0.68, 1.50, 0.0), Color(0.20, 0.23, 0.26))
+		_add_child_box(root, Vector3(0.07, 0.58, 0.09), Vector3(side * 0.80, 1.08, -1.22), Color(0.16, 0.18, 0.20))
+		_add_child_box(root, Vector3(0.07, 0.58, 0.09), Vector3(side * 0.80, 1.08, 1.22), Color(0.16, 0.18, 0.20))
+
+	# Visible cabin furniture and driver silhouette.
+	var seat_material := _material(Color(0.045, 0.055, 0.065))
+	for side in [-0.42, 0.42]:
+		_add_child_box(root, Vector3(0.58, 0.18, 0.62), Vector3(side, 0.63, -0.43), Color(0.055, 0.065, 0.075))
+		_add_child_box(root, Vector3(0.58, 0.72, 0.18), Vector3(side, 0.98, -0.67), Color(0.055, 0.065, 0.075))
+		_add_child_box(root, Vector3(0.25, 0.24, 0.14), Vector3(side, 1.42, -0.67), Color(0.055, 0.065, 0.075))
+		_add_child_box(root, Vector3(0.58, 0.16, 0.65), Vector3(side, 0.61, 0.78), Color(0.055, 0.065, 0.075))
+		_add_child_box(root, Vector3(0.58, 0.56, 0.16), Vector3(side, 0.91, 1.00), Color(0.055, 0.065, 0.075))
+	_add_child_box(root, Vector3(1.50, 0.18, 0.28), Vector3(0, 0.83, -1.02), Color(0.045, 0.055, 0.065))
+	_add_child_box(root, Vector3(0.72, 0.12, 0.55), Vector3(0, 0.70, 0.05), Color(0.10, 0.12, 0.14))
+	_add_child_box(root, Vector3(0.38, 0.08, 0.18), Vector3(0, 0.82, -0.18), Color(0.12, 0.42, 0.55))
+	_add_child_box(root, Vector3(0.16, 0.08, 0.16), Vector3(-0.34, 0.84, -0.18), Color(0.35, 0.38, 0.40))
+	_add_child_box(root, Vector3(0.16, 0.08, 0.16), Vector3(0.34, 0.84, -0.18), Color(0.35, 0.38, 0.40))
+	var driver_head := MeshInstance3D.new()
+	var driver_head_mesh := SphereMesh.new()
+	driver_head_mesh.radius = 0.17
+	driver_head_mesh.height = 0.34
+	driver_head.mesh = driver_head_mesh
+	driver_head.position = Vector3(-0.42, 1.34, -0.42)
+	driver_head.material_override = _material(Color(0.42, 0.27, 0.19))
+	root.add_child(driver_head)
+	_add_child_box(root, Vector3(0.34, 0.42, 0.22), Vector3(-0.42, 1.00, -0.40), Color(0.10, 0.14, 0.20))
+
 	var cockpit_wheel := MeshInstance3D.new()
 	cockpit_wheel.name = "CockpitSteeringWheel"
 	var wheel_mesh := TorusMesh.new()
@@ -960,40 +1018,110 @@ func _make_vehicle_mesh(paint: Color) -> Node3D:
 	cockpit_wheel.material_override = _material(Color(0.045, 0.055, 0.065))
 	root.add_child(cockpit_wheel)
 
-	_add_child_box(root, Vector3(1.92, 0.18, 0.24), Vector3(0, 0.20, -2.06), Color(0.16, 0.17, 0.18))
-	_add_child_box(root, Vector3(1.92, 0.18, 0.24), Vector3(0, 0.20, 2.06), Color(0.16, 0.17, 0.18))
-	_add_child_box(root, Vector3(0.34, 0.18, 0.10), Vector3(-0.62, 0.43, -2.12), Color(0.92, 0.88, 0.69))
-	_add_child_box(root, Vector3(0.34, 0.18, 0.10), Vector3(0.62, 0.43, -2.12), Color(0.92, 0.88, 0.69))
-	_add_child_box(root, Vector3(0.34, 0.18, 0.10), Vector3(-0.62, 0.42, 2.12), Color(0.70, 0.06, 0.04))
-	_add_child_box(root, Vector3(0.34, 0.18, 0.10), Vector3(0.62, 0.42, 2.12), Color(0.70, 0.06, 0.04))
-	_add_child_box(root, Vector3(0.72, 0.17, 0.10), Vector3(0, 0.37, -2.13), Color(0.05, 0.06, 0.07))
+	# Front fascia, grille, LED lamps and rear lighting.
+	_add_child_box(root, Vector3(1.25, 0.28, 0.08), Vector3(0, 0.46, -2.49), Color(0.035, 0.045, 0.055))
+	for slat in range(7):
+		_add_child_box(root, Vector3(0.035, 0.23, 0.025), Vector3(-0.48 + float(slat) * 0.16, 0.46, -2.54), Color(0.42, 0.47, 0.51))
+	for side in [-0.72, 0.72]:
+		_add_child_box(root, Vector3(0.42, 0.20, 0.10), Vector3(side, 0.65, -2.48), Color(0.78, 0.88, 1.0))
+		_add_child_box(root, Vector3(0.18, 0.14, 0.08), Vector3(side * 1.10, 0.64, -2.47), Color(1.0, 0.52, 0.08))
+		_add_child_box(root, Vector3(0.42, 0.20, 0.10), Vector3(side, 0.62, 2.48), Color(0.72, 0.035, 0.025))
+		_add_child_box(root, Vector3(0.18, 0.14, 0.08), Vector3(side * 1.10, 0.61, 2.48), Color(1.0, 0.48, 0.05))
+		_add_child_box(root, Vector3(0.20, 0.12, 0.08), Vector3(side * 0.48, 0.40, 2.49), Color(0.90, 0.92, 0.96))
+	_add_child_box(root, Vector3(1.94, 0.18, 0.24), Vector3(0, 0.22, -2.48), Color(0.13, 0.15, 0.17))
+	_add_child_box(root, Vector3(1.94, 0.18, 0.24), Vector3(0, 0.22, 2.48), Color(0.13, 0.15, 0.17))
+	_add_child_box(root, Vector3(0.78, 0.22, 0.07), Vector3(0, 0.36, -2.56), Color(0.88, 0.90, 0.92))
+	_add_child_box(root, Vector3(0.78, 0.22, 0.07), Vector3(0, 0.36, 2.56), Color(0.88, 0.90, 0.92))
+	for side in [-0.48, 0.48]:
+		_add_child_cylinder(root, 0.075, 0.075, 0.18, Vector3(side, 0.20, 2.55), Color(0.18, 0.19, 0.20))
 
-	for x in [-0.94, 0.94]:
-		for z in [-1.33, 1.33]:
+	# Wipers, number plate, spare wheel and side mirrors.
+	_add_child_box(root, Vector3(0.72, 0.025, 0.045), Vector3(-0.30, 0.80, -1.34), Color(0.08, 0.10, 0.12))
+	_add_child_box(root, Vector3(0.72, 0.025, 0.045), Vector3(0.30, 0.80, -1.34), Color(0.08, 0.10, 0.12))
+	var spare := MeshInstance3D.new()
+	var spare_mesh := CylinderMesh.new()
+	spare_mesh.top_radius = 0.34
+	spare_mesh.bottom_radius = 0.34
+	spare_mesh.height = 0.20
+	spare.mesh = spare_mesh
+	spare.position = Vector3(0, 0.58, 2.58)
+	spare.rotation.x = PI * 0.5
+	spare.material_override = _material(Color(0.035, 0.04, 0.045))
+	root.add_child(spare)
+
+	for side in [-1.0, 1.0]:
+		if player_vehicle:
+			var door_pivot := Node3D.new()
+			door_pivot.name = "DoorPivotLeft" if side < 0.0 else "DoorPivotRight"
+			door_pivot.position = Vector3(side * 0.84, 0.78, 0.0)
+			door_pivot.rotation.y = -0.30 if side < 0.0 else 0.30
+			_add_child_box(door_pivot, Vector3(0.08, 0.68, 1.10), Vector3(side * 0.22, 0.0, 0.0), paint.darkened(0.04))
+			_add_child_box(door_pivot, Vector3(0.05, 0.38, 0.84), Vector3(side * 0.26, 0.14, 0.0), Color(0.05, 0.12, 0.17))
+			root.add_child(door_pivot)
+
+	for x in [-0.98, 0.98]:
+		for z in [-1.62, 1.62]:
 			var wheel_pivot := Node3D.new()
 			wheel_pivot.name = "WheelPivot"
 			wheel_pivot.position = Vector3(x, -0.12, z)
 			root.add_child(wheel_pivot)
-
 			var tire := MeshInstance3D.new()
 			var tire_mesh := CylinderMesh.new()
-			tire_mesh.top_radius = 0.36
-			tire_mesh.bottom_radius = 0.36
-			tire_mesh.height = 0.28
+			tire_mesh.top_radius = 0.38
+			tire_mesh.bottom_radius = 0.38
+			tire_mesh.height = 0.30
 			tire.mesh = tire_mesh
 			tire.rotation.z = PI * 0.5
-			tire.material_override = _material(Color(0.035, 0.04, 0.045))
+			tire.material_override = _material(Color(0.025, 0.03, 0.035))
 			wheel_pivot.add_child(tire)
-
+			var disc := MeshInstance3D.new()
+			var disc_mesh := CylinderMesh.new()
+			disc_mesh.top_radius = 0.235
+			disc_mesh.bottom_radius = 0.235
+			disc_mesh.height = 0.055
+			disc.mesh = disc_mesh
+			disc.rotation.z = PI * 0.5
+			disc.position.x = 0.17
+			disc.material_override = _material(Color(0.30, 0.33, 0.36))
+			wheel_pivot.add_child(disc)
 			var rim := MeshInstance3D.new()
 			var rim_mesh := CylinderMesh.new()
-			rim_mesh.top_radius = 0.19
-			rim_mesh.bottom_radius = 0.19
-			rim_mesh.height = 0.30
+			rim_mesh.top_radius = 0.205
+			rim_mesh.bottom_radius = 0.205
+			rim_mesh.height = 0.32
 			rim.mesh = rim_mesh
 			rim.rotation.z = PI * 0.5
-			rim.material_override = _material(Color(0.48, 0.51, 0.53))
+			rim.material_override = _material(Color(0.62, 0.66, 0.70))
 			wheel_pivot.add_child(rim)
+			for spoke in range(5):
+				var angle := float(spoke) * TAU / 5.0
+				var spoke_mesh := BoxMesh.new()
+				spoke_mesh.size = Vector3(0.045, 0.30, 0.065)
+				var spoke_instance := MeshInstance3D.new()
+				spoke_instance.mesh = spoke_mesh
+				spoke_instance.position = Vector3(0.18, sin(angle) * 0.08, cos(angle) * 0.08)
+				spoke_instance.rotation.x = angle
+				spoke_instance.material_override = _material(Color(0.72, 0.76, 0.80))
+				wheel_pivot.add_child(spoke_instance)
+			for tread in range(10):
+				var angle := float(tread) * TAU / 10.0
+				var tread_mesh := BoxMesh.new()
+				tread_mesh.size = Vector3(0.27, 0.035, 0.075)
+				var tread_instance := MeshInstance3D.new()
+				tread_instance.mesh = tread_mesh
+				tread_instance.position = Vector3(0.0, sin(angle) * 0.355, cos(angle) * 0.355)
+				tread_instance.rotation.x = angle
+				tread_instance.material_override = _material(Color(0.07, 0.075, 0.08))
+				wheel_pivot.add_child(tread_instance)
+			var arch := MeshInstance3D.new()
+			var arch_mesh := TorusMesh.new()
+			arch_mesh.inner_radius = 0.39
+			arch_mesh.outer_radius = 0.47
+			arch.mesh = arch_mesh
+			arch.rotation.y = PI * 0.5
+			arch.position = Vector3(x * 0.98, -0.12, z)
+			arch.material_override = _material(paint.darkened(0.18))
+			root.add_child(arch)
 	return root
 
 func _build_hud() -> void:
@@ -1513,6 +1641,10 @@ func _update_camera(delta: float) -> void:
 				if item.position.z < 0.0: item.rotation.y = car.steer * 0.55
 			elif item is MeshInstance3D and item.name == "CockpitSteeringWheel":
 				item.rotation.z = lerpf(item.rotation.z, -car.steer * 0.72, clampf(delta * 9.0, 0.0, 1.0))
+			elif item is Node3D and item.name == "DoorPivotLeft":
+				item.rotation.y = lerpf(item.rotation.y, -0.30 if not car.engine_running else 0.0, clampf(delta * 2.2, 0.0, 1.0))
+			elif item is Node3D and item.name == "DoorPivotRight":
+				item.rotation.y = lerpf(item.rotation.y, 0.30 if not car.engine_running else 0.0, clampf(delta * 2.2, 0.0, 1.0))
 
 func _start_engine() -> void:
 	if car.start_engine():
@@ -1617,7 +1749,7 @@ func _change_car() -> void:
 		car_visual.queue_free()
 	var style: Color = Color(0.78, 0.12, 0.055) if car.get_meta("rally", false) else Color(0.05, 0.24, 0.78)
 	car.set_meta("rally", not car.get_meta("rally", false))
-	car_visual = _make_vehicle_mesh(style)
+	car_visual = _make_vehicle_mesh(style, true)
 	car_visual.name = "PlayerVehicleVisual"
 	car.add_child(car_visual)
 
