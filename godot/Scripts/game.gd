@@ -1858,6 +1858,11 @@ func _build_hud() -> void:
 	gear_click_player.stream = _make_gear_click_stream()
 	gear_click_player.bus = "SFX"
 	panel.add_child(gear_click_player)
+	indicator_click_player = AudioStreamPlayer.new()
+	indicator_click_player.name = "IndicatorClickPlayer"
+	indicator_click_player.stream = _make_gear_click_stream()
+	indicator_click_player.bus = "SFX"
+	panel.add_child(indicator_click_player)
 
 	var brake_pedal := preload("res://Scripts/pedal_control.gd").new()
 	brake_pedal_control = brake_pedal
@@ -2102,6 +2107,7 @@ func _set_indicator(direction: int) -> void:
 	onboarding.trigger("indicators")
 	indicator_direction = 0 if indicator_direction == direction else direction
 	indicator_clock = 0.0
+	if indicator_click_player != null: indicator_click_player.play()
 	_update_indicator_ui(0.0)
 
 func _update_vehicle_indicators() -> void:
