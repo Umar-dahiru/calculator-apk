@@ -16,3 +16,10 @@
 ## Build log
 - Initial branch head inspected: `ca8cb17b1e3e2cbbd5b74bed2ff68c8bf3a317d6`.
 - Existing Step 4 APK export passed CI previously; this does not establish the new brief's requirements.
+
+
+## 2026-12-29 autonomous build pass
+- A1 pause overlay z-order and held-input reset committed as `adf88329a4ed23f56b685bb062f955fb0e0dda8d`; Android CI run 68 passed. This is a compile/export and headless smoke result, not physical-device UI verification.
+- A2-A7 implementation committed across `1abc973dea26f7d5aa223a110c6510330a1497b2`, `89e789d542416423dc2f2fc0ad0df2079ed589b3`, and `2f00f05dd18bba9c211d8c225be14f60cee881af`: speedometer arc changed to the upper semicircle and reduced to 132×78 at top-centre; obsolete free-drive prompt removed; floating gear text hidden; pedal labels removed; indicators moved clear of the steering-wheel bounds; location label moved to the upper-left safe area.
+- CI runs 69, 70 and 71 were still running at the time of this note. Do not mark A1-A7 tested until the latest run passes and an actual game view is available; visual layout remains unverified on a device.
+- The current project still has a legacy 100-tip onboarding manifest and free-drive auto-start flow. These conflict with the new five-note tutorial and mission start requirements and must be replaced in the upcoming mission/tutorial work.
