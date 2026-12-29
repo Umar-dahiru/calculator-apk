@@ -20,6 +20,7 @@ var hud_layer: CanvasLayer
 var onboarding: CityDriveOnboarding
 var menu_flow: CityDriveMenuFlow
 var steering_wheel: CityDriveSteeringWheel
+var gear_selector: CityDriveGearSelector
 var configured_steering_axis := -1
 var configured_steering_device := 0
 var steering_deadzone := 0.08
@@ -112,6 +113,7 @@ func _process(delta: float) -> void:
 	speed_label.text = "%03d KM/H" % roundi(car.speed_kmh)
 	rpm_label.text = "RPM %04d" % roundi(car.rpm)
 	gear_label.text = car.selector + (" %d" % car.gear if car.selector in ["D", "R"] else "")
+	if gear_selector != null: gear_selector.set_selected_gear(car.selector)
 	mode_label.text = ["FREE DRIVE", "PARKING", "RACE"][mode]
 
 	if mode != DriveMode.FREE_DRIVE:
@@ -835,29 +837,65 @@ func _build_hud() -> void:
 	mode_label = _label(panel, "FREE DRIVE", 0.39, 0.018, 0.22, 0.05, 22)
 	speed_label = _label(panel, "000 KM/H", 0.385, 0.065, 0.23, 0.075, 34)
 	rpm_label = _label(panel, "RPM 0850", 0.405, 0.14, 0.19, 0.045, 17)
-	gear_label = _label(panel, "1", 0.90, 0.055, 0.07, 0.12, 36)
+	gear_label = _label(panel, "D", 0.90, 0.055, 0.07, 0.12, 36)
 	timer_label = _label(panel, "", 0.40, 0.19, 0.20, 0.045, 17)
 	info_label = _label(panel, "CITY MARKET DISTRICT", 0.33, 0.24, 0.34, 0.05, 17)
 
+	# 960x480 touch-control layout. Keep all controls in the lower corners.
 	steering_wheel = SteeringWheelScript.new()
-	steering_wheel.anchor_left = 0.025
-	steering_wheel.anchor_top = 0.68
-	steering_wheel.anchor_right = 0.19
-	steering_wheel.anchor_bottom = 0.98
+	steering_wheel.position = Vector2(24, 296)
+	steering_wheel.size = Vector2(160, 160)
+	steering_wheel.custom_minimum_size = Vector2(160, 160)
 	panel.add_child(steering_wheel)
-	_add_hold_button(panel, "ACCEL", "accel", 0.865, 0.70, 0.12, 0.25)
-	_add_hold_button(panel, "BRAKE", "brake", 0.725, 0.79, 0.125, 0.16)
-	_add_hold_button(panel, "HANDBRAKE", "handbrake", 0.585, 0.82, 0.125, 0.13)
 
-	_add_action_button(panel, "CAM", 0.88, 0.30, 0.09, 0.075, _cycle_camera)
-	_add_action_button(panel, "MODE", 0.035, 0.30, 0.09, 0.075, _cycle_mode)
-	_add_action_button(panel, "CAR", 0.14, 0.30, 0.08, 0.075, _change_car)
-	_add_action_button(panel, "P", 0.235, 0.30, 0.045, 0.075, func(): _select_gear("P"))
-	_add_action_button(panel, "R", 0.285, 0.30, 0.045, 0.075, func(): _select_gear("R"))
-	_add_action_button(panel, "N", 0.335, 0.30, 0.045, 0.075, func(): _select_gear("N"))
-	_add_action_button(panel, "D", 0.385, 0.30, 0.045, 0.075, func(): _select_gear("D"))
-	_add_action_button(panel, "−", 0.44, 0.30, 0.045, 0.075, func(): car.shift_gear(-1))
-	_add_action_button(panel, "+", 0.49, 0.30, 0.045, 0.075, func(): car.shift_gear(1))
+	var gear_control := preload("res://Scripts/gear_selector_control.gd").new()
+	gear_selector = gear_control
+	gear_control.position = Vector2(610, 282)
+	gear_control.size = Vector2(62, 170)
+	gear_control.custom_minimum_size = Vector2(62, 170)
+	gear_control.gear_selected.connect(_select_gear)
+	panel.add_child(gear_control)
+
+	var brake_pedal := preload("res://Scripts/pedal_control.gd").new()
+	brake_pedal.pedal_kind = "brake"
+	brake_pedal.position = Vector2(694, 350)
+	brake_pedal.size = Vector2(126, 102)
+	brake_pedal.custom_minimum_size = Vector2(126, 102)
+	brake_pedal.state_changed.connect(func(active: bool): touch["brake"] = active)
+	panel.add_child(brake_pedal)
+
+	var accelerator := preload("res://Scripts/pedal_control.gd").new()
+	accelerator.pedal_kind = "accelerator"
+	accelerator.position = Vector2(835, 302)
+	accelerator.size = Vector2(92, 150)
+	accelerator.custom_minimum_size = Vector2(92, 150)
+	accelerator.state_changed.connect(func(active: bool): touch["accel"] = active)
+	panel.add_child(accelerator)
+
+	var handbrake := Button.new()
+	handbrake.text = "P"
+	handbrake.position = Vector2(722, 266)
+	handbrake.size = Vector2(70, 70)
+	handbrake.add_theme_font_size_override("font_size", 28)
+	handbrake.add_theme_color_override("font_color", Color.WHITE)
+	handbrake.add_theme_stylebox_override("normal", _round_button_style(Color(0.12, 0.16, 0.21), Color(0.86, 0.91, 0.96)))
+	handbrake.add_theme_stylebox_override("pressed", _round_button_style(Color(0.05, 0.48, 0.68), Color(0.30, 0.85, 1.0)))
+	handbrake.focus_mode = Control.FOCUS_NONE
+	handbrake.button_down.connect(func(): touch["handbrake"] = true)
+	handbrake.button_up.connect(func(): touch["handbrake"] = false)
+	panel.add_child(handbrake)
+
+func _round_button_style(fill: Color, border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(36)
+	style.content_margin_left = 4
+	style.content_margin_right = 4
+	style.content_margin_top = 4
+	style.content_margin_bottom = 4
+	return style
 
 func _label(parent: Control, caption: String, ax: float, ay: float, aw: float, ah: float, size: int) -> Label:
 	var label := Label.new()
@@ -923,14 +961,17 @@ func _update_camera(delta: float) -> void:
 		for item in car_visual.get_children():
 			if item is Node3D and item.name == "WheelPivot":
 				item.rotate_object_local(Vector3.RIGHT, delta * car.speed_kmh * 0.035)
+				if item.position.z < 0.0: item.rotation.y = car.steer * 0.55
 			elif item is MeshInstance3D and item.name == "CockpitSteeringWheel":
 				item.rotation.z = lerpf(item.rotation.z, -car.steer * 0.72, clampf(delta * 9.0, 0.0, 1.0))
 
 func _select_gear(value: String) -> void:
 	if car.select_gear(value):
+		if gear_selector != null: gear_selector.set_selected_gear(value)
 		if value == "D": onboarding.trigger("gear_select")
 	else:
-		info_label.text = "HOLD BRAKE TO SHIFT FROM P"
+		if gear_selector != null: gear_selector.set_selected_gear(car.selector)
+		info_label.text = "STOP AND HOLD BRAKE TO SELECT P OR R"
 		onboarding.trigger("brake_interlock")
 
 func _build_reflection_probes(density: String) -> void:
