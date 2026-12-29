@@ -12,9 +12,10 @@ func _check(condition: bool, message: String) -> bool:
 
 func _count_named_nodes(root_node: Node, name_prefix: String, type_name: String) -> int:
 	var count := 0
-	for candidate in root_node.find_children("*", type_name, true, false):
-		if str(candidate.name).begins_with(name_prefix):
+	for candidate in root_node.get_children():
+		if candidate.is_class(type_name) and str(candidate.name).begins_with(name_prefix):
 			count += 1
+		count += _count_named_nodes(candidate, name_prefix, type_name)
 	return count
 
 func _run_mission_smoke() -> void:
