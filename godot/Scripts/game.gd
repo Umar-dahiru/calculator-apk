@@ -1500,16 +1500,29 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 
 	# Visible cabin furniture and driver silhouette.
 	for side in [-0.42, 0.42]:
-		_add_child_box(root, Vector3(0.58, 0.18, 0.62), Vector3(side, 0.63, -0.43), Color(0.055, 0.065, 0.075))
-		_add_child_box(root, Vector3(0.58, 0.72, 0.18), Vector3(side, 0.98, -0.67), Color(0.055, 0.065, 0.075))
-		_add_child_box(root, Vector3(0.25, 0.24, 0.14), Vector3(side, 1.42, -0.67), Color(0.055, 0.065, 0.075))
-		_add_child_box(root, Vector3(0.58, 0.16, 0.65), Vector3(side, 0.61, 0.78), Color(0.055, 0.065, 0.075))
-		_add_child_box(root, Vector3(0.58, 0.56, 0.16), Vector3(side, 0.91, 1.00), Color(0.055, 0.065, 0.075))
-	_add_child_box(root, Vector3(1.50, 0.18, 0.28), Vector3(0, 0.83, -1.02), Color(0.045, 0.055, 0.065))
-	_add_child_box(root, Vector3(0.72, 0.12, 0.55), Vector3(0, 0.70, 0.05), Color(0.10, 0.12, 0.14))
-	_add_child_box(root, Vector3(0.38, 0.08, 0.18), Vector3(0, 0.82, -0.18), Color(0.12, 0.42, 0.55))
-	_add_child_box(root, Vector3(0.16, 0.08, 0.16), Vector3(-0.34, 0.84, -0.18), Color(0.35, 0.38, 0.40))
-	_add_child_box(root, Vector3(0.16, 0.08, 0.16), Vector3(0.34, 0.84, -0.18), Color(0.35, 0.38, 0.40))
+		var front_seat := _add_child_box(root, Vector3(0.58, 0.18, 0.62), Vector3(side, 0.63, -0.43), Color(0.055, 0.065, 0.075))
+		front_seat.name = "LeatherSeatCushion"
+		var seat_back := _add_child_box(root, Vector3(0.58, 0.72, 0.18), Vector3(side, 0.98, -0.67), Color(0.055, 0.065, 0.075))
+		seat_back.name = "LeatherSeatBack"
+		var head_rest := _add_child_box(root, Vector3(0.25, 0.24, 0.14), Vector3(side, 1.42, -0.67), Color(0.055, 0.065, 0.075))
+		head_rest.name = "SeatHeadrest"
+		var rear_cushion := _add_child_box(root, Vector3(0.58, 0.16, 0.65), Vector3(side, 0.61, 0.78), Color(0.055, 0.065, 0.075))
+		rear_cushion.name = "RearSeatCushion"
+		var rear_back := _add_child_box(root, Vector3(0.58, 0.56, 0.16), Vector3(side, 0.91, 1.00), Color(0.055, 0.065, 0.075))
+		rear_back.name = "RearSeatBack"
+		var seat_belt := _add_child_box(root, Vector3(0.055, 0.66, 0.045), Vector3(side * 0.78, 1.02, -0.54), Color(0.58, 0.58, 0.54))
+		seat_belt.name = "SeatBelt"
+		seat_belt.rotation.z = -0.34 if side < 0.0 else 0.34
+	var dashboard := _add_child_box(root, Vector3(1.50, 0.18, 0.28), Vector3(0, 0.83, -1.02), Color(0.045, 0.055, 0.065))
+	dashboard.name = "Dashboard"
+	var center_console := _add_child_box(root, Vector3(0.72, 0.12, 0.55), Vector3(0, 0.70, 0.05), Color(0.10, 0.12, 0.14))
+	center_console.name = "CenterConsole"
+	var center_screen := _add_child_box(root, Vector3(0.38, 0.08, 0.18), Vector3(0, 0.82, -0.18), Color(0.12, 0.42, 0.55))
+	center_screen.name = "CenterScreen"
+	var ac_knob_left := _add_child_box(root, Vector3(0.16, 0.08, 0.16), Vector3(-0.34, 0.84, -0.18), Color(0.35, 0.38, 0.40))
+	ac_knob_left.name = "ACKnobLeft"
+	var ac_knob_right := _add_child_box(root, Vector3(0.16, 0.08, 0.16), Vector3(0.34, 0.84, -0.18), Color(0.35, 0.38, 0.40))
+	ac_knob_right.name = "ACKnobRight"
 	if player_vehicle:
 		_add_cockpit_dial(root, Vector3(-0.28, 0.94, -0.96), 0.13, "KM/H", "speed")
 		_add_cockpit_dial(root, Vector3(0.10, 0.94, -0.96), 0.13, "RPM", "rpm")
