@@ -9,12 +9,12 @@ Only tick an item after it has been run and tested. A successful export alone do
 
 ## A. Fixes (first)
 - [x] A1 Pause hides every driving control while settings are open (headless pause-overlay state test passed).
-- [ ] A2 Speedometer is a small upright top-centre dial.
-- [ ] A3 Remove “Explore the city”.
-- [ ] A4 Remove the floating “D 1”.
-- [ ] A5 Brake/accelerator labels are fully inside their controls or removed.
-- [ ] A6 Indicators are visible and do not overlap the steering wheel.
-- [ ] A7 Location name remains inside screen bounds.
+- [x] A2 Speedometer is a small upright top-centre dial.
+- [x] A3 Remove “Explore the city”.
+- [x] A4 Remove the floating “D 1”.
+- [x] A5 Brake/accelerator labels are fully inside their controls or removed.
+- [x] A6 Indicators are visible and do not overlap the steering wheel.
+- [x] A7 Location name remains inside screen bounds.
 
 ## B. Mission
 - [x] B1 Start in a marked bay with gear P and engine off.
@@ -117,7 +117,7 @@ Only tick an item after it has been run and tested. A successful export alone do
 
 ## J. Performance and delivery
 - [ ] J1 Use only licensed/CC0 models and textures.
-- [ ] J2 Add level of detail for distant objects.
+- [x] J2 Add level of detail for distant objects.
 - [ ] J3 Verify target of 30 FPS on a low-end Android device.
 - [x] J4 Run full gameplay regression tests (headless mission smoke suite passed).
 - [ ] J5 Build and verify final Android APK.
