@@ -78,6 +78,8 @@ var manual_up_button: Button
 var manual_down_button: Button
 var brake_lamps: Array[MeshInstance3D] = []
 var crash_scratches: Array[MeshInstance3D] = []
+var cockpit_dials: Array[MeshInstance3D] = []
+var fuel_level := 0.82
 var pause_button: Button
 var engine_start_button: Button
 var pause_overlay: Control
@@ -192,6 +194,14 @@ func _process(delta: float) -> void:
 			var lamp_material := brake_lamp.material_override as StandardMaterial3D
 			if lamp_material != null:
 				lamp_material.emission_energy_multiplier = 2.4 if car.brake else 0.75
+	if car.engine_running:
+		fuel_level = maxf(fuel_level - car.throttle * delta * 0.0003, 0.0)
+	for needle in cockpit_dials:
+		if is_instance_valid(needle):
+			var dial_kind := str(needle.get_meta("dial_kind", "speed"))
+			if dial_kind == "speed": needle.rotation.z = lerpf(-0.85, 0.85, clampf(car.speed_kmh / 240.0, 0.0, 1.0))
+			elif dial_kind == "rpm": needle.rotation.z = lerpf(-0.85, 0.85, clampf(car.rpm / 6500.0, 0.0, 1.0))
+			else: needle.rotation.z = lerpf(-0.85, 0.85, 1.0 - fuel_level)
 	if engine_player != null:
 		if car.engine_running:
 			if not engine_player.playing: engine_player.play()
@@ -1312,8 +1322,48 @@ func _build_player() -> void:
 	add_child(camera)
 	_update_camera(1.0)
 
+func _add_cockpit_dial(parent: Node3D, at: Vector3, radius: float, caption: String, kind: String) -> void:
+	var rim := MeshInstance3D.new()
+	var rim_mesh := CylinderMesh.new()
+	rim_mesh.top_radius = radius + 0.018
+	rim_mesh.bottom_radius = radius + 0.018
+	rim_mesh.height = 0.045
+	rim.mesh = rim_mesh
+	rim.rotation.x = -PI * 0.5
+	rim.position = at
+	rim.material_override = _material(Color(0.58, 0.62, 0.66))
+	parent.add_child(rim)
+	var face := MeshInstance3D.new()
+	var face_mesh := CylinderMesh.new()
+	face_mesh.top_radius = radius
+	face_mesh.bottom_radius = radius
+	face_mesh.height = 0.05
+	face.mesh = face_mesh
+	face.rotation.x = -PI * 0.5
+	face.position = at + Vector3(0, 0, -0.018)
+	face.material_override = _material(Color(0.025, 0.035, 0.045))
+	parent.add_child(face)
+	var needle := MeshInstance3D.new()
+	var needle_mesh := BoxMesh.new()
+	needle_mesh.size = Vector3(0.018, radius * 1.25, 0.018)
+	needle.mesh = needle_mesh
+	needle.position = at + Vector3(0, radius * 0.20, -0.055)
+	needle.material_override = _material(Color(0.92, 0.12, 0.08))
+	needle.set_meta("dial_kind", kind)
+	parent.add_child(needle)
+	cockpit_dials.append(needle)
+	var label := Label3D.new()
+	label.text = caption
+	label.font_size = 12
+	label.outline_size = 3
+	label.modulate = Color(0.82, 0.88, 0.92)
+	label.position = at + Vector3(0, -radius * 1.45, -0.07)
+	parent.add_child(label)
+
 func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_class: String = "SUV") -> Node3D:
-	if player_vehicle: brake_lamps.clear()
+	if player_vehicle:
+		brake_lamps.clear()
+		cockpit_dials.clear()
 	var root := Node3D.new()
 	var rim_tint := Color(0.62, 0.66, 0.70)
 	if vehicle_class == "luxury": rim_tint = Color(0.30, 0.33, 0.37)
@@ -1388,6 +1438,10 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	_add_child_box(root, Vector3(0.38, 0.08, 0.18), Vector3(0, 0.82, -0.18), Color(0.12, 0.42, 0.55))
 	_add_child_box(root, Vector3(0.16, 0.08, 0.16), Vector3(-0.34, 0.84, -0.18), Color(0.35, 0.38, 0.40))
 	_add_child_box(root, Vector3(0.16, 0.08, 0.16), Vector3(0.34, 0.84, -0.18), Color(0.35, 0.38, 0.40))
+	if player_vehicle:
+		_add_cockpit_dial(root, Vector3(-0.28, 0.94, -0.96), 0.13, "KM/H", "speed")
+		_add_cockpit_dial(root, Vector3(0.10, 0.94, -0.96), 0.13, "RPM", "rpm")
+		_add_cockpit_dial(root, Vector3(0.39, 0.94, -0.96), 0.09, "FUEL", "fuel")
 	_add_child_box(root, Vector3(0.34, 0.12, 0.48), Vector3(0.30, 0.70, 0.30), Color(0.07, 0.08, 0.09))
 	_add_child_cylinder(root, 0.07, 0.07, 0.14, Vector3(0.30, 0.84, 0.24), Color(0.68, 0.72, 0.75))
 	_add_child_box(root, Vector3(0.05, 0.20, 0.32), Vector3(0.53, 0.75, 0.38), Color(0.16, 0.17, 0.18))
