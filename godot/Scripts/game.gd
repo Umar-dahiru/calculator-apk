@@ -859,7 +859,7 @@ func _create_landmark(landmark_name: String, at: Vector3, dimensions: Vector3, t
 	var front_z := dimensions.z * 0.5 + 0.12
 	for side in [-1.0, 1.0]:
 		var window := _add_child_box(building, Vector3(dimensions.x * 0.32, dimensions.y * 0.42, 0.10), Vector3(side * dimensions.x * 0.27, 0.2, front_z), Color(0.08, 0.20, 0.28))
-		window.name = "Window"
+		window.name = "WindowLeft" if side < 0.0 else "WindowRight"
 	var entrance := _add_child_box(building, Vector3(2.2, 3.2, 0.16), Vector3(0, -dimensions.y * 0.18, front_z), Color(0.18, 0.13, 0.10))
 	entrance.name = "EntranceDoor"
 	var signboard := _add_child_box(building, Vector3(dimensions.x * 0.78, 0.75, 0.28), Vector3(0, dimensions.y * 0.40, front_z + 0.10), Color(0.12, 0.22, 0.30))
