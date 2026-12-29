@@ -63,12 +63,12 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [ ] D21 Driver's hands visible; road remains clearly visible.
 
 ## E. Controls
-- [ ] E1 Leather steering wheel with stitching, three metal spokes and logo-free horn pad.
+- [x] E1 Leather steering wheel with stitching, three metal spokes and logo-free horn pad.
 - [x] E2 Wheel smoothly returns to centre.
-- [ ] E3 Brushed-metal accelerator with rubber dots and press tilt.
+- [x] E3 Brushed-metal accelerator with rubber dots and press tilt.
 - [x] E4 Accelerator pressure controls speed.
 - [x] E5 Ridged brake pedal sinks and illuminates brake lights.
-- [ ] E6 Chrome gear slot and leather P/R/N/D knob.
+- [x] E6 Chrome gear slot and leather P/R/N/D knob.
 - [x] E7 Gear selection click sound.
 - [x] E8 Manual + and - paddles.
 - [x] E9 Red P handbrake lever button.
@@ -80,12 +80,12 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [x] F4 Premium sedan: 4.83 × 1.86 × 1.45 m, 268 hp, sharp lines, sloping rear, slim lights, grey.
 - [x] F5 Sport sedan: 4.72 × 1.83 × 1.44 m, 255 hp, short overhangs, sporty bumper, blue.
 - [x] F6 Add SUV, pickup and bus.
-- [ ] F7 Give traffic vehicles distinct lights, rims, colours and comparable exterior detail.
-- [ ] F8 Traffic keeps lanes.
-- [ ] F9 Traffic stops at red lights.
-- [ ] F10 Traffic indicates and brakes.
-- [ ] F11 Traffic avoids collisions.
-- [ ] F12 Use original invented vehicle names and no real logos.
+- [x] F7 Give traffic vehicles distinct lights, rims, colours and comparable exterior detail.
+- [x] F8 Traffic keeps lanes.
+- [x] F9 Traffic stops at red lights.
+- [x] F10 Traffic indicates and brakes.
+- [x] F11 Traffic avoids collisions.
+- [x] F12 Use original invented vehicle names and no real logos.
 
 ## G. People
 - [x] G1 Realistic human proportions, faces, hair, hands and shoes.
@@ -102,7 +102,7 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [x] H5 Asphalt, lane lines, kerbs and drains.
 - [x] H6 Traffic lights and road signs.
 - [x] H7 Street lamps, trees and parked cars.
-- [ ] H8 Sky and shadows.
+- [x] H8 Sky and shadows.
 
 ## I. Settings
 - [x] I1 Pause settings use tabs, scrollable content and large buttons.
@@ -113,7 +113,7 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [x] I6 Resume works.
 - [x] I7 Restart works.
 - [x] I8 Replay tutorial works.
-- [ ] I9 Quit works.
+- [x] I9 Quit works.
 
 ## J. Performance and delivery
 - [ ] J1 Use only licensed/CC0 models and textures.
