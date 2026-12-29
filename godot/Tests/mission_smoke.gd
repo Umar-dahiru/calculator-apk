@@ -61,6 +61,9 @@ func _run_mission_smoke() -> void:
 	var body_material := body_mesh.material_override as StandardMaterial3D if body_mesh != null else null
 	if not _check(body_material != null and body_material.metallic > 0.5 and body_material.clearcoat > 0.5, "Player SUV body should use glossy metallic paint"):
 		return
+	var vehicle_reflection_probe: ReflectionProbe = game.get("moving_vehicle_probe")
+	if not _check(vehicle_reflection_probe != null, "Glossy vehicle paint should have a reflection probe"):
+		return
 	for component in ["FrontBumper", "RearBumper", "FrontGrille", "FrontNumberPlate", "RearNumberPlate", "TintedWindshield", "TintedRearGlass", "WiperLeft", "WiperRight", "SpareWheel", "GroundShadow"]:
 		if not _check(player_visual.find_child(component, true, false) != null, "Player SUV missing exterior component: " + component):
 			return
