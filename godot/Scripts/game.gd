@@ -1297,6 +1297,7 @@ func _build_traffic() -> void:
 		var vehicle := _make_vehicle_mesh(paint_color, false, vehicle_class)
 		vehicle.name = str(spec["name"])
 		vehicle.scale = vehicle_scale
+		vehicle.set_meta("vehicle_class", vehicle_class)
 		vehicle.set_meta("length_m", dimensions.x)
 		vehicle.set_meta("width_m", dimensions.y)
 		vehicle.set_meta("height_m", dimensions.z)
@@ -1407,6 +1408,11 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 		reverse_lamps.clear()
 		cockpit_dials.clear()
 	var root := Node3D.new()
+	root.set_meta("vehicle_class", vehicle_class)
+	if player_vehicle:
+		root.set_meta("length_m", 4.9)
+		root.set_meta("width_m", 2.0)
+		root.set_meta("height_m", 1.9)
 	var rim_tint := Color(0.62, 0.66, 0.70)
 	if vehicle_class == "luxury": rim_tint = Color(0.30, 0.33, 0.37)
 	elif vehicle_class == "sport": rim_tint = Color(0.12, 0.14, 0.17)
