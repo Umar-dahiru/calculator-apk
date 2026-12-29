@@ -138,7 +138,10 @@ jobs:
           assert 'TRAFFIC LIGHT HELP' in game and 'ROUTE LINE' in game
           assert 'REPLAY TUTORIAL' in game and 'QUIT' in game
           assert 'func replay_tutorial()' in tutorial
-          print("Five-note tutorial, mission, HUD and tabbed-settings regression checks passed.")
+          assert 'engine_player.pitch_scale' in game and 'func _make_engine_stream()' in game
+          assert 'DoorPivotLeft' in game and 'CockpitSteeringWheel' in game
+          assert 'spare_mesh' in game and 'TorusMesh' in game and 'brake_lamps' in game
+          print("Five-note tutorial, mission, HUD, settings and SUV feature checks passed.")
           PY
 
       - name: Verify APK architectures and package metadata
