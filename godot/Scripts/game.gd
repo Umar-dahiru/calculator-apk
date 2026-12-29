@@ -63,6 +63,7 @@ var minimap: CityDriveMinimap
 var left_indicator: Button
 var right_indicator: Button
 var horn_player: AudioStreamPlayer
+var engine_player: AudioStreamPlayer
 var pause_button: Button
 var engine_start_button: Button
 var pause_overlay: Control
@@ -101,6 +102,8 @@ func _ready() -> void:
 	if OS.get_name() == "Android":
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 	rng.seed = 20261223
+	_ensure_audio_bus("Engine")
+	_ensure_audio_bus("Music")
 	# Engine remains silent and off until the player presses START.
 	_build_world()
 	_build_player()
@@ -154,6 +157,13 @@ func _process(delta: float) -> void:
 			_finish_mission(false)
 		elif mission_route_index >= mission_route_points.size() and _is_vehicle_inside_parking_bay() and car.speed_kmh < 1.0 and car.selector == "P":
 			_finish_mission(true)
+	if engine_player != null:
+		if car.engine_running:
+			if not engine_player.playing: engine_player.play()
+			engine_player.pitch_scale = clampf(car.rpm / 1250.0, 0.65, 3.2)
+			engine_player.volume_db = lerpf(-17.0, -7.0, clampf(car.speed_kmh / 150.0, 0.0, 1.0))
+		elif engine_player.playing:
+			engine_player.stop()
 	if speedometer != null:
 		speedometer.speed_kmh = car.speed_kmh
 		speedometer.queue_redraw()
@@ -1037,6 +1047,12 @@ func _build_hud() -> void:
 	panel.add_child(horn_player)
 	horn_button.button_down.connect(func(): horn_player.play())
 	horn_button.button_up.connect(func(): horn_player.stop())
+	engine_player = AudioStreamPlayer.new()
+	engine_player.name = "EngineLoopPlayer"
+	engine_player.stream = _make_engine_stream()
+	engine_player.bus = "Engine"
+	engine_player.volume_db = -17.0
+	panel.add_child(engine_player)
 
 	left_indicator = _add_hud_button(panel, "◀", Vector2(202, 392), Vector2(70, 54))
 	right_indicator = _add_hud_button(panel, "▶", Vector2(282, 392), Vector2(70, 54))
@@ -1137,6 +1153,30 @@ func _add_hud_button(parent: Control, caption: String, at: Vector2, dimensions: 
 	button.focus_mode = Control.FOCUS_NONE
 	parent.add_child(button)
 	return button
+
+func _ensure_audio_bus(bus_name: String) -> void:
+	if AudioServer.get_bus_index(bus_name) >= 0:
+		return
+	AudioServer.add_bus()
+	var bus_index := AudioServer.get_bus_count() - 1
+	AudioServer.set_bus_name(bus_index, bus_name)
+	AudioServer.set_bus_send(bus_index, "Master")
+
+func _make_engine_stream() -> AudioStreamWAV:
+	var sample_rate := 22050
+	var sample_count := sample_rate
+	var bytes := PackedByteArray()
+	bytes.resize(sample_count * 2)
+	for i in range(sample_count):
+		var t := float(i) / float(sample_rate)
+		var wave := sin(TAU * 74.0 * t) * 0.62 + sin(TAU * 148.0 * t) * 0.25 + sin(TAU * 222.0 * t) * 0.13
+		bytes.encode_s16(i * 2, int(wave * 7800.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = sample_rate
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.data = bytes
+	return stream
 
 func _make_horn_stream() -> AudioStreamWAV:
 	var sample_rate := 22050
