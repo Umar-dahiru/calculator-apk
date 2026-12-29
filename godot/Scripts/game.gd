@@ -54,6 +54,9 @@ var left_indicator: Button
 var right_indicator: Button
 var horn_player: AudioStreamPlayer
 var pause_button: Button
+var pause_overlay: Control
+var settings_values := {"graphics": "Medium", "steering": "Wheel", "gearbox": "Auto", "sound": "On"}
+var steering_buttons: HBoxContainer
 var indicator_direction := 0
 var indicator_clock := 0.0
 var session_elapsed := 0.0
@@ -170,7 +173,15 @@ func _physics_process(_delta: float) -> void:
 	if absf(axis_value) < steering_deadzone: axis_value = 0.0
 	else: axis_value = signf(axis_value) * (absf(axis_value) - steering_deadzone) / (1.0 - steering_deadzone)
 	if steering_inverted: axis_value = -axis_value
-	car.steer = clampf(axis_value + (steering_wheel.steering_value if steering_wheel != null else 0.0), -1.0, 1.0)
+	var touch_steer := 0.0
+	match str(settings_values["steering"]):
+		"Wheel":
+			touch_steer = steering_wheel.steering_value if steering_wheel != null else 0.0
+		"Buttons":
+			touch_steer = float(int(bool(touch.get("right", false))) - int(bool(touch.get("left", false))))
+		"Tilt":
+			if OS.get_name() == "Android": touch_steer = clampf(Input.get_accelerometer().x / 5.0, -1.0, 1.0)
+	car.steer = clampf(axis_value + touch_steer, -1.0, 1.0)
 	car.throttle = bool(touch.get("accel", false)) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
 	car.brake = bool(touch.get("brake", false)) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
 	car.handbrake = bool(touch.get("handbrake", false)) or Input.is_key_pressed(KEY_SPACE)
@@ -907,6 +918,7 @@ func _build_hud() -> void:
 	pause_button.add_theme_font_size_override("font_size", 28)
 	pause_button.pressed.connect(_toggle_pause)
 	hud_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	_build_pause_settings(panel)
 
 	# 960x480 touch-control layout. Keep all controls in the lower corners.
 	steering_wheel = SteeringWheelScript.new()
@@ -914,6 +926,18 @@ func _build_hud() -> void:
 	steering_wheel.size = Vector2(160, 160)
 	steering_wheel.custom_minimum_size = Vector2(160, 160)
 	panel.add_child(steering_wheel)
+	steering_buttons = HBoxContainer.new()
+	steering_buttons.position = Vector2(24, 340)
+	steering_buttons.size = Vector2(160, 90)
+	steering_buttons.add_theme_constant_override("separation", 10)
+	var steer_left := _add_hud_button(steering_buttons, "◀", Vector2.ZERO, Vector2(75, 75))
+	var steer_right := _add_hud_button(steering_buttons, "▶", Vector2(85, 0), Vector2(75, 75))
+	steer_left.button_down.connect(func(): touch["left"] = true)
+	steer_left.button_up.connect(func(): touch["left"] = false)
+	steer_right.button_down.connect(func(): touch["right"] = true)
+	steer_right.button_up.connect(func(): touch["right"] = false)
+	steering_buttons.visible = false
+	panel.add_child(steering_buttons)
 
 	var gear_control := preload("res://Scripts/gear_selector_control.gd").new()
 	gear_selector = gear_control
@@ -997,8 +1021,81 @@ func _update_indicator_ui(delta: float) -> void:
 	right_indicator.modulate = Color(1.0, 0.72, 0.18) if indicator_direction == 1 and flash_on else Color.WHITE
 
 func _toggle_pause() -> void:
-	get_tree().paused = not get_tree().paused
-	pause_button.text = "▶" if get_tree().paused else "Ⅱ"
+	var opening := not get_tree().paused
+	get_tree().paused = opening
+	pause_button.text = "▶" if opening else "Ⅱ"
+	if pause_overlay != null: pause_overlay.visible = opening
+
+func _build_pause_settings(parent: Control) -> void:
+	var shade := ColorRect.new()
+	pause_overlay = shade
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.015, 0.025, 0.04, 0.84)
+	shade.visible = false
+	shade.process_mode = Node.PROCESS_MODE_ALWAYS
+	parent.add_child(shade)
+	var card := Panel.new()
+	card.position = Vector2(190, 28)
+	card.size = Vector2(580, 424)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.055, 0.085, 0.12, 0.98)
+	style.border_color = Color(0.30, 0.72, 0.88)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(20)
+	card.add_theme_stylebox_override("panel", style)
+	shade.add_child(card)
+	var heading := _label(card, "PAUSED  /  SETTINGS", 0.08, 0.025, 0.84, 0.12, 27)
+	heading.add_theme_color_override("font_color", Color(0.42, 0.86, 1.0))
+	_add_setting_row(card, "GRAPHICS", "graphics", ["Low", "Medium", "High"], 0.20)
+	_add_setting_row(card, "STEERING", "steering", ["Wheel", "Buttons", "Tilt"], 0.37)
+	_add_setting_row(card, "GEARBOX", "gearbox", ["Auto", "Manual"], 0.54)
+	_add_setting_row(card, "SOUND", "sound", ["On", "Off"], 0.71)
+	var resume := _add_hud_button(card, "RESUME DRIVING", Vector2(145, 350), Vector2(290, 58))
+	resume.add_theme_font_size_override("font_size", 23)
+	resume.pressed.connect(_toggle_pause)
+
+func _add_setting_row(parent: Control, caption: String, key: String, choices: Array, y: float) -> void:
+	var name_label := _label(parent, caption, 0.055, y, 0.25, 0.12, 18)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var option_width := 118.0 if choices.size() == 3 else 177.0
+	var gap := 8.0
+	var total := option_width * choices.size() + gap * (choices.size() - 1)
+	var start_x := 555.0 - total
+	for i in range(choices.size()):
+		var choice := str(choices[i])
+		var button := _add_hud_button(parent, choice, Vector2(start_x + i * (option_width + gap), y * 424.0), Vector2(option_width, 48))
+		button.add_theme_font_size_override("font_size", 17)
+		button.pressed.connect(func(): _set_setting(key, choice))
+		if str(settings_values[key]) == choice:
+			button.add_theme_stylebox_override("normal", _round_button_style(Color(0.04, 0.38, 0.53), Color(0.32, 0.86, 1.0)))
+
+func _set_setting(key: String, value: String) -> void:
+	settings_values[key] = value
+	if key == "gearbox": car.automatic = value == "Auto"
+	elif key == "sound": AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), value == "Off")
+	elif key == "graphics":
+		var low := value == "Low"
+		var high := value == "High"
+		if world_environment != null:
+			world_environment.environment.ssao_enabled = not low
+			world_environment.environment.ssr_enabled = high
+		if sun_light != null: sun_light.shadow_enabled = not low
+		_build_reflection_probes("High" if high else ("Low" if low else "Medium"))
+	elif key == "steering":
+		if steering_wheel != null: steering_wheel.visible = value == "Wheel"
+		if steering_buttons != null: steering_buttons.visible = value == "Buttons"
+		if value != "Buttons": touch["left"] = false; touch["right"] = false
+		if value == "Tilt": Input.set_use_accumulated_input(true)
+		if value == "Wheel": steering_wheel.set_process(true)
+		if value == "Buttons": steering_wheel.set_process(false)
+		if value == "Tilt": steering_wheel.set_process(false)
+		# Rebuild the compact selection panel so the active option is visibly highlighted.
+		if pause_overlay != null:
+			pause_overlay.queue_free()
+			pause_overlay = null
+			_build_pause_settings(hud_layer.get_child(0))
+
+
 
 func _round_button_style(fill: Color, border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
