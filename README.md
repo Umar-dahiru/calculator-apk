@@ -1,55 +1,19 @@
-# City Drive 3D (Unity 6)
+# CITY DRIVE 3D
 
-A mobile-first 3D driving game replacing the former calculator prototype. The game is built with Unity 6 and Universal Render Pipeline (URP).
+The `godot-car-game` branch contains the active CITY DRIVE 3D Android game in the `godot/` directory, built with Godot 4.4.1. The repository's original calculator application remains on `main`; game development must stay on this branch.
 
-## Current implementation
-- Runtime-generated 3D city loop, asphalt roads with procedural surface texture, lane markings, buildings, trees, parking bay and checkpoints.
-- Four WheelColliders with suspension, speed-sensitive steering, rear-wheel motor torque, braking, reverse and handbrake.
-- Landscape touch HUD, chase/hood/cockpit camera modes, centrifugal camera lean and top-down minimap.
-- Free Drive, timed Parking and checkpoint Race modes.
-- Two selectable procedural car body styles.
-- RPM-linked synthesized engine sound and synthesized skid sound.
-- Android IL2CPP / ARM64 / landscape build configuration.
+## Open the game
 
-Meshes and vehicle bodies are generated from real Unity 3D geometry. There are no 2D projected roads or fake-3D sprites and no third-party model licensing dependencies.
+Open `godot/project.godot` in Godot 4.4.1. The project uses the Compatibility renderer for mobile devices and a 960×480 logical landscape layout.
 
-## Open and run
-1. Install Unity **6000.0.32f1** with Android Build Support, Android SDK & NDK Tools, and OpenJDK.
-2. Open the repository root in Unity Hub and wait for Package Manager.
-3. In **Window > TextMeshPro > Import TMP Essential Resources**, import the TMP essentials when Unity prompts for them.
-4. Select **City Drive > Generate Game Scene** if `Assets/Scenes/Main.unity` has not yet been generated.
-5. Press Play. The runtime builds the city, car, HUD and driving controls.
+## Android build
 
-## Build Android APK locally
-1. Switch Build Settings to Android.
-2. Ensure ARM64 (IL2CPP) is selected.
-3. Build `Assets/Scenes/Main.unity` to an APK.
+The GitHub Actions workflow is `.github/workflows/godot-android.yml`. It validates the project, exports the Android APK for ARMv7 and ARM64, runs the headless gameplay regression suite, verifies APK metadata and signatures, and uploads the artifact `city-drive-godot-android-apk` when all checks pass.
 
-The Editor build helper is `BuildAndroid.Perform`.
+## Current scope
 
-## GitHub Actions
-The `.github/workflows/unity-android.yml` workflow builds an ARM64 APK with GameCI. Add these GitHub Actions repository secrets:
-- `UNITY_LICENSE`: Unity license file contents accepted by GameCI.
-- `UNITY_EMAIL`: Unity account email.
-- `UNITY_PASSWORD`: Unity account password for the build account.
+The project includes a procedural city, traffic and pedestrians, player vehicle and cockpit, touch controls, mission progression, tutorial notes, and pause/settings screens. The detailed scope and remaining validation items are tracked in `BRIEF.md`, `TODO.md`, and `NOTES.md`.
 
-Then open Actions → **Unity Android APK** → Run workflow. The workflow is manual-only so it will not repeatedly attempt builds before the Unity license is configured. The APK is uploaded as `city-drive-android-apk` for 30 days.
+## Validation boundary
 
-A successful workflow configuration is not proof of a successful APK build. Only download the artifact after the Unity build job completes successfully.
-
-## Controls
-- Left / Right: steer
-- ACCEL: accelerate
-- BRAKE / REV: brake; when nearly stationary it selects reverse
-- HANDBRAKE: lock rear wheels for sliding
-- CAM: chase → hood → cockpit
-- MODE: Free Drive → Parking → Race
-- CAR: switch between two 3D body styles
-- AUTO: toggle automatic/manual transmission mode
-- GEAR +: shift when in manual mode
-
-## Performance
-The city is intentionally generated from a modest number of primitive meshes and colliders, with a compact minimap. Profile on the intended Android phone before release. 30+ FPS is a target, not a verified guarantee until device profiling is completed.
-
-## Current limitations
-This is a playable prototype foundation, not a commercial-grade Dr. Driving clone. Vehicle tuning, polished licensed car assets, advanced traffic AI, real recorded audio, parking validation, and physical-device performance testing still require iteration.
+A successful headless test and APK export do not replace physical Android testing. Device launch, visual layout, touch interaction, frame rate and thermal behaviour still require verification on the target handset.
