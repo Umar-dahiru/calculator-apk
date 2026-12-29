@@ -38,12 +38,12 @@ func _draw() -> void:
 			for col in range(3):
 				var p := Vector2(-17.0 + float(col) * 17.0, -48.0 + float(row) * 19.0)
 				draw_circle(p, 3.2, Color(0.13, 0.16, 0.19))
-		draw_string(ThemeDB.fallback_font, Vector2(-27, rect.size.y * 0.5 - 12), "ACCEL", HORIZONTAL_ALIGNMENT_CENTER, 54, 15, Color(0.12, 0.15, 0.18))
+		draw_string(ThemeDB.fallback_font, Vector2(-27, rect.size.y * 0.5 - 12), "ACCEL", HORIZONTAL_ALIGNMENT_CENTER, 80, 22, Color(0.12, 0.15, 0.18))
 	else:
 		for row in range(5):
 			var y := -27.0 + float(row) * 14.0
 			draw_line(Vector2(-rect.size.x * 0.36, y), Vector2(rect.size.x * 0.36, y), Color(0.17, 0.20, 0.23), 4.0, true)
-		draw_string(ThemeDB.fallback_font, Vector2(-28, rect.size.y * 0.5 - 9), "BRAKE", HORIZONTAL_ALIGNMENT_CENTER, 56, 15, Color(0.12, 0.15, 0.18))
+		draw_string(ThemeDB.fallback_font, Vector2(-28, rect.size.y * 0.5 - 9), "BRAKE", HORIZONTAL_ALIGNMENT_CENTER, 80, 22, Color(0.12, 0.15, 0.18))
 	draw_set_transform(Vector2.ZERO)
 
 func _make_pedal_style() -> StyleBoxFlat:
