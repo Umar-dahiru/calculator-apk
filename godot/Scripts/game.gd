@@ -491,7 +491,7 @@ func _on_collision_damage(amount: int, total_damage: int) -> void:
 func _add_crash_scratches(amount: int) -> void:
 	if car_visual == null:
 		return
-	var scratch_count := clampi(int(amount / 8), 1, 5)
+	var scratch_count := clampi(amount, 1, 5)
 	for i in range(scratch_count):
 		if crash_scratches.size() >= 24:
 			break
