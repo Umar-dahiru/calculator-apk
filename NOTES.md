@@ -67,3 +67,5 @@
 - Workflow run 197 passed the expanded settings/gameplay smoke suite: graphics quality and shadows, traffic density, view distance, wheel/buttons/tilt, steering sensitivity and control size, route-line toggle, red-light help, and music/engine/horn volume controls. It also passed static checks and produced an installable APK; later tutorial/audio/Level 3 assertions are being verified in subsequent runs.
 
 - Disabled SSR/SSAO at environment creation as well as in quality changes; both are unsupported by the mobile Compatibility renderer. Mobile quality tiers use MSAA/FXAA, 3D render scale, shadows and reflection-probe density.
+
+- Explicit WAV loop boundaries are now set for the generated music, engine and horn streams; the gear selector click is a one-shot sound. The headless suite caught a music-loop playback issue and now checks music playback after the loading screen.
