@@ -77,6 +77,7 @@ var engine_player: AudioStreamPlayer
 var music_player: AudioStreamPlayer
 var tyre_squeal_player: AudioStreamPlayer
 var gear_click_player: AudioStreamPlayer
+var indicator_click_player: AudioStreamPlayer
 var manual_up_button: Button
 var manual_down_button: Button
 var brake_lamps: Array[MeshInstance3D] = []
