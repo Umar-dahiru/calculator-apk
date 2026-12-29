@@ -73,7 +73,7 @@ jobs:
           chmod +x "$GODOT_BIN"
           "$GODOT_BIN" --headless --path godot --editor --quit
           mkdir -p godot/build
-          "$GODOT_BIN" --headless --path godot --quit-after 12 2>&1 | tee /tmp/city-drive-smoke.log
+          "$GODOT_BIN" --headless --path godot --quit-after 180 2>&1 | tee /tmp/city-drive-smoke.log
           if grep -E "SCRIPT ERROR|Parse Error|Failed to load" /tmp/city-drive-smoke.log; then
             echo "Godot scene smoke test reported an error."
             exit 1
