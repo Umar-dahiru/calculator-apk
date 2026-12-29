@@ -185,6 +185,10 @@ func _run_mission_smoke() -> void:
 			return
 		if not _check(landmark.find_child("FacadeWall", false, false) != null and landmark.find_children("Window", "MeshInstance3D", true, false).size() >= 2, "Landmark should have a facade and windows: " + landmark_name):
 			return
+		var facade_wall: MeshInstance3D = landmark.find_child("FacadeWall", false, false)
+		var facade_material := facade_wall.material_override as ShaderMaterial
+		if not _check(facade_material != null and facade_material.shader != null, "Landmark facade should use procedural wall texture: " + landmark_name):
+			return
 		if not _check(landmark.find_child("EntranceDoor", true, false) != null and landmark.find_child("Balcony", true, false) != null and landmark.find_child("Signboard", true, false) != null, "Landmark should have a door, balcony and signboard: " + landmark_name):
 			return
 	if not _check(game.find_child("Shop -  CITY MARKET ", true, false) != null, "Market shops should be present"):
