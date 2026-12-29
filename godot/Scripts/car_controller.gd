@@ -229,6 +229,12 @@ func stop_engine() -> void:
 	rpm = 0.0
 	_drive_force = 0.0
 
+func manual_shift_up() -> void:
+	if not automatic and selector == "D": _upshift()
+
+func manual_shift_down() -> void:
+	if not automatic and selector == "D": _downshift()
+
 func toggle_transmission() -> void:
 	automatic = not automatic
 
