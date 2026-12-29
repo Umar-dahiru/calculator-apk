@@ -54,6 +54,7 @@ var left_indicator: Button
 var right_indicator: Button
 var horn_player: AudioStreamPlayer
 var pause_button: Button
+var engine_start_button: Button
 var pause_overlay: Control
 var settings_values := {"graphics": "Medium", "steering": "Wheel", "gearbox": "Auto", "sound": "On"}
 var setting_buttons: Dictionary = {}
@@ -224,10 +225,11 @@ func _on_driving_started(settings: Dictionary) -> void:
 	_build_reflection_probes(str(settings.get("probe_density", "Medium")))
 	if str(settings.get("scenario", "Free Roam")) == "Time Trial": _set_mode(DriveMode.RACE)
 	else: _set_mode(DriveMode.FREE_DRIVE)
+	car.engine_running = false
 	car.brake = true
 	car.select_gear("P")
-	car.select_gear("D")
-	car.brake = false
+	engine_start_button.text = "START"
+	engine_start_button.disabled = false
 	onboarding.trigger("first_launch")
 	if str(settings.get("control_preset", "Touch Wheel")) == "USB Wheel": onboarding.trigger("steering_calibration")
 	elif str(settings.get("control_preset", "Touch Wheel")) == "Gamepad": onboarding.trigger("gamepad")
@@ -250,7 +252,8 @@ func _build_world() -> void:
 	]
 	for point in race_points:
 		_add_box("Race gate", point + Vector3(0, 1.2, 0), Vector3(3.2, 2.4, 0.35), Color(1.0, 0.56, 0.06), false)
-	parking_target = Vector3(17.0, 0.15, 38.0)
+	_add_box("Starting parking bay", Vector3(0.0, 0.15, 75.0), Vector3(6.5, 0.12, 9.0), Color(0.18, 0.30, 0.72), false)
+	parking_target = Vector3(68.0, 0.15, 38.0)
 	_add_box("Parking bay", parking_target, Vector3(6.5, 0.12, 9.0), Color(0.08, 0.68, 0.28), false)
 	_add_box("Parking divider left", parking_target + Vector3(-3.5, 0.07, 0), Vector3(0.16, 0.025, 9.0), Color.WHITE, false)
 	_add_box("Parking divider right", parking_target + Vector3(3.5, 0.07, 0), Vector3(0.16, 0.025, 9.0), Color.WHITE, false)
@@ -900,6 +903,9 @@ func _build_hud() -> void:
 	minimap_control.size = Vector2(126, 90)
 	panel.add_child(minimap_control)
 
+	engine_start_button = _add_hud_button(panel, "START", Vector2(202, 18), Vector2(116, 52))
+	engine_start_button.add_theme_font_size_override("font_size", 18)
+	engine_start_button.pressed.connect(_start_engine)
 	var camera_button := _add_hud_button(panel, "CAM", Vector2(24, 198), Vector2(70, 58))
 	camera_button.pressed.connect(_cycle_camera)
 	var horn_button := _add_hud_button(panel, "HORN", Vector2(104, 198), Vector2(70, 58))
@@ -1194,7 +1200,19 @@ func _update_camera(delta: float) -> void:
 			elif item is MeshInstance3D and item.name == "CockpitSteeringWheel":
 				item.rotation.z = lerpf(item.rotation.z, -car.steer * 0.72, clampf(delta * 9.0, 0.0, 1.0))
 
+func _start_engine() -> void:
+	if car.start_engine():
+		engine_start_button.text = "ENGINE ON"
+		engine_start_button.disabled = true
+		info_label.text = "HOLD BRAKE AND SELECT D"
+	else:
+		info_label.text = "SELECT P AND STOP TO START ENGINE"
+
 func _select_gear(value: String) -> void:
+	if value == "D" and not car.engine_running:
+		info_label.text = "PRESS START BEFORE SELECTING D"
+		if gear_selector != null: gear_selector.set_selected_gear(car.selector)
+		return
 	if car.select_gear(value):
 		if gear_selector != null: gear_selector.set_selected_gear(value)
 		if value == "D": onboarding.trigger("gear_select")
