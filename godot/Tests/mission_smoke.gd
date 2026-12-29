@@ -64,6 +64,9 @@ func _run_mission_smoke() -> void:
 	for component in ["FrontBumper", "RearBumper", "FrontGrille", "FrontNumberPlate", "RearNumberPlate", "TintedWindshield", "TintedRearGlass", "WiperLeft", "WiperRight", "SpareWheel", "GroundShadow"]:
 		if not _check(player_visual.find_child(component, true, false) != null, "Player SUV missing exterior component: " + component):
 			return
+	var world_environment: WorldEnvironment = game.get("world_environment")
+	if not _check(world_environment != null and world_environment.environment.sky != null, "City should render a sky environment"):
+		return
 	for component in ["LEDHeadlamp", "TailLamp", "ReverseLamp", "RoofRail", "SideMirror", "DoorHandleFront", "DoorHandleRear", "DoorPanelGapFront", "DoorPanelGapRear", "ExhaustTip", "TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch"]:
 		var expected_count := 4 if component in ["TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch", "DoorPanelGapFront", "DoorPanelGapRear"] else (2 if component in ["LEDHeadlamp", "TailLamp", "ReverseLamp", "RoofRail", "SideMirror", "DoorHandleFront", "DoorHandleRear", "ExhaustTip"] else 1)
 		if not _check(player_visual.find_children(component + "*", "MeshInstance3D", true, false).size() == expected_count, "Player SUV component count mismatch: " + component):
