@@ -153,7 +153,10 @@ jobs:
               assert landmark in game, f"missing civic landmark: {landmark}"
           assert 'Zebra crossing stripe' in game and '"sell"' in game and '"talk"' in game and '"wait"' in game
           assert 'Road drain grate' in game and 'func _add_road_sign' in game and 'Parked roadside vehicle' in game
-          print("Five-note tutorial, mission, HUD, settings, SUV, traffic, pedestrian, landmark and road regression checks passed.")
+          assert 'pressure_changed' in pedals and 'var throttle := 0.0' in car
+          assert 'manual_shift_up' in car and 'manual_up_button' in game and 'func _make_gear_click_stream()' in game
+          assert 'for stitch in range(48)' in wheel and 'sink := 6.0 * pressure' in pedals
+          print("Five-note tutorial, mission, HUD, settings, vehicle, traffic, people, landmarks and controls regression checks passed.")
           PY
 
       - name: Verify APK architectures and package metadata
