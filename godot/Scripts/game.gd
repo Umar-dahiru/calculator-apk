@@ -64,6 +64,7 @@ var left_indicator: Button
 var right_indicator: Button
 var horn_player: AudioStreamPlayer
 var engine_player: AudioStreamPlayer
+var tyre_squeal_player: AudioStreamPlayer
 var brake_lamps: Array[MeshInstance3D] = []
 var pause_button: Button
 var engine_start_button: Button
@@ -108,6 +109,7 @@ func _ready() -> void:
 	rng.seed = 20261223
 	_ensure_audio_bus("Engine")
 	_ensure_audio_bus("Music")
+	_ensure_audio_bus("SFX")
 	# Engine remains silent and off until the player presses START.
 	_build_world()
 	_build_player()
@@ -180,6 +182,13 @@ func _process(delta: float) -> void:
 			engine_player.volume_db = lerpf(-17.0, -7.0, clampf(car.speed_kmh / 150.0, 0.0, 1.0))
 		elif engine_player.playing:
 			engine_player.stop()
+	if tyre_squeal_player != null:
+		if car.tyre_squeal_level > 0.18:
+			if not tyre_squeal_player.playing: tyre_squeal_player.play()
+			tyre_squeal_player.volume_db = linear_to_db(maxf(car.tyre_squeal_level * 0.65, 0.001))
+			tyre_squeal_player.pitch_scale = 0.82 + car.tyre_squeal_level * 0.55
+		elif tyre_squeal_player.playing:
+			tyre_squeal_player.stop()
 	if speedometer != null:
 		speedometer.speed_kmh = car.speed_kmh
 		speedometer.queue_redraw()
@@ -1459,6 +1468,11 @@ func _build_hud() -> void:
 	engine_player.bus = "Engine"
 	engine_player.volume_db = -17.0
 	panel.add_child(engine_player)
+	tyre_squeal_player = AudioStreamPlayer.new()
+	tyre_squeal_player.name = "TyreSquealPlayer"
+	tyre_squeal_player.stream = _make_tyre_squeal_stream()
+	tyre_squeal_player.bus = "SFX"
+	panel.add_child(tyre_squeal_player)
 
 	left_indicator = _add_hud_button(panel, "◀", Vector2(202, 392), Vector2(70, 54))
 	right_indicator = _add_hud_button(panel, "▶", Vector2(282, 392), Vector2(70, 54))
@@ -1567,6 +1581,22 @@ func _ensure_audio_bus(bus_name: String) -> void:
 	var bus_index := AudioServer.get_bus_count() - 1
 	AudioServer.set_bus_name(bus_index, bus_name)
 	AudioServer.set_bus_send(bus_index, "Master")
+
+func _make_tyre_squeal_stream() -> AudioStreamWAV:
+	var sample_rate := 22050
+	var sample_count := sample_rate
+	var bytes := PackedByteArray()
+	bytes.resize(sample_count * 2)
+	for i in range(sample_count):
+		var t := float(i) / float(sample_rate)
+		var wave := sin(TAU * 920.0 * t) * 0.42 + sin(TAU * 1370.0 * t) * 0.30 + sin(TAU * 2110.0 * t) * 0.18
+		bytes.encode_s16(i * 2, int(wave * 5200.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = sample_rate
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.data = bytes
+	return stream
 
 func _make_engine_stream() -> AudioStreamWAV:
 	var sample_rate := 22050
@@ -1929,9 +1959,11 @@ func _update_camera(delta: float) -> void:
 
 	if car_visual != null:
 		car_visual.rotation.z = lerpf(car_visual.rotation.z, -car.steer * 0.035, clampf(delta * 5.0, 0.0, 1.0))
+		car_visual.rotation.x = lerpf(car_visual.rotation.x, (0.025 if car.brake else (-0.018 if car.throttle else 0.0)) + clampf(car.linear_velocity.y * 0.02, -0.04, 0.04), clampf(delta * 4.0, 0.0, 1.0))
 		for item in car_visual.get_children():
 			if item is Node3D and item.name == "WheelPivot":
 				item.rotate_object_local(Vector3.RIGHT, delta * car.speed_kmh * 0.035)
+				item.position.y = -0.12 + clampf(-car.linear_velocity.y * 0.018, -0.06, 0.06)
 				if item.position.z < 0.0: item.rotation.y = car.steer * 0.55
 			elif item is MeshInstance3D and item.name == "CockpitSteeringWheel":
 				item.rotation.z = lerpf(item.rotation.z, -car.steer * 0.72, clampf(delta * 9.0, 0.0, 1.0))
