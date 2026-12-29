@@ -91,6 +91,14 @@ func _run_mission_smoke() -> void:
 		return
 	if not _check(crossing_people == 3 and game.find_child("Market goods stall", true, false) != null, "People should cross at zebra crossings and sell goods"):
 		return
+	for landmark_name in ["Nexa Bank", "City School", "Central Mosque", "Community Church", "Unity Filling Station", "Central Car Park", "Market Residence 1"]:
+		var landmark := game.find_child(landmark_name, true, false)
+		if not _check(landmark != null, "Missing civic or residential landmark: " + landmark_name):
+			return
+		if not _check(landmark.find_child("Roof", false, false) != null, "Landmark should have a roof: " + landmark_name):
+			return
+	if not _check(game.find_child("Shop -  CITY MARKET ", true, false) != null, "Market shops should be present"):
+		return
 	if not _check(pedestrian_behaviours.has("walk") and pedestrian_behaviours.has("wait") and pedestrian_behaviours.has("talk") and pedestrian_behaviours.has("sell") and pedestrian_behaviours.has("cross"), "Pedestrians should walk, wait, talk, sell and cross"):
 		return
 	var visible_traffic := 0
