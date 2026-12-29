@@ -34,6 +34,13 @@ func _run_mission_smoke() -> void:
 	var music_player: AudioStreamPlayer = game.get("music_player")
 	if not _check(music_player.playing, "Original city music should start after loading"):
 		return
+	var onboarding: Node = game.get("onboarding")
+	onboarding.call("replay_tutorial")
+	if not _check(bool(onboarding.get("active")), "Replay tutorial should show a note"):
+		return
+	var pending_notes: Array = onboarding.get("pending")
+	if not _check(pending_notes.size() == 4, "Replay tutorial should queue the remaining four notes"):
+		return
 	if not _check(int(game.get("current_level")) == 1, "Level 1 must be the first mission"):
 		return
 
