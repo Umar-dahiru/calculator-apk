@@ -181,6 +181,10 @@ func _run_mission_smoke() -> void:
 	game.call("_manual_shift_up")
 	if not _check(int(car.get("gear")) > gear_before, "Manual + paddle should upshift"):
 		return
+	var gear_after_up := int(car.get("gear"))
+	game.call("_manual_shift_down")
+	if not _check(int(car.get("gear")) < gear_after_up, "Manual - paddle should downshift"):
+		return
 	game.call("_set_setting", "gearbox", "Auto")
 
 	var target: Vector3 = game.get("parking_target")
