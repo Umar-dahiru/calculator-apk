@@ -324,6 +324,7 @@ func _build_world() -> void:
 	_add_box("Terrain", Vector3(0, -0.4, 0), Vector3(250, 0.5, 250), GRASS, true)
 	_build_roads()
 	_build_city_blocks()
+	_build_civic_landmarks()
 	_build_market_district()
 	_build_trees_and_street_furniture()
 	_build_pedestrians()
@@ -504,11 +505,14 @@ func _build_roads() -> void:
 
 func _build_city_blocks() -> void:
 	var coords: Array[float] = [-104.0, -48.0, -20.0, 20.0, 48.0, 104.0]
+	var reserved_landmarks: Array[Vector2] = [Vector2(-48, -48), Vector2(48, -48), Vector2(-48, 20), Vector2(48, 20), Vector2(-20, -104), Vector2(20, -104), Vector2(104, 20)]
 	var district_noise := FastNoiseLite.new()
 	district_noise.seed = 20261223
 	district_noise.frequency = 0.018
 	for x in coords:
 		for z in coords:
+			if Vector2(x, z) in reserved_landmarks:
+				continue
 			if _near_road_corridor(x) or _near_road_corridor(z):
 				continue
 			if absf(z - 52.0) < 17.0:
@@ -620,6 +624,73 @@ func _add_window_instances(parent: Node3D, transforms: Array[Vector3], size: Vec
 	instance.rotation.y = rotation_y
 	instance.material_override = _material(tint)
 	parent.add_child(instance)
+
+func _build_civic_landmarks() -> void:
+	var bank := _create_landmark("Nexa Bank", Vector3(-48, 0, -48), Vector3(22, 9, 20), Color(0.36, 0.43, 0.50), "BANK")
+	for x in [-8.0, -2.7, 2.7, 8.0]:
+		_add_child_cylinder(bank, 0.24, 0.24, 7.4, Vector3(x, -0.2, 10.2), Color(0.78, 0.72, 0.56))
+	var school := _create_landmark("City School", Vector3(48, 0, -48), Vector3(28, 8, 22), Color(0.75, 0.67, 0.48), "CITY SCHOOL")
+	_add_child_box(school, Vector3(28, 0.28, 5.0), Vector3(0, -3.6, 14.0), Color(0.15, 0.34, 0.18))
+	_add_child_box(school, Vector3(12, 0.08, 0.16), Vector3(0, -3.38, 14.0), Color.WHITE)
+	var mosque := _create_landmark("Central Mosque", Vector3(-48, 0, 20), Vector3(20, 7, 19), Color(0.78, 0.76, 0.67), "MOSQUE")
+	var dome := MeshInstance3D.new()
+	var dome_mesh := SphereMesh.new()
+	dome_mesh.radius = 3.2
+	dome_mesh.height = 3.4
+	dome.mesh = dome_mesh
+	dome.position = Vector3(0, 5.0, 0)
+	dome.material_override = _material(Color(0.18, 0.48, 0.43))
+	mosque.add_child(dome)
+	_add_child_cylinder(mosque, 0.58, 0.78, 11.0, Vector3(12.0, 5.2, -6.0), Color(0.80, 0.78, 0.68))
+	_add_child_cylinder(mosque, 0.78, 0.82, 0.45, Vector3(12.0, 10.8, -6.0), Color(0.80, 0.78, 0.68))
+	var church := _create_landmark("Community Church", Vector3(48, 0, 20), Vector3(20, 8, 19), Color(0.72, 0.64, 0.53), "CHURCH")
+	_add_child_box(church, Vector3(4.0, 11.0, 4.0), Vector3(0, 1.5, 9.5), Color(0.60, 0.52, 0.43))
+	_add_child_box(church, Vector3(0.28, 2.0, 0.28), Vector3(0, 8.2, 9.5), Color(0.88, 0.82, 0.66))
+	_add_child_box(church, Vector3(1.0, 0.28, 0.28), Vector3(0, 8.3, 9.5), Color(0.88, 0.82, 0.66))
+	var station := _create_landmark("Unity Filling Station", Vector3(-20, 0, -104), Vector3(20, 5, 14), Color(0.70, 0.72, 0.73), "FUEL STOP")
+	_add_child_box(station, Vector3(26, 0.45, 13), Vector3(0, 5.0, 8.0), Color(0.82, 0.14, 0.08))
+	for x in [-6.0, 0.0, 6.0]:
+		_add_child_box(station, Vector3(1.1, 2.0, 1.0), Vector3(x, 1.0, 5.0), Color(0.82, 0.83, 0.84))
+		_add_child_box(station, Vector3(0.72, 0.10, 0.08), Vector3(x, 1.5, 5.55), Color(0.08, 0.12, 0.14))
+	for house_index in range(3):
+		var house_x := 20.0 + float(house_index) * 11.0
+		var house := _create_landmark("Market Residence %d" % (house_index + 1), Vector3(house_x, 0, -104), Vector3(9.0, 5.0, 10.0), Color(0.74, 0.60, 0.43), "HOME")
+		_add_child_box(house, Vector3(9.8, 0.45, 10.8), Vector3(0, 2.7, 0), Color(0.35, 0.16, 0.10))
+	var car_park := _create_landmark("Central Car Park", Vector3(104, 0, 20), Vector3(22, 8, 20), Color(0.48, 0.52, 0.54), "CAR PARK")
+	for floor_index in range(3):
+		_add_child_box(car_park, Vector3(22.2, 0.14, 20.2), Vector3(0, -2.4 + float(floor_index) * 2.6, 0), Color(0.28, 0.31, 0.33))
+		_add_child_box(car_park, Vector3(0.16, 2.1, 20.0), Vector3(-10.8, -1.2 + float(floor_index) * 2.6, 0), Color(0.62, 0.65, 0.67))
+
+func _create_landmark(landmark_name: String, at: Vector3, dimensions: Vector3, tint: Color, sign_text: String) -> StaticBody3D:
+	var building := StaticBody3D.new()
+	building.name = landmark_name
+	building.position = Vector3(at.x, dimensions.y * 0.5 - 0.12, at.z)
+	var body := MeshInstance3D.new()
+	var body_mesh := BoxMesh.new()
+	body_mesh.size = dimensions
+	body.mesh = body_mesh
+	body.material_override = _material(tint)
+	building.add_child(body)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	collision.shape = shape
+	building.add_child(collision)
+	var front_z := dimensions.z * 0.5 + 0.12
+	for side in [-1.0, 1.0]:
+		_add_child_box(building, Vector3(dimensions.x * 0.32, dimensions.y * 0.42, 0.10), Vector3(side * dimensions.x * 0.27, 0.2, front_z), Color(0.08, 0.20, 0.28))
+	_add_child_box(building, Vector3(2.2, 3.2, 0.16), Vector3(0, -dimensions.y * 0.18, front_z), Color(0.18, 0.13, 0.10))
+	_add_child_box(building, Vector3(dimensions.x * 0.78, 0.75, 0.28), Vector3(0, dimensions.y * 0.40, front_z + 0.10), Color(0.12, 0.22, 0.30))
+	var sign := Label3D.new()
+	sign.text = sign_text
+	sign.font_size = 56
+	sign.outline_size = 8
+	sign.modulate = Color(0.96, 0.93, 0.82)
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sign.position = Vector3(0, dimensions.y * 0.42, front_z + 0.28)
+	building.add_child(sign)
+	add_child(building)
+	return building
 
 func _build_market_district() -> void:
 	var names: Array[String] = [
