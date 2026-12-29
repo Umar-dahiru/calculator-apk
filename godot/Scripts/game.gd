@@ -56,6 +56,7 @@ var horn_player: AudioStreamPlayer
 var pause_button: Button
 var pause_overlay: Control
 var settings_values := {"graphics": "Medium", "steering": "Wheel", "gearbox": "Auto", "sound": "On"}
+var setting_buttons: Dictionary = {}
 var steering_buttons: HBoxContainer
 var indicator_direction := 0
 var indicator_clock := 0.0
@@ -1027,6 +1028,7 @@ func _toggle_pause() -> void:
 	if pause_overlay != null: pause_overlay.visible = opening
 
 func _build_pause_settings(parent: Control) -> void:
+	setting_buttons.clear()
 	var shade := ColorRect.new()
 	pause_overlay = shade
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1066,11 +1068,13 @@ func _add_setting_row(parent: Control, caption: String, key: String, choices: Ar
 		var button := _add_hud_button(parent, choice, Vector2(start_x + i * (option_width + gap), y * 424.0), Vector2(option_width, 48))
 		button.add_theme_font_size_override("font_size", 17)
 		button.pressed.connect(func(): _set_setting(key, choice))
-		if str(settings_values[key]) == choice:
-			button.add_theme_stylebox_override("normal", _round_button_style(Color(0.04, 0.38, 0.53), Color(0.32, 0.86, 1.0)))
+		if not setting_buttons.has(key): setting_buttons[key] = {}
+		setting_buttons[key][choice] = button
+	_update_setting_button_styles()
 
 func _set_setting(key: String, value: String) -> void:
 	settings_values[key] = value
+	_update_setting_button_styles()
 	if key == "gearbox": car.automatic = value == "Auto"
 	elif key == "sound": AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), value == "Off")
 	elif key == "graphics":
@@ -1089,11 +1093,13 @@ func _set_setting(key: String, value: String) -> void:
 		if value == "Wheel": steering_wheel.set_process(true)
 		if value == "Buttons": steering_wheel.set_process(false)
 		if value == "Tilt": steering_wheel.set_process(false)
-		# Rebuild the compact selection panel so the active option is visibly highlighted.
-		if pause_overlay != null:
-			pause_overlay.queue_free()
-			pause_overlay = null
-			_build_pause_settings(hud_layer.get_child(0))
+
+func _update_setting_button_styles() -> void:
+	for key in setting_buttons.keys():
+		for choice in setting_buttons[key].keys():
+			var button: Button = setting_buttons[key][choice]
+			var active := str(settings_values[key]) == str(choice)
+			button.add_theme_stylebox_override("normal", _round_button_style(Color(0.04, 0.38, 0.53) if active else Color(0.055, 0.085, 0.12, 0.94), Color(0.32, 0.86, 1.0) if active else Color(0.82, 0.89, 0.96)))
 
 
 
