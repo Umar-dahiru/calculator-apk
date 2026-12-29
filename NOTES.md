@@ -57,3 +57,5 @@
 - No visual/device checklist item has been ticked. Headless Godot startup/export is not equivalent to testing the controls, mirrors, lighting, collisions or performance on Android.
 
 - The project uses Godot's Compatibility renderer for mobile. SSR/SSAO are not supported there, so the quality setting now uses supported MSAA, FXAA, 3D render scale, reflection-probe density and shadow controls instead of requesting unsupported SSR/SSAO.
+
+- Default startup now uses Low graphics, shadows off, Low traffic (two active traffic vehicles) and Low view distance for the 30 FPS low-end target. Medium shows four vehicles and High shows all eight; the eight vehicle classes remain available in the scene. The quality controls can be raised in pause settings.
