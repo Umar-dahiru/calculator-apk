@@ -193,6 +193,20 @@ func _run_mission_smoke() -> void:
 			return
 	if not _check(game.find_child("Shop -  CITY MARKET ", true, false) != null, "Market shops should be present"):
 		return
+	if not _check(game.find_children("East west asphalt", "StaticBody3D", true, false).size() == 3 and game.find_children("North south asphalt", "StaticBody3D", true, false).size() == 3, "City should have asphalt roads in both directions"):
+		return
+	if not _check(game.find_children("Broken lane marker", "MeshInstance3D", true, false).size() >= 100, "Roads should include broken lane markings"):
+		return
+	if not _check(game.find_children("Zebra crossing horizontal", "MeshInstance3D", true, false).size() == 33 and game.find_children("Zebra crossing vertical", "MeshInstance3D", true, false).size() == 33, "Intersections should include zebra crossings"):
+		return
+	if not _check(game.find_children("Road drain grate", "MeshInstance3D", true, false).size() == 8, "Roadside drains should be present"):
+		return
+	if not _check(game.find_children("TrafficSignal", "Node3D", true, false).size() == 4 and game.find_children("RoadSign - STOP", "Node3D", true, false).size() == 2, "Traffic signals and road signs should be present"):
+		return
+	if not _check(game.find_children("StreetLamp", "Node3D", true, false).size() == 16 and game.find_children("StreetTree", "Node3D", true, false).size() == 20, "City should include street lamps and trees"):
+		return
+	if not _check(game.find_children("Parked roadside vehicle", "Node3D", true, false).size() == 4 and game.find_children("Market stall - *", "Node3D", true, false).size() == 6, "City should include parked cars and market stalls"):
+		return
 	if not _check(pedestrian_behaviours.has("walk") and pedestrian_behaviours.has("wait") and pedestrian_behaviours.has("talk") and pedestrian_behaviours.has("sell") and pedestrian_behaviours.has("cross"), "Pedestrians should walk, wait, talk, sell and cross"):
 		return
 	var visible_traffic := 0
