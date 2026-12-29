@@ -435,7 +435,7 @@ func _build_mission_route() -> void:
 		2:
 			mission_route_points = [Vector3(0.0, 0.24, 75.0), Vector3(0.0, 0.24, 72.0), Vector3(-68.0, 0.24, 72.0), Vector3(-68.0, 0.24, -72.0), Vector3(-68.0, 0.24, -38.0)]
 		_:
-			mission_route_points = [Vector3(0.0, 0.24, 75.0), Vector3(48.0, 0.24, 72.0), Vector3(68.0, 0.24, 72.0), Vector3(68.0, 0.24, -72.0), Vector3(68.0, 0.24, -38.0)]
+			mission_route_points = [Vector3(0.0, 0.24, 75.0), Vector3(48.0, 0.24, 72.0), Vector3(68.0, 0.24, 72.0), Vector3(-68.0, 0.24, 72.0), Vector3(-68.0, 0.24, -72.0), Vector3(68.0, 0.24, -72.0), Vector3(68.0, 0.24, -38.0)]
 	var route_mesh := ImmediateMesh.new()
 	var route_material := StandardMaterial3D.new()
 	route_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
