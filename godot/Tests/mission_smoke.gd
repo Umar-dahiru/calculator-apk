@@ -35,10 +35,19 @@ func _run_mission_smoke() -> void:
 	var settings_tabs: Dictionary = game.get("settings_tab_buttons")
 	if not _check(traffic.size() == 8, "Expected five sedans, SUV, pickup and bus"):
 		return
+	var visible_traffic := 0
+	for vehicle in traffic:
+		if vehicle.visible: visible_traffic += 1
+	if not _check(visible_traffic == 4, "Medium traffic setting should show four vehicles"):
+		return
 	if not _check(mirrors.size() == 3, "Expected three live mirrors"):
 		return
 	if not _check(settings_tabs.size() == 4, "Expected four settings tabs"):
 		return
+	game.call("_set_setting", "gearbox", "Manual")
+	if not _check(bool(game.get("manual_up_button").visible) and bool(game.get("manual_down_button").visible), "Manual gearbox should show shift paddles"):
+		return
+	game.call("_set_setting", "gearbox", "Auto")
 	if not _check(is_equal_approx(float(game.get("mission_time_left")), 180.0), "Level 1 timer should be three minutes"):
 		return
 	if not _check(game.get("mission_route_instance") != null, "Level 1 route line should exist"):
