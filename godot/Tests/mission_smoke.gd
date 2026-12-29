@@ -50,10 +50,10 @@ func _run_mission_smoke() -> void:
 
 	var pause_overlay: Control = game.get("pause_overlay")
 	game.call("_toggle_pause")
-	if not _check(pause_overlay.visible and get_tree().paused, "Pause overlay should cover the HUD"):
+	if not _check(pause_overlay.visible and paused, "Pause overlay should cover the HUD"):
 		return
 	game.call("_toggle_pause")
-	if not _check(not pause_overlay.visible and not get_tree().paused, "Resume should unpause the game"):
+	if not _check(not pause_overlay.visible and not paused, "Resume should unpause the game"):
 		return
 
 	game.call("_start_engine")
