@@ -133,7 +133,12 @@ jobs:
           assert 'Vector2(202, 392)' in game and 'Vector2(282, 392)' in game
           assert '0.02, 0.145, 0.25' in game
           assert 'pause_overlay.move_to_front()' in game
-          print("Five-note tutorial, engine-start mission and HUD regression checks passed.")
+          assert 'ScrollContainer.new()' in game and 'func _show_settings_tab' in game
+          assert 'SENSITIVITY' in game and 'CONTROL SIZE' in game
+          assert 'TRAFFIC LIGHT HELP' in game and 'ROUTE LINE' in game
+          assert 'REPLAY TUTORIAL' in game and 'QUIT' in game
+          assert 'func replay_tutorial()' in tutorial
+          print("Five-note tutorial, mission, HUD and tabbed-settings regression checks passed.")
           PY
 
       - name: Verify APK architectures and package metadata
