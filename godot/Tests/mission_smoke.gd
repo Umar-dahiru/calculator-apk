@@ -71,6 +71,25 @@ func _run_mission_smoke() -> void:
 		var expected_count := 4 if component in ["TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch", "DoorPanelGapFront", "DoorPanelGapRear"] else (2 if component in ["LEDHeadlamp", "TailLamp", "ReverseLamp", "RoofRail", "SideMirror", "DoorHandleFront", "DoorHandleRear", "ExhaustTip"] else 1)
 		if not _check(player_visual.find_children(component + "*", "MeshInstance3D", true, false).size() == expected_count, "Player SUV component count mismatch: " + component):
 			return
+	var wheel_pivots: Array = player_visual.find_children("WheelPivot", "Node3D", true, false)
+	if not _check(wheel_pivots.size() == 4, "SUV should have four animated wheel pivots"):
+		return
+	car.set("steer", 0.5)
+	car.linear_velocity = Vector3(0.0, -2.0, -20.0)
+	game.call("_process", 0.016)
+	var front_wheel_pivot: Node3D
+	for wheel_pivot in wheel_pivots:
+		if wheel_pivot.position.z < 0.0: front_wheel_pivot = wheel_pivot
+	if not _check(front_wheel_pivot != null and absf(front_wheel_pivot.rotation.y) > 0.1 and absf(front_wheel_pivot.rotation.x) > 0.01, "Front wheels should steer and tyres should spin"):
+		return
+	if not _check(absf(player_visual.rotation.z) > 0.0001 and absf(player_visual.rotation.x) > 0.0001 and absf(front_wheel_pivot.position.y + 0.12) > 0.02, "Suspension and body should move under steering and load"):
+		return
+	car.set("steer", 0.0)
+	car.linear_velocity = Vector3.ZERO
+	player_visual.rotation = Vector3.ZERO
+	for wheel_pivot in wheel_pivots:
+		wheel_pivot.rotation = Vector3.ZERO
+		wheel_pivot.position.y = -0.12
 	var left_door: Node3D = player_visual.get_node_or_null("DoorPivotLeft")
 	var right_door: Node3D = player_visual.get_node_or_null("DoorPivotRight")
 	if not _check(left_door != null and right_door != null, "Player SUV should have both opening doors"):
