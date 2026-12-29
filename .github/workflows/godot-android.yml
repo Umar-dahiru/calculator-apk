@@ -106,7 +106,7 @@ jobs:
           assert 'engine_start_button' in game and 'car.engine_running = false' in game
           assert 'mission_time_left := 180.0' in game
           assert '_is_vehicle_inside_parking_bay()' in game
-          assert 'Level1RouteLine' in game and 'minimap.route_points' in game
+          assert 'mission_route_instance.name = "Level%dRouteLine"' in game and 'minimap.route_points' in game
           assert 'parking_accuracy' in game and 'HEAVY DAMAGE' in game
           assert 'current_level' in game and 'func _start_next_level()' in game
           assert 'parking_bay_width = 5.5' in game and 'parking_bay_width = 4.8' in game
