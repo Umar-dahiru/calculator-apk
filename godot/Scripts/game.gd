@@ -72,6 +72,7 @@ var left_indicator: Button
 var right_indicator: Button
 var horn_player: AudioStreamPlayer
 var engine_player: AudioStreamPlayer
+var music_player: AudioStreamPlayer
 var tyre_squeal_player: AudioStreamPlayer
 var gear_click_player: AudioStreamPlayer
 var manual_up_button: Button
@@ -323,6 +324,7 @@ func _physics_process(_delta: float) -> void:
 func _on_driving_started(settings: Dictionary) -> void:
 	session_ready = true
 	hud_layer.visible = true
+	if music_player != null and not music_player.playing: music_player.play()
 	camera_view = 0
 	car.automatic = str(settings.get("transmission", "Auto")) == "Auto"
 	_set_setting("gearbox", "Auto" if car.automatic else "Manual")
@@ -1717,6 +1719,12 @@ func _build_hud() -> void:
 	engine_player.bus = "Engine"
 	engine_player.volume_db = -17.0
 	panel.add_child(engine_player)
+	music_player = AudioStreamPlayer.new()
+	music_player.name = "OriginalCityMusic"
+	music_player.stream = _make_music_stream()
+	music_player.bus = "Music"
+	music_player.volume_db = linear_to_db(float(settings_values["music"]))
+	panel.add_child(music_player)
 	tyre_squeal_player = AudioStreamPlayer.new()
 	tyre_squeal_player.name = "TyreSquealPlayer"
 	tyre_squeal_player.stream = _make_tyre_squeal_stream()
@@ -1916,6 +1924,33 @@ func _ensure_audio_bus(bus_name: String) -> void:
 	var bus_index := AudioServer.get_bus_count() - 1
 	AudioServer.set_bus_name(bus_index, bus_name)
 	AudioServer.set_bus_send(bus_index, "Master")
+
+func _make_music_stream() -> AudioStreamWAV:
+	var sample_rate := 22050
+	var sample_count := sample_rate * 8
+	var bytes := PackedByteArray()
+	bytes.resize(sample_count * 2)
+	var chord_roots: Array[float] = [130.81, 174.61, 196.00, 130.81]
+	var thirds: Array[float] = [164.81, 220.00, 246.94, 164.81]
+	var fifths: Array[float] = [196.00, 261.63, 293.66, 196.00]
+	for i in range(sample_count):
+		var t := float(i) / float(sample_rate)
+		var chord_index := int(t / 2.0) % 4
+		var fade_in := minf(t / 0.35, 1.0)
+		var fade_out := minf((8.0 - t) / 0.35, 1.0)
+		var envelope := maxf(0.0, minf(fade_in, fade_out)) * (0.70 + 0.12 * sin(TAU * 0.18 * t))
+		var pad := sin(TAU * chord_roots[chord_index] * t) * 0.30
+		pad += sin(TAU * thirds[chord_index] * t) * 0.23
+		pad += sin(TAU * fifths[chord_index] * t) * 0.18
+		var bass := sin(TAU * chord_roots[chord_index] * 0.5 * t) * 0.12
+		var wave := (pad + bass) * envelope
+		bytes.encode_s16(i * 2, int(clampf(wave, -1.0, 1.0) * 4300.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = sample_rate
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.data = bytes
+	return stream
 
 func _make_gear_click_stream() -> AudioStreamWAV:
 	var sample_rate := 22050
