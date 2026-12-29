@@ -64,6 +64,7 @@ var left_indicator: Button
 var right_indicator: Button
 var horn_player: AudioStreamPlayer
 var engine_player: AudioStreamPlayer
+var brake_lamps: Array[MeshInstance3D] = []
 var pause_button: Button
 var engine_start_button: Button
 var pause_overlay: Control
@@ -157,6 +158,11 @@ func _process(delta: float) -> void:
 			_finish_mission(false)
 		elif mission_route_index >= mission_route_points.size() and _is_vehicle_inside_parking_bay() and car.speed_kmh < 1.0 and car.selector == "P":
 			_finish_mission(true)
+	for brake_lamp in brake_lamps:
+		if is_instance_valid(brake_lamp):
+			var lamp_material := brake_lamp.material_override as StandardMaterial3D
+			if lamp_material != null:
+				lamp_material.emission_energy_multiplier = 2.4 if car.brake else 0.75
 	if engine_player != null:
 		if car.engine_running:
 			if not engine_player.playing: engine_player.play()
@@ -935,6 +941,7 @@ func _build_player() -> void:
 	_update_camera(1.0)
 
 func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false) -> Node3D:
+	if player_vehicle: brake_lamps.clear()
 	var root := Node3D.new()
 	var body_material := _material(paint)
 	body_material.metallic = 0.68
@@ -1047,6 +1054,7 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false) -> Node3D:
 		front_indicator.material_override = _emissive_material(Color(1.0, 0.42, 0.03))
 		var tail_lamp := _add_child_box(root, Vector3(0.42, 0.20, 0.10), Vector3(side, 0.62, 2.48), Color(0.72, 0.035, 0.025))
 		tail_lamp.material_override = _emissive_material(Color(0.82, 0.025, 0.015))
+		if player_vehicle: brake_lamps.append(tail_lamp)
 		var rear_indicator := _add_child_box(root, Vector3(0.18, 0.14, 0.08), Vector3(side * 1.10, 0.61, 2.48), Color(1.0, 0.48, 0.05))
 		rear_indicator.material_override = _emissive_material(Color(1.0, 0.38, 0.02))
 		var reverse_lamp := _add_child_box(root, Vector3(0.20, 0.12, 0.08), Vector3(side * 0.48, 0.40, 2.49), Color(0.90, 0.92, 0.96))
