@@ -858,9 +858,14 @@ func _create_landmark(landmark_name: String, at: Vector3, dimensions: Vector3, t
 	building.add_child(collision)
 	var front_z := dimensions.z * 0.5 + 0.12
 	for side in [-1.0, 1.0]:
-		_add_child_box(building, Vector3(dimensions.x * 0.32, dimensions.y * 0.42, 0.10), Vector3(side * dimensions.x * 0.27, 0.2, front_z), Color(0.08, 0.20, 0.28))
-	_add_child_box(building, Vector3(2.2, 3.2, 0.16), Vector3(0, -dimensions.y * 0.18, front_z), Color(0.18, 0.13, 0.10))
-	_add_child_box(building, Vector3(dimensions.x * 0.78, 0.75, 0.28), Vector3(0, dimensions.y * 0.40, front_z + 0.10), Color(0.12, 0.22, 0.30))
+		var window := _add_child_box(building, Vector3(dimensions.x * 0.32, dimensions.y * 0.42, 0.10), Vector3(side * dimensions.x * 0.27, 0.2, front_z), Color(0.08, 0.20, 0.28))
+		window.name = "Window"
+	var entrance := _add_child_box(building, Vector3(2.2, 3.2, 0.16), Vector3(0, -dimensions.y * 0.18, front_z), Color(0.18, 0.13, 0.10))
+	entrance.name = "EntranceDoor"
+	var signboard := _add_child_box(building, Vector3(dimensions.x * 0.78, 0.75, 0.28), Vector3(0, dimensions.y * 0.40, front_z + 0.10), Color(0.12, 0.22, 0.30))
+	signboard.name = "Signboard"
+	var balcony := _add_child_box(building, Vector3(dimensions.x * 0.42, 0.16, 1.0), Vector3(0, -dimensions.y * 0.02, front_z + 0.48), tint.lightened(0.18))
+	balcony.name = "Balcony"
 	var sign := Label3D.new()
 	sign.text = sign_text
 	sign.font_size = 56
