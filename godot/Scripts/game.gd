@@ -1023,9 +1023,18 @@ func _update_indicator_ui(delta: float) -> void:
 
 func _toggle_pause() -> void:
 	var opening := not get_tree().paused
+	if opening:
+		# Release held touch inputs before freezing the simulation.
+		_reset_touch_controls()
 	get_tree().paused = opening
 	pause_button.text = "▶" if opening else "Ⅱ"
-	if pause_overlay != null: pause_overlay.visible = opening
+	if pause_overlay != null:
+		pause_overlay.visible = opening
+		if opening:
+			# The settings overlay is created before the driving controls.
+			# Raise it above the entire HUD so no steering/pedal/gear control
+			# remains visible or touchable while the game is paused.
+			pause_overlay.move_to_front()
 
 func _build_pause_settings(parent: Control) -> void:
 	setting_buttons.clear()
