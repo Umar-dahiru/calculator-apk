@@ -306,6 +306,12 @@ func _run_mission_smoke() -> void:
 	game.call("_cycle_camera")
 	if not _check(int(game.get("camera_view")) == 1, "Camera button should switch to cockpit view"):
 		return
+	var cockpit_camera: Camera3D = game.get("camera")
+	for camera_frame in range(20): game.call("_process", 0.1)
+	var cockpit_forward := -cockpit_camera.global_basis.z
+	var vehicle_forward := -car.global_basis.z
+	if not _check(cockpit_camera.global_position.distance_to(car.global_position) < 3.0 and cockpit_forward.dot(vehicle_forward) > 0.95, "Cockpit camera should sit inside the cabin and look clearly forward"):
+		return
 	game.call("_cycle_camera")
 	if not _check(int(game.get("camera_view")) == 2, "Camera button should switch to top view"):
 		return
