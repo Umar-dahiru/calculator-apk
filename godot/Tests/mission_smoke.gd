@@ -69,7 +69,7 @@ func _run_mission_smoke() -> void:
 		return
 	var player_mesh_parts: Array = player_visual.find_children("*", "MeshInstance3D", true, false)
 	for component in ["LEDHeadlamp", "TailLamp", "ReverseLamp", "RoofRail", "SideMirror", "DoorHandleFront", "DoorHandleRear", "DoorPanelGapFront", "DoorPanelGapRear", "ExhaustTip", "TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch"]:
-		var expected_count := 4 if component in ["TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch", "DoorPanelGapFront", "DoorPanelGapRear"] else 2
+		var expected_count := 4 if component in ["TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch"] else 2
 		var actual_count := 0
 		for mesh_part in player_mesh_parts:
 			if str(mesh_part.name).begins_with(component): actual_count += 1
