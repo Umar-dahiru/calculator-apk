@@ -30,12 +30,12 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [x] B11 Add progression hooks for longer routes and tighter bays in later levels.
 
 ## C. Tutorial
-- [ ] C1 Show note 1: start engine, hold brake, select D.
-- [ ] C2 Show note 2: steer, accelerate and brake.
-- [ ] C3 Show note 3: follow route and use indicators.
-- [ ] C4 Show note 4: obey lights and avoid cars/people.
-- [ ] C5 Show note 5: park in green bay and select P.
-- [ ] C6 Verify exactly five notes, each shown once.
+- [x] C1 Show note 1: start engine, hold brake, select D.
+- [x] C2 Show note 2: steer, accelerate and brake.
+- [x] C3 Show note 3: follow route and use indicators.
+- [x] C4 Show note 4: obey lights and avoid cars/people.
+- [x] C5 Show note 5: park in green bay and select P.
+- [x] C6 Verify exactly five notes, each shown once.
 
 ## D. Player car — exterior
 - [ ] D1 SUV dimensions approximately 4.9 × 2.0 × 1.9 m.
@@ -52,11 +52,11 @@ Only tick an item after it has been run and tested. A successful export alone do
 ## D. Player car — behaviour and interior
 - [ ] D11 Tyres spin and front wheels steer.
 - [ ] D12 Suspension movement and body roll.
-- [ ] D13 Doors open at start.
+- [x] D13 Doors open at start.
 - [ ] D14 Engine sound rises with speed and tyre squeal is present.
 - [ ] D15 Crash scratches are visible.
 - [ ] D16 Cockpit includes leather seats and seat belts.
-- [ ] D17 Cockpit includes dashboard, speed/RPM dials and fuel gauge.
+- [x] D17 Cockpit includes dashboard, speed/RPM dials and fuel gauge.
 - [ ] D18 Cockpit includes centre screen, vents and AC knobs.
 - [ ] D19 Cockpit includes gear console, handbrake and door panels.
 - [ ] D20 Cockpit includes pillars, sun visors and rear-view mirror.
@@ -67,15 +67,15 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [ ] E2 Wheel smoothly returns to centre.
 - [ ] E3 Brushed-metal accelerator with rubber dots and press tilt.
 - [x] E4 Accelerator pressure controls speed.
-- [ ] E5 Ridged brake pedal sinks and illuminates brake lights.
+- [x] E5 Ridged brake pedal sinks and illuminates brake lights.
 - [ ] E6 Chrome gear slot and leather P/R/N/D knob.
-- [ ] E7 Gear selection click sound.
-- [ ] E8 Manual + and - paddles.
-- [ ] E9 Red P handbrake lever button.
+- [x] E7 Gear selection click sound.
+- [x] E8 Manual + and - paddles.
+- [x] E9 Red P handbrake lever button.
 
 ## F. Traffic
-- [ ] F1 Family sedan: 4.91 × 1.84 × 1.45 m, 232 hp, soft curves, wide low grille, white/silver.
-- [ ] F2 Luxury sedan: 4.76 × 1.82 × 1.44 m, 255 hp, flowing body, long bonnet, black.
+- [x] F1 Family sedan: 4.91 × 1.84 × 1.45 m, 232 hp, soft curves, wide low grille, white/silver.
+- [x] F2 Luxury sedan: 4.76 × 1.82 × 1.44 m, 255 hp, flowing body, long bonnet, black.
 - [ ] F3 Electric sedan: 4.72 × 1.85 × 1.44 m, 271 hp, no grille, glass roof, flush handles, red, quiet.
 - [ ] F4 Premium sedan: 4.83 × 1.86 × 1.45 m, 268 hp, sharp lines, sloping rear, slim lights, grey.
 - [ ] F5 Sport sedan: 4.72 × 1.83 × 1.44 m, 255 hp, short overhangs, sporty bumper, blue.
@@ -112,7 +112,7 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [x] I5 Sound: music, engine and horn sliders.
 - [x] I6 Resume works.
 - [x] I7 Restart works.
-- [ ] I8 Replay tutorial works.
+- [x] I8 Replay tutorial works.
 - [ ] I9 Quit works.
 
 ## J. Performance and delivery
