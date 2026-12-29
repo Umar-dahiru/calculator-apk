@@ -1320,8 +1320,10 @@ func _build_traffic() -> void:
 			for side in [-1.0, 1.0]:
 				_add_child_cylinder(vehicle, 0.36, 0.36, 0.28, Vector3(side * 0.98, 0.25, 0.0), Color(0.025, 0.03, 0.035))
 		elif vehicle_class == "electric":
-			_add_child_box(vehicle, Vector3(1.40, 0.20, 0.12), Vector3(0, 0.56, -2.52), paint_color)
-			_add_child_box(vehicle, Vector3(1.48, 0.045, 2.25), Vector3(0, 1.49, 0.0), Color(0.025, 0.045, 0.065))
+			var smooth_front := _add_child_box(vehicle, Vector3(1.40, 0.20, 0.12), Vector3(0, 0.56, -2.52), paint_color)
+			smooth_front.name = "SmoothElectricFrontPanel"
+			var glass_roof := _add_child_box(vehicle, Vector3(1.48, 0.045, 2.25), Vector3(0, 1.49, 0.0), Color(0.025, 0.045, 0.065))
+			glass_roof.name = "GlassRoof"
 		elif vehicle_class == "sport":
 			_add_child_box(vehicle, Vector3(1.65, 0.12, 0.24), Vector3(0, 1.12, 2.24), Color(0.06, 0.07, 0.08))
 		add_child(vehicle)
