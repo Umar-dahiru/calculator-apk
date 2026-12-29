@@ -125,7 +125,8 @@ func _run_mission_smoke() -> void:
 		return
 	traffic_distances[0] = 100.0
 	game.call("_place_traffic", traffic[0], 100.0)
-	var crossing_test_person: Node3D = pedestrians[0]["node"] if pedestrians.size() > 0 else null
+	var pedestrian_agents: Array = game.get("pedestrians")
+	var crossing_test_person: Node3D = pedestrian_agents[0]["node"] if pedestrian_agents.size() > 0 else null
 	if crossing_test_person != null:
 		crossing_test_person.global_position = traffic[0].global_position
 	game.call("_process", 0.016)
