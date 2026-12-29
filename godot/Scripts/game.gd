@@ -71,6 +71,7 @@ var minimap: CityDriveMinimap
 var left_indicator: Button
 var right_indicator: Button
 var horn_player: AudioStreamPlayer
+var horn_button_control: Button
 var engine_player: AudioStreamPlayer
 var music_player: AudioStreamPlayer
 var tyre_squeal_player: AudioStreamPlayer
