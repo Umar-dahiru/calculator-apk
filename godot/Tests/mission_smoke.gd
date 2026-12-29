@@ -94,6 +94,8 @@ func _run_mission_smoke() -> void:
 	var result_label: Label = game.get("mission_result_label")
 	if not _check(result_label.text.contains("SCORE"), "Mission result should include a score"):
 		return
+	if not _check(result_label.text.contains("2799"), "Clean parking score should combine remaining time and parking accuracy"):
+		return
 	if not _check(int(game.get("mission_crash_penalty")) == 0, "A clean run should have no crash penalty"):
 		return
 	var next_button: Button = game.get("mission_next_button")
