@@ -74,11 +74,11 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [ ] E9 Red P handbrake lever button.
 
 ## F. Traffic
-- [ ] F1 Family sedan, specified size/power and white/silver styling.
-- [ ] F2 Luxury sedan, specified size/power and black styling.
-- [ ] F3 Electric sedan, specified size/power and red styling.
-- [ ] F4 Premium sedan, specified size/power and grey styling.
-- [ ] F5 Sport sedan, specified size/power and blue styling.
+- [ ] F1 Family sedan: 4.91 × 1.84 × 1.45 m, 232 hp, soft curves, wide low grille, white/silver.
+- [ ] F2 Luxury sedan: 4.76 × 1.82 × 1.44 m, 255 hp, flowing body, long bonnet, black.
+- [ ] F3 Electric sedan: 4.72 × 1.85 × 1.44 m, 271 hp, no grille, glass roof, flush handles, red, quiet.
+- [ ] F4 Premium sedan: 4.83 × 1.86 × 1.45 m, 268 hp, sharp lines, sloping rear, slim lights, grey.
+- [ ] F5 Sport sedan: 4.72 × 1.83 × 1.44 m, 255 hp, short overhangs, sporty bumper, blue.
 - [ ] F6 Add SUV, pickup and bus.
 - [ ] F7 Give traffic vehicles distinct lights, rims, colours and comparable exterior detail.
 - [ ] F8 Traffic keeps lanes.
