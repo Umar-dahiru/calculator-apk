@@ -56,6 +56,7 @@ var mission_retry_button: Button
 var mission_next_button: Button
 var mission_crash_penalty := 0
 var mission_failure_reason := "TIME EXPIRED"
+var traffic_help_active := false
 
 var info_label: Label
 var speed_label: Label
@@ -227,6 +228,7 @@ func _process(delta: float) -> void:
 	_update_pedestrians(delta)
 	traffic_light_phase = fposmod(traffic_light_phase + delta, 18.0)
 	_update_traffic_signals()
+	_update_player_traffic_help()
 	for i in range(traffic.size()):
 		var safe_speed := traffic_speed[i]
 		for other_index in range(traffic.size()):
@@ -1016,6 +1018,25 @@ func _add_traffic_signal(at: Vector3, facing: float) -> void:
 		bulbs.append(bulb)
 	add_child(signal_node)
 	traffic_signals.append(bulbs)
+
+func _update_player_traffic_help() -> void:
+	if str(settings_values.get("traffic_help", "On")) != "On":
+		if traffic_help_active:
+			info_label.text = "FOLLOW THE BLUE ROUTE" if mission_started else "CITY MARKET DISTRICT"
+			traffic_help_active = false
+		return
+	var near_signal := minf(car.global_position.distance_to(Vector3(70.5, 0.0, 0.0)), car.global_position.distance_to(Vector3(-70.5, 0.0, 0.0)))
+	if near_signal < 18.0:
+		traffic_help_active = true
+		if traffic_light_phase < 8.0:
+			info_label.text = "RED LIGHT - STOP"
+		elif traffic_light_phase < 10.0:
+			info_label.text = "AMBER - PREPARE"
+		else:
+			info_label.text = "GREEN - GO"
+	elif traffic_help_active:
+		info_label.text = "FOLLOW THE BLUE ROUTE" if mission_started else "CITY MARKET DISTRICT"
+		traffic_help_active = false
 
 func _update_traffic_signals() -> void:
 	var red_active := traffic_light_phase < 8.0
