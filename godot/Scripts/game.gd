@@ -152,6 +152,10 @@ func _process(delta: float) -> void:
 		speedometer.queue_redraw()
 	if minimap != null:
 		minimap.player_position = Vector2(clampf((car.global_position.x + 125.0) / 250.0, 0.0, 1.0), clampf((car.global_position.z + 125.0) / 250.0, 0.0, 1.0))
+		minimap.route_points = PackedVector2Array()
+		for point in mission_route_points:
+			minimap.route_points.append(Vector2((point.x + 125.0) / 250.0, (point.z + 125.0) / 250.0))
+		minimap.route_index = mission_route_index
 		minimap.heading = car.rotation.y
 		minimap.queue_redraw()
 	_update_indicator_ui(delta)
