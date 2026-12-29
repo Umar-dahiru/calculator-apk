@@ -41,7 +41,8 @@ func _set_pressed(value: bool, amount: float = 1.0) -> void:
 func _draw() -> void:
 	var rect := Rect2(Vector2(7, 6), size - Vector2(14, 12))
 	var tilt := -0.055 * pressure if pressed and pedal_kind == "accelerator" else (0.035 * pressure if pressed else 0.0)
-	draw_set_transform(rect.position + rect.size * 0.5, tilt, Vector2.ONE)
+	var sink := 6.0 * pressure if pressed and pedal_kind == "brake" else 0.0
+	draw_set_transform(rect.position + rect.size * 0.5 + Vector2(0, sink), tilt, Vector2.ONE)
 	var local_rect := Rect2(-rect.size * 0.5, rect.size)
 	draw_style_box(_make_pedal_style(), local_rect)
 	if pedal_kind == "accelerator":
