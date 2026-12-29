@@ -249,7 +249,7 @@ func _run_mission_smoke() -> void:
 			return
 		if not _check(landmark.find_child("Roof", false, false) != null, "Landmark should have a roof: " + landmark_name):
 			return
-		if not _check(landmark.find_child("FacadeWall", false, false) != null and landmark.find_children("Window", "MeshInstance3D", true, false).size() >= 2, "Landmark should have a facade and windows: " + landmark_name):
+		if not _check(landmark.find_child("FacadeWall", false, false) != null and landmark.find_children("Window*", "MeshInstance3D", true, false).size() >= 2, "Landmark should have a facade and windows: " + landmark_name):
 			return
 		var facade_wall: MeshInstance3D = landmark.find_child("FacadeWall", false, false)
 		var facade_material := facade_wall.material_override as ShaderMaterial
