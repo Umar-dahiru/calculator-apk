@@ -283,13 +283,14 @@ func _physics_process(_delta: float) -> void:
 		"Tilt":
 			if OS.get_name() == "Android": touch_steer = clampf(Input.get_accelerometer().x / 5.0, -1.0, 1.0)
 	car.steer = clampf(axis_value + touch_steer, -1.0, 1.0)
-	car.throttle = bool(touch.get("accel", false)) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
+	var keyboard_throttle := Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
+	car.throttle = maxf(float(touch.get("accel", 0.0)), 1.0 if keyboard_throttle else 0.0)
 	car.brake = bool(touch.get("brake", false)) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
 	car.handbrake = bool(touch.get("handbrake", false)) or Input.is_key_pressed(KEY_SPACE)
-	if car.throttle and not _last_throttle_input: onboarding.trigger("acceleration")
+	if car.throttle > 0.01 and not _last_throttle_input: onboarding.trigger("acceleration")
 	if car.brake and not _last_brake_input: onboarding.trigger("braking")
 	if car.abs_active and not _last_abs_state: onboarding.trigger("abs")
-	_last_throttle_input = car.throttle
+	_last_throttle_input = car.throttle > 0.01
 	_last_brake_input = car.brake
 	_last_abs_state = car.abs_active
 
@@ -1547,7 +1548,9 @@ func _build_hud() -> void:
 	accelerator.position = Vector2(825, 302)
 	accelerator.size = Vector2(110, 150)
 	accelerator.custom_minimum_size = Vector2(110, 150)
-	accelerator.state_changed.connect(func(active: bool): touch["accel"] = active)
+	accelerator.state_changed.connect(func(active: bool):
+		if not active: touch["accel"] = 0.0)
+	accelerator.pressure_changed.connect(func(amount: float): touch["accel"] = amount)
 	panel.add_child(accelerator)
 
 	var handbrake := Button.new()
