@@ -91,6 +91,8 @@ var touch := {
 }
 
 var traffic: Array[Node3D] = []
+var traffic_signals: Array = []
+var traffic_light_phase := 0.0
 var traffic_distance: Array[float] = []
 var traffic_speed: Array[float] = []
 var pedestrians: Array[Dictionary] = []
@@ -196,6 +198,8 @@ func _process(delta: float) -> void:
 		_parking_note_sent = true
 		onboarding.trigger("parking")
 	_update_pedestrians(delta)
+	traffic_light_phase = fposmod(traffic_light_phase + delta, 18.0)
+	_update_traffic_signals()
 	for i in range(traffic.size()):
 		var safe_speed := traffic_speed[i]
 		for other_index in range(traffic.size()):
@@ -203,6 +207,13 @@ func _process(delta: float) -> void:
 				safe_speed = minf(safe_speed, 3.0)
 		if car.global_position.distance_to(traffic[i].global_position) < 8.0:
 			safe_speed = minf(safe_speed, 2.0)
+		var side := int(traffic_distance[i] / 144.0)
+		var along := fposmod(traffic_distance[i], 144.0)
+		if (side == 1 or side == 3) and absf(along - 72.0) < 14.0:
+			if traffic_light_phase < 8.0:
+				safe_speed = 0.0
+			elif traffic_light_phase < 10.0:
+				safe_speed = minf(safe_speed, 2.0)
 		traffic_distance[i] = fposmod(traffic_distance[i] + delta * safe_speed, 576.0)
 		_place_traffic(traffic[i], traffic_distance[i])
 
@@ -727,6 +738,8 @@ func _build_trees_and_street_furniture() -> void:
 
 	_add_traffic_signal(Vector3(9.2, 0, 9.2), PI)
 	_add_traffic_signal(Vector3(-9.2, 0, -9.2), 0.0)
+	_add_traffic_signal(Vector3(70.5, 0, 0), 0.0)
+	_add_traffic_signal(Vector3(-70.5, 0, 0), PI)
 	_add_bench(Vector3(-12.0, 0.15, 58.0), 0.0)
 	_add_bench(Vector3(72.0, 0.15, 12.0), PI * 0.5)
 
@@ -768,6 +781,7 @@ func _add_traffic_signal(at: Vector3, facing: float) -> void:
 	signal_node.rotation.y = facing
 	_add_child_cylinder(signal_node, 0.10, 0.12, 4.8, Vector3(0, 2.4, 0), Color(0.16, 0.17, 0.18))
 	_add_child_box(signal_node, Vector3(0.85, 1.75, 0.42), Vector3(0, 4.0, -0.25), Color(0.07, 0.08, 0.08))
+	var bulbs: Array[MeshInstance3D] = []
 	var light_colors: Array[Color] = [Color(0.92, 0.08, 0.06), Color(0.96, 0.61, 0.04), Color(0.08, 0.76, 0.20)]
 	for i in range(3):
 		var bulb := MeshInstance3D.new()
@@ -778,7 +792,18 @@ func _add_traffic_signal(at: Vector3, facing: float) -> void:
 		bulb.position = Vector3(0, 4.52 - float(i) * 0.52, -0.49)
 		bulb.material_override = _emissive_material(light_colors[i])
 		signal_node.add_child(bulb)
+		bulbs.append(bulb)
 	add_child(signal_node)
+	traffic_signals.append(bulbs)
+
+func _update_traffic_signals() -> void:
+	var red_active := traffic_light_phase < 8.0
+	var amber_active := traffic_light_phase >= 8.0 and traffic_light_phase < 10.0
+	for bulbs in traffic_signals:
+		if bulbs.size() >= 3:
+			bulbs[0].visible = red_active
+			bulbs[1].visible = amber_active
+			bulbs[2].visible = not red_active and not amber_active
 
 func _add_bench(at: Vector3, rotation: float) -> void:
 	var bench := Node3D.new()
@@ -1837,13 +1862,15 @@ func _place_traffic(vehicle: Node3D, distance: float) -> void:
 			direction = Vector3.RIGHT
 		1:
 			position = Vector3(68.0, 0.55, 72.0 - along)
-			direction = Vector3.BACK
+			direction = Vector3.FORWARD
 		2:
 			position = Vector3(72.0 - along, 0.55, -68.0)
 			direction = Vector3.LEFT
 		_:
 			position = Vector3(-68.0, 0.55, -72.0 + along)
-			direction = Vector3.FORWARD
+			direction = Vector3.BACK
+	var lane_offset := 2.5
+	position += Vector3(-direction.z, 0.0, direction.x) * lane_offset
 	vehicle.position = position
 	vehicle.look_at(position + direction, Vector3.UP)
 
