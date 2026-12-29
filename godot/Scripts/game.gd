@@ -72,6 +72,7 @@ var left_indicator: Button
 var right_indicator: Button
 var horn_player: AudioStreamPlayer
 var horn_button_control: Button
+var handbrake_button_control: Button
 var engine_player: AudioStreamPlayer
 var music_player: AudioStreamPlayer
 var tyre_squeal_player: AudioStreamPlayer
@@ -1879,6 +1880,7 @@ func _build_hud() -> void:
 	panel.add_child(accelerator)
 
 	var handbrake := Button.new()
+	handbrake_button_control = handbrake
 	handbrake.text = "P"
 	handbrake.position = Vector2(722, 266)
 	handbrake.size = Vector2(70, 70)
