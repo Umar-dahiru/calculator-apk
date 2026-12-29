@@ -107,6 +107,8 @@ jobs:
           assert 'mission_time_left := 180.0' in game
           assert '_is_vehicle_inside_parking_bay()' in game
           assert 'Level1RouteLine' in game and 'minimap.route_points' in game
+          assert 'parking_accuracy' in game and 'HEAVY DAMAGE' in game
+          assert 'collision_damage' in car and 'damage_percent' in car
           assert 'if not engine_running:' in car
           for token in ["ProceduralSkyMaterial", "ReflectionProbe.UPDATE_ALWAYS", "MultiMeshInstance3D", "_facade_material"]:
               assert token in game, f"missing rendering/architecture feature: {token}"
