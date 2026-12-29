@@ -842,6 +842,10 @@ func _build_pedestrians() -> void:
 			Vector3.BACK, -66.0, 66.0, 1.0 if i % 2 == 0 else -1.0,
 			rng.randf_range(0.9, 1.35), clothes[(i + 3) % clothes.size()], styles[(i + 4) % styles.size()], skin_tones[(i + 4) % skin_tones.size()]
 		)
+	for crossing_index in range(3):
+		_add_pedestrian(Vector3(-7.0 + float(crossing_index) * 7.0, 0, 0.0), Vector3.RIGHT, -9.0, 9.0, 1.0 if crossing_index % 2 == 0 else -1.0, 1.0, clothes[crossing_index], "child" if crossing_index == 1 else "casual", skin_tones[crossing_index])
+	for stripe in range(8):
+		_add_box("Zebra crossing stripe", Vector3(-4.2 + float(stripe) * 1.2, 0.085, 0.0), Vector3(0.55, 0.025, 8.0), Color(0.88, 0.90, 0.92), false)
 
 func _add_pedestrian(at: Vector3, axis: Vector3, min_limit: float, max_limit: float, direction: float, speed: float, clothing: Color, style: String = "casual", skin: Color = Color(0.42, 0.27, 0.19)) -> void:
 	var person := Node3D.new()
@@ -926,8 +930,10 @@ func _add_pedestrian(at: Vector3, axis: Vector3, min_limit: float, max_limit: fl
 	person.add_child(hand_right)
 
 	add_child(person)
+	var behaviour := "sell" if style == "vendor" else ("talk" if style == "native" else ("wait" if style == "hijab" else ("cross" if absf(at.z) < 1.0 else "walk")))
 	pedestrians.append({
 		"node": person,
+		"behaviour": behaviour,
 		"axis": axis,
 		"min": min_limit,
 		"max": max_limit,
@@ -954,30 +960,38 @@ func _add_limb(parent: Node3D, at: Vector3, tint: Color, radius: float, height: 
 func _update_pedestrians(delta: float) -> void:
 	for pedestrian in pedestrians:
 		var person: Node3D = pedestrian["node"]
+		var behaviour := str(pedestrian["behaviour"])
 		var axis: Vector3 = pedestrian["axis"]
 		var direction: float = pedestrian["direction"]
 		var speed: float = pedestrian["speed"]
-		person.position += axis * direction * speed * delta
-		var coordinate: float = person.position.x if absf(axis.x) > 0.5 else person.position.z
-		if coordinate > float(pedestrian["max"]):
-			direction = -1.0
-		elif coordinate < float(pedestrian["min"]):
-			direction = 1.0
-		pedestrian["direction"] = direction
-
+		var near_vehicle := car.global_position.distance_to(person.global_position) < 5.5
+		if behaviour == "walk" or behaviour == "cross":
+			if not near_vehicle:
+				person.position += axis * direction * speed * delta
+			var coordinate: float = person.position.x if absf(axis.x) > 0.5 else person.position.z
+			if coordinate > float(pedestrian["max"]):
+				direction = -1.0
+			elif coordinate < float(pedestrian["min"]):
+				direction = 1.0
+			pedestrian["direction"] = direction
 		var facing := axis * direction
 		person.rotation.y = atan2(-facing.x, -facing.z)
 		var phase: float = float(pedestrian["phase"]) + delta * speed * 5.5
 		pedestrian["phase"] = phase
-		var swing := sin(phase) * 0.28
+		var swing := sin(phase) * (0.28 if behaviour == "walk" or behaviour == "cross" else 0.10)
 		var left_arm: MeshInstance3D = pedestrian["left_arm"]
 		var right_arm: MeshInstance3D = pedestrian["right_arm"]
 		var left_leg: MeshInstance3D = pedestrian["left_leg"]
 		var right_leg: MeshInstance3D = pedestrian["right_leg"]
 		left_arm.rotation.x = swing
 		right_arm.rotation.x = -swing
-		left_leg.rotation.x = -swing
-		right_leg.rotation.x = swing
+		left_leg.rotation.x = -swing if behaviour == "walk" or behaviour == "cross" else 0.0
+		right_leg.rotation.x = swing if behaviour == "walk" or behaviour == "cross" else 0.0
+		if behaviour == "sell":
+			left_arm.rotation.z = sin(phase * 0.55) * 0.35
+			right_arm.rotation.z = -sin(phase * 0.55) * 0.35
+		elif behaviour == "talk":
+			person.rotation.y += sin(phase * 0.25) * 0.08
 
 func _build_traffic() -> void:
 	var specs: Array[Dictionary] = [
