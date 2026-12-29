@@ -429,6 +429,15 @@ func _run_mission_smoke() -> void:
 		return
 	brake_pedal.call("_set_pressed", false)
 	game.call("_physics_process", 0.016)
+	var handbrake_button: Button = game.get("handbrake_button_control")
+	handbrake_button.button_down.emit()
+	game.call("_physics_process", 0.016)
+	if not _check(bool(car.get("handbrake")), "Red P handbrake button should apply the handbrake while held"):
+		return
+	handbrake_button.button_up.emit()
+	game.call("_physics_process", 0.016)
+	if not _check(not bool(car.get("handbrake")), "Handbrake should release when the button is released"):
+		return
 	game.call("_set_setting", "gearbox", "Manual")
 	var gear_before := int(car.get("gear"))
 	game.call("_manual_shift_up")
