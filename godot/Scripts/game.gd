@@ -75,6 +75,7 @@ var settings_content: VBoxContainer
 var brake_pedal_control: CityDrivePedalControl
 var accelerator_pedal_control: CityDrivePedalControl
 var route_line_instance: MeshInstance3D
+var moving_vehicle_probe: ReflectionProbe
 var steering_buttons: HBoxContainer
 var indicator_direction := 0
 var indicator_clock := 0.0
@@ -989,12 +990,12 @@ func _build_player() -> void:
 	car_visual = _make_vehicle_mesh(Color(0.05, 0.24, 0.78), true)
 	car_visual.name = "PlayerVehicleVisual"
 	car.add_child(car_visual)
-	var moving_probe := ReflectionProbe.new()
-	moving_probe.name = "MovingVehicleReflectionProbe"
-	moving_probe.size = Vector3(46, 24, 46)
-	moving_probe.update_mode = ReflectionProbe.UPDATE_ALWAYS
-	moving_probe.intensity = 1.0
-	car.add_child(moving_probe)
+	moving_vehicle_probe = ReflectionProbe.new()
+	moving_vehicle_probe.name = "MovingVehicleReflectionProbe"
+	moving_vehicle_probe.size = Vector3(46, 24, 46)
+	moving_vehicle_probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	moving_vehicle_probe.intensity = 1.0
+	car.add_child(moving_vehicle_probe)
 	add_child(car)
 
 	camera = Camera3D.new()
@@ -1629,6 +1630,8 @@ func _set_setting(key: String, value: Variant) -> void:
 			world_environment.environment.ssao_enabled = not low
 			world_environment.environment.ssr_enabled = high
 		_build_reflection_probes("High" if high else ("Low" if low else "Medium"))
+		if moving_vehicle_probe != null:
+			moving_vehicle_probe.update_mode = ReflectionProbe.UPDATE_ALWAYS if high else ReflectionProbe.UPDATE_ONCE
 	elif key == "shadows":
 		if sun_light != null:
 			sun_light.shadow_enabled = str(value) == "On"
