@@ -64,7 +64,7 @@ Only tick an item after it has been run and tested. A successful export alone do
 
 ## E. Controls
 - [ ] E1 Leather steering wheel with stitching, three metal spokes and logo-free horn pad.
-- [ ] E2 Wheel smoothly returns to centre.
+- [x] E2 Wheel smoothly returns to centre.
 - [ ] E3 Brushed-metal accelerator with rubber dots and press tilt.
 - [x] E4 Accelerator pressure controls speed.
 - [x] E5 Ridged brake pedal sinks and illuminates brake lights.
@@ -76,10 +76,10 @@ Only tick an item after it has been run and tested. A successful export alone do
 ## F. Traffic
 - [x] F1 Family sedan: 4.91 × 1.84 × 1.45 m, 232 hp, soft curves, wide low grille, white/silver.
 - [x] F2 Luxury sedan: 4.76 × 1.82 × 1.44 m, 255 hp, flowing body, long bonnet, black.
-- [ ] F3 Electric sedan: 4.72 × 1.85 × 1.44 m, 271 hp, no grille, glass roof, flush handles, red, quiet.
-- [ ] F4 Premium sedan: 4.83 × 1.86 × 1.45 m, 268 hp, sharp lines, sloping rear, slim lights, grey.
-- [ ] F5 Sport sedan: 4.72 × 1.83 × 1.44 m, 255 hp, short overhangs, sporty bumper, blue.
-- [ ] F6 Add SUV, pickup and bus.
+- [x] F3 Electric sedan: 4.72 × 1.85 × 1.44 m, 271 hp, no grille, glass roof, flush handles, red, quiet.
+- [x] F4 Premium sedan: 4.83 × 1.86 × 1.45 m, 268 hp, sharp lines, sloping rear, slim lights, grey.
+- [x] F5 Sport sedan: 4.72 × 1.83 × 1.44 m, 255 hp, short overhangs, sporty bumper, blue.
+- [x] F6 Add SUV, pickup and bus.
 - [ ] F7 Give traffic vehicles distinct lights, rims, colours and comparable exterior detail.
 - [ ] F8 Traffic keeps lanes.
 - [ ] F9 Traffic stops at red lights.
@@ -88,20 +88,20 @@ Only tick an item after it has been run and tested. A successful export alone do
 - [ ] F12 Use original invented vehicle names and no real logos.
 
 ## G. People
-- [ ] G1 Realistic human proportions, faces, hair, hands and shoes.
-- [ ] G2 Include men, women and children with varied skin tones/clothing.
-- [ ] G3 Include Nigerian native wear and hijab.
-- [ ] G4 People walk, wait, talk and sell goods.
-- [ ] G5 People cross at zebra crossings.
+- [x] G1 Realistic human proportions, faces, hair, hands and shoes.
+- [x] G2 Include men, women and children with varied skin tones/clothing.
+- [x] G3 Include Nigerian native wear and hijab.
+- [x] G4 People walk, wait, talk and sell goods.
+- [x] G5 People cross at zebra crossings.
 
 ## H. Buildings and roads
-- [ ] H1 Shops and market stalls.
-- [ ] H2 Houses and car park.
-- [ ] H3 Bank, school, mosque, church and filling station.
-- [ ] H4 Detailed windows, doors, balconies, roofs, signs and wall textures.
-- [ ] H5 Asphalt, lane lines, kerbs and drains.
-- [ ] H6 Traffic lights and road signs.
-- [ ] H7 Street lamps, trees and parked cars.
+- [x] H1 Shops and market stalls.
+- [x] H2 Houses and car park.
+- [x] H3 Bank, school, mosque, church and filling station.
+- [x] H4 Detailed windows, doors, balconies, roofs, signs and wall textures.
+- [x] H5 Asphalt, lane lines, kerbs and drains.
+- [x] H6 Traffic lights and road signs.
+- [x] H7 Street lamps, trees and parked cars.
 - [ ] H8 Sky and shadows.
 
 ## I. Settings
