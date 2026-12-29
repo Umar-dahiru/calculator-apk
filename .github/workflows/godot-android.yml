@@ -101,6 +101,8 @@ jobs:
           assert sorted(item["id"] for item in tips) == list(range(1, 6))
           assert all(item.get("triggers") and item.get("text") for item in tips)
           game = Path("godot/Scripts/game.gd").read_text()
+          asset_licences = Path("ASSET_LICENSES.md").read_text()
+          assert "CC0 1.0" in asset_licences and "facade_pbr.gdshader" in asset_licences
           car = Path("godot/Scripts/car_controller.gd").read_text()
           menu = Path("godot/Scripts/menu_flow.gd").read_text()
           tutorial = Path("godot/Scripts/onboarding_manager.gd").read_text()
