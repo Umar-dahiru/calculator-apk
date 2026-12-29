@@ -512,6 +512,9 @@ func _start_next_level() -> void:
 	mission_started = false
 	mission_crash_penalty = 0
 	mission_failure_reason = "TIME EXPIRED"
+	for scratch in crash_scratches:
+		if is_instance_valid(scratch): scratch.queue_free()
+	crash_scratches.clear()
 	mission_route_index = 1
 	_configure_mission_level()
 	car.reset_car(Vector3(0.0, 0.55, 75.0), PI * 0.5)
