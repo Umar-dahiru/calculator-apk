@@ -1272,7 +1272,7 @@ func _show_settings_tab(tab_name: String) -> void:
 		"Controls":
 			_add_settings_choice_row("STEERING", "steering", ["Wheel", "Buttons", "Tilt"])
 			_add_settings_slider_row("SENSITIVITY", "sensitivity", 0.1, 1.0, 0.05)
-			_add_settings_slider_row("CONTROL SIZE", "control_size", 0.75, 1.25, 0.05)
+			_add_settings_slider_row("CONTROL SIZE", "control_size", 0.75, 1.15, 0.05)
 		"Driving":
 			_add_settings_choice_row("GEARBOX", "gearbox", ["Auto", "Manual"])
 			_add_settings_choice_row("TRAFFIC LIGHT HELP", "traffic_help", ["On", "Off"])
