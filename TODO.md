@@ -3,9 +3,9 @@
 Only tick an item after it has been run and tested. A successful export alone does not prove in-game behaviour.
 
 ## Project setup
-- [ ] Save and verify the complete build brief in BRIEF.md.
-- [ ] Create and verify this itemized TODO.md.
-- [ ] Create and maintain NOTES.md with implementation decisions, blockers and placeholders.
+- [x] Save and verify the complete build brief in BRIEF.md.
+- [x] Create and verify this itemized TODO.md.
+- [x] Create and maintain NOTES.md with implementation decisions, blockers and placeholders.
 
 ## A. Fixes (first)
 - [ ] A1 Pause hides every driving control while settings are open.
