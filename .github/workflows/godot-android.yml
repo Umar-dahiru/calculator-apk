@@ -131,7 +131,7 @@ jobs:
           assert 'gear_label.visible = false' in game
           assert '"ACCEL"' not in pedals and '"BRAKE"' not in pedals
           assert 'Vector2(202, 392)' in game and 'Vector2(282, 392)' in game
-          assert '0.02, 0.145, 0.25' in game
+          assert '0.02, 0.19, 0.18' in game
           assert 'pause_overlay.move_to_front()' in game
           assert 'ScrollContainer.new()' in game and 'func _show_settings_tab' in game
           assert 'SENSITIVITY' in game and 'CONTROL SIZE' in game
@@ -139,6 +139,8 @@ jobs:
           assert 'REPLAY TUTORIAL' in game and 'QUIT' in game
           assert 'func replay_tutorial()' in tutorial
           assert 'engine_player.pitch_scale' in game and 'func _make_engine_stream()' in game
+          assert 'func _build_mirrors(panel: Control)' in game and 'SubViewport.UPDATE_ALWAYS' in game
+          assert 'func _toggle_mirror(index: int)' in game and 'mirror_camera.look_at' in game
           assert 'DoorPivotLeft' in game and 'CockpitSteeringWheel' in game
           assert 'spare_mesh' in game and 'TorusMesh' in game and 'brake_lamps' in game
           for traffic_name in ["Nexa Tour", "Velora S", "Voltline E", "Aero GT", "Kestrel Sport", "Maroq X", "Doka Trail", "Metroline 8"]:
