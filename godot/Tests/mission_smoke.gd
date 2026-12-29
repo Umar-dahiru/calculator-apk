@@ -47,7 +47,8 @@ func _run_mission_smoke() -> void:
 	car.linear_velocity = Vector3.ZERO
 	car.angular_velocity = Vector3.ZERO
 	car.set("brake", true)
-	game.set("mission_route_index", (game.get("mission_route_points") as Array).size())
+	var route_before_parking: Array = game.get("mission_route_points")
+	game.set("mission_route_index", route_before_parking.size())
 	game.call("_select_gear", "P")
 	assert(bool(game.call("_is_vehicle_inside_parking_bay")), "Full SUV footprint should fit in Level 1 bay")
 	game.call("_process", 0.016)
@@ -55,7 +56,8 @@ func _run_mission_smoke() -> void:
 	var result_label: Label = game.get("mission_result_label")
 	assert(result_label.text.contains("SCORE"), "Mission result should include a score")
 	assert(int(game.get("mission_crash_penalty")) == 0, "A clean run should have no crash penalty")
-	assert(bool((game.get("mission_next_button") as Button).visible), "Successful Level 1 should offer Next Level")
+	var next_button: Button = game.get("mission_next_button")
+	assert(next_button.visible, "Successful Level 1 should offer Next Level")
 
 	game.call("_start_next_level")
 	assert(int(game.get("current_level")) == 2, "Next Level should load Level 2")
