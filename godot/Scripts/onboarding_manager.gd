@@ -95,6 +95,17 @@ func _dismiss() -> void:
 	active = false
 	_show_next()
 
+func replay_tutorial() -> void:
+	seen.clear()
+	pending.clear()
+	var cfg := ConfigFile.new()
+	cfg.set_value("onboarding", "seen", seen)
+	cfg.save(SAVE)
+	card.visible = false
+	active = false
+	pending = ["first_launch", "acceleration", "indicators", "traffic", "parking"]
+	_show_next()
+
 func reset_onboarding() -> void:
 	seen.clear()
 	pending.clear()
