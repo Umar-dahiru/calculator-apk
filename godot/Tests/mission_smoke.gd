@@ -296,6 +296,12 @@ func _run_mission_smoke() -> void:
 	if not _check(int(game.get("indicator_direction")) == 0, "Second indicator tap should deactivate it"):
 		return
 
+	var speedometer_dial: Control = game.get("speedometer")
+	if not _check(speedometer_dial.size.x <= 150.0 and speedometer_dial.size.y <= 96.0 and is_zero_approx(speedometer_dial.rotation), "Speedometer should be a compact upright dial"):
+		return
+	var location_label: Label = game.get("info_label")
+	if not _check(location_label.position.x >= 0.0 and location_label.position.y >= 0.0 and location_label.position.x + location_label.size.x <= 960.0 and location_label.position.y + location_label.size.y <= 480.0, "Location label should remain inside the 960x480 screen"):
+		return
 	var pause_overlay: Control = game.get("pause_overlay")
 	game.call("_toggle_pause")
 	if not _check(pause_overlay.visible and paused, "Pause overlay should cover the HUD"):
