@@ -67,6 +67,28 @@ func _run_mission_smoke() -> void:
 	var settings_tabs: Dictionary = game.get("settings_tab_buttons")
 	if not _check(traffic.size() == 8, "Expected five sedans, SUV, pickup and bus"):
 		return
+	var expected_classes := ["family", "luxury", "electric", "premium", "sport", "suv", "pickup", "bus"]
+	var expected_specs := [Vector4(4.91, 1.84, 1.45, 232), Vector4(4.76, 1.82, 1.44, 255), Vector4(4.72, 1.85, 1.44, 271), Vector4(4.83, 1.86, 1.45, 268), Vector4(4.72, 1.83, 1.44, 255)]
+	var unique_paints: Dictionary = {}
+	var unique_rims: Dictionary = {}
+	var unique_headlamps: Dictionary = {}
+	for vehicle_index in range(traffic.size()):
+		var vehicle: Node3D = traffic[vehicle_index]
+		if not _check(str(vehicle.get_meta("vehicle_class")) == expected_classes[vehicle_index], "Traffic vehicle class order mismatch"):
+			return
+		if vehicle_index < expected_specs.size():
+			var spec: Vector4 = expected_specs[vehicle_index]
+			if not _check(is_equal_approx(float(vehicle.get_meta("length_m")), spec.x) and is_equal_approx(float(vehicle.get_meta("width_m")), spec.y) and is_equal_approx(float(vehicle.get_meta("height_m")), spec.z) and int(vehicle.get_meta("horsepower")) == int(spec.w), "Sedan dimensions or horsepower mismatch"):
+				return
+		unique_paints[str(vehicle.get_meta("paint_color"))] = true
+		unique_rims[str(vehicle.get_meta("rim_color"))] = true
+		unique_headlamps[str(vehicle.get_meta("headlamp_dimensions"))] = true
+	if not _check(unique_paints.size() >= 7 and unique_rims.size() >= 4 and unique_headlamps.size() >= 5, "Traffic vehicles should have distinct paint, rims and lamps"):
+		return
+	var invented_names := ["Nexa Tour", "Velora S", "Voltline E", "Aero GT", "Kestrel Sport", "Maroq X", "Doka Trail", "Metroline 8"]
+	for vehicle_index in range(traffic.size()):
+		if not _check(traffic[vehicle_index].name == invented_names[vehicle_index], "Traffic vehicles should use invented names without real brands"):
+			return
 	var pedestrians: Array = game.get("pedestrians")
 	if not _check(pedestrians.size() == 22, "City should include 22 pedestrian agents"):
 		return
