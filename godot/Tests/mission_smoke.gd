@@ -286,7 +286,7 @@ func _run_mission_smoke() -> void:
 	if not _check(is_equal_approx(float(game.get("parking_bay_width")), 4.8), "Level 3 bay should be the tightest"):
 		return
 	var level_three_route: Array = game.get("mission_route_points")
-	if not _check(level_three_route.size() == 6, "Level 3 should have the longest route"):
+	if not _check(level_three_route.size() == 7, "Level 3 should have the longest route"):
 		return
 	if not _check(is_equal_approx(float(game.get("mission_time_left")), 300.0), "Level 3 should have the longest timer"):
 		return
