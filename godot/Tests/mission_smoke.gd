@@ -186,6 +186,24 @@ func _run_mission_smoke() -> void:
 	if not _check(int(car.get("gear")) < gear_after_up, "Manual - paddle should downshift"):
 		return
 	game.call("_set_setting", "gearbox", "Auto")
+	var touch_state: Dictionary = game.get("touch")
+	touch_state["brake"] = true
+	touch_state["handbrake"] = true
+	game.set("touch", touch_state)
+	game.call("_physics_process", 0.016)
+	if not _check(bool(car.get("brake")) and bool(car.get("handbrake")), "Brake and handbrake inputs should reach vehicle physics"):
+		return
+	game.call("_process", 0.016)
+	var player_brake_lamps: Array = game.get("brake_lamps")
+	if not _check(player_brake_lamps.size() == 2, "Player vehicle should have two brake lamps"):
+		return
+	var brake_material := player_brake_lamps[0].material_override as StandardMaterial3D
+	if not _check(brake_material != null and brake_material.emission_energy_multiplier > 2.0, "Brake lamps should brighten under braking"):
+		return
+	touch_state["brake"] = false
+	touch_state["handbrake"] = false
+	game.set("touch", touch_state)
+	game.call("_physics_process", 0.016)
 
 	var target: Vector3 = game.get("parking_target")
 	car.global_position = Vector3(target.x, 0.55, target.z)
