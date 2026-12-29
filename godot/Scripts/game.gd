@@ -360,6 +360,9 @@ func _finish_mission(success: bool) -> void:
 	mission_result_overlay.visible = true
 
 func _retry_mission() -> void:
+	get_tree().paused = false
+	if pause_overlay != null: pause_overlay.visible = false
+	if pause_button != null: pause_button.text = "Ⅱ"
 	mission_result_overlay.visible = false
 	mission_finished = false
 	mission_started = false
@@ -1370,6 +1373,7 @@ func _set_setting(key: String, value: Variant) -> void:
 		if accelerator_pedal_control != null: accelerator_pedal_control.scale = Vector2.ONE * scale_value
 	elif key == "route_line":
 		if route_line_instance != null: route_line_instance.visible = str(value) == "On"
+		if minimap != null: minimap.show_route = str(value) == "On"
 	elif key == "horn_sound":
 		if horn_player != null:
 			horn_player.volume_db = linear_to_db(maxf(float(value), 0.001))
