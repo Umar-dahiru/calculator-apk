@@ -23,3 +23,11 @@
 - A2-A7 implementation committed across `1abc973dea26f7d5aa223a110c6510330a1497b2`, `89e789d542416423dc2f2fc0ad0df2079ed589b3`, and `2f00f05dd18bba9c211d8c225be14f60cee881af`: speedometer arc changed to the upper semicircle and reduced to 132×78 at top-centre; obsolete free-drive prompt removed; floating gear text hidden; pedal labels removed; indicators moved clear of the steering-wheel bounds; location label moved to the upper-left safe area.
 - CI runs 69, 70 and 71 were still running at the time of this note. Do not mark A1-A7 tested until the latest run passes and an actual game view is available; visual layout remains unverified on a device.
 - The current project still has a legacy 100-tip onboarding manifest and free-drive auto-start flow. These conflict with the new five-note tutorial and mission start requirements and must be replaced in the upcoming mission/tutorial work.
+
+
+## Mission and tutorial implementation in progress
+- Replaced the legacy 100-entry onboarding data with exactly five requested mission notes. Each note has a unique trigger and is persisted as seen once per install; note triggers are wired to first launch, acceleration/braking, indicators, traffic movement and approach to the parking bay.
+- Added explicit engine-off startup and a Start button. The car remains in P; selecting D is blocked until the engine is started and the brake is held.
+- Added a marked start bay, a Level 1 blue route line, a 180-second timer, minimap route/next-waypoint arrow, four-corner parking-bay containment, stopped-and-P success condition, retry overlay, impact damage tracking, heavy-damage failure, crash penalties and a time-plus-parking-accuracy score.
+- Automated builds 73–80 exposed stale CI assertions from the previous free-drive/100-tip design; their Godot parse/export stage passed where reached, but the later hard-gate failed against obsolete assertions. CI assertions have now been updated to the new mission/tutor/HUD requirements. Runs 81–85 are being used to verify the updated gates and longer headless startup.
+- No physical Android run or rendered screenshot has been performed. Mission playability, touch interactions, visual alignment and real-device performance remain unverified; corresponding TODO items stay unchecked.
