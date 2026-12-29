@@ -191,6 +191,7 @@ func _process(delta: float) -> void:
 		minimap.heading = car.rotation.y
 		minimap.queue_redraw()
 	_update_indicator_ui(delta)
+	_update_vehicle_indicators()
 	if not _traffic_note_sent and car.speed_kmh > 5.0:
 		_traffic_note_sent = true
 		onboarding.trigger("traffic")
@@ -1115,11 +1116,13 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 		var headlamp := _add_child_box(root, Vector3(0.42, 0.20, 0.10), Vector3(side, 0.65, -2.48), Color(0.78, 0.88, 1.0))
 		headlamp.material_override = _emissive_material(Color(0.78, 0.88, 1.0))
 		var front_indicator := _add_child_box(root, Vector3(0.18, 0.14, 0.08), Vector3(side * 1.10, 0.64, -2.47), Color(1.0, 0.52, 0.08))
+		front_indicator.name = "IndicatorFrontLeft" if side < 0.0 else "IndicatorFrontRight"
 		front_indicator.material_override = _emissive_material(Color(1.0, 0.42, 0.03))
 		var tail_lamp := _add_child_box(root, Vector3(0.42, 0.20, 0.10), Vector3(side, 0.62, 2.48), Color(0.72, 0.035, 0.025))
 		tail_lamp.material_override = _emissive_material(Color(0.82, 0.025, 0.015))
 		if player_vehicle: brake_lamps.append(tail_lamp)
 		var rear_indicator := _add_child_box(root, Vector3(0.18, 0.14, 0.08), Vector3(side * 1.10, 0.61, 2.48), Color(1.0, 0.48, 0.05))
+		rear_indicator.name = "IndicatorRearLeft" if side < 0.0 else "IndicatorRearRight"
 		rear_indicator.material_override = _emissive_material(Color(1.0, 0.38, 0.02))
 		var reverse_lamp := _add_child_box(root, Vector3(0.20, 0.12, 0.08), Vector3(side * 0.48, 0.40, 2.49), Color(0.90, 0.92, 0.96))
 		reverse_lamp.material_override = _emissive_material(Color(0.85, 0.90, 1.0))
@@ -1425,6 +1428,20 @@ func _set_indicator(direction: int) -> void:
 	indicator_direction = 0 if indicator_direction == direction else direction
 	indicator_clock = 0.0
 	_update_indicator_ui(0.0)
+
+func _update_vehicle_indicators() -> void:
+	var blink_on := fposmod(session_elapsed, 1.0) < 0.5
+	if car_visual != null:
+		for item in car_visual.get_children():
+			if item is MeshInstance3D and str(item.name).begins_with("Indicator"):
+				var is_left := str(item.name).ends_with("Left")
+				item.visible = blink_on and indicator_direction != 0 and ((indicator_direction < 0 and is_left) or (indicator_direction > 0 and not is_left))
+	for i in range(traffic.size()):
+		var along := fposmod(traffic_distance[i], 144.0)
+		var turning := along < 10.0 or along > 134.0
+		for item in traffic[i].get_children():
+			if item is MeshInstance3D and str(item.name).begins_with("Indicator"):
+				item.visible = turning and blink_on
 
 func _update_indicator_ui(delta: float) -> void:
 	if left_indicator == null or right_indicator == null:
