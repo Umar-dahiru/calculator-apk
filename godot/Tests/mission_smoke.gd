@@ -98,6 +98,9 @@ func _run_mission_smoke() -> void:
 		unique_headlamps[str(vehicle.get_meta("headlamp_dimensions"))] = true
 	if not _check(unique_paints.size() >= 7 and unique_rims.size() >= 4 and unique_headlamps.size() >= 5, "Traffic vehicles should have distinct paint, rims and lamps"):
 		return
+	var electric_sedan: Node3D = traffic[2]
+	if not _check(electric_sedan.find_child("FrontGrille", true, false) == null and electric_sedan.find_child("SmoothElectricFrontPanel", true, false) != null and electric_sedan.find_child("GlassRoof", true, false) != null, "Electric sedan should have a grille-free nose and glass roof"):
+		return
 	var invented_names := ["Nexa Tour", "Velora S", "Voltline E", "Aero GT", "Kestrel Sport", "Maroq X", "Doka Trail", "Metroline 8"]
 	for vehicle_index in range(traffic.size()):
 		if not _check(traffic[vehicle_index].name == invented_names[vehicle_index], "Traffic vehicles should use invented names without real brands"):
