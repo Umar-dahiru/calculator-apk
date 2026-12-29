@@ -20,6 +20,7 @@ signal collision_damage(amount: int, total_damage: int)
 
 var engine_running := false
 var damage_percent := 0
+var tyre_squeal_level := 0.0
 var throttle := false
 var brake := false
 var handbrake := false
@@ -148,6 +149,7 @@ func _apply_tyre_forces(delta: float) -> void:
 	var abs_brake := brake
 	abs_active = false
 	traction_control_active = false
+	tyre_squeal_level = 0.0
 	for i in range(4):
 		var origin: Vector3 = global_transform * WHEEL_MOUNTS[i] + Vector3.UP * 0.30
 		var query := PhysicsRayQueryParameters3D.create(origin, origin - Vector3.UP * 0.78)
@@ -170,6 +172,7 @@ func _apply_tyre_forces(delta: float) -> void:
 		var lateral_speed := contact_velocity.dot(wheel_right)
 		var slip_ratio: float = (_wheel_omega[i] * wheel_radius - longitudinal_speed) / maxf(absf(longitudinal_speed), 2.0)
 		var slip_angle: float = atan2(lateral_speed, maxf(absf(longitudinal_speed), 1.0))
+		tyre_squeal_level = maxf(tyre_squeal_level, clampf((absf(slip_angle) - 0.10) * 3.0 + (absf(slip_ratio) - 0.18) * 0.8, 0.0, 1.0))
 		var axle_load := front_load * 0.5 if i < 2 else rear_load * 0.5
 		var max_force := mu * axle_load
 		var long_force := clampf(slip_ratio * LONG_STIFFNESS, -max_force, max_force)
