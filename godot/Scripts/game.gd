@@ -587,11 +587,11 @@ func _build_environment() -> void:
 	environment.ambient_light_energy = 0.85
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	# SSR/SSAO only render on supported Forward+ hardware; probes are the mobile fallback.
-	environment.ssr_enabled = true
+	environment.ssr_enabled = false
 	environment.ssr_max_steps = 64
 	environment.ssr_fade_in = 0.15
 	environment.ssr_fade_out = 2.0
-	environment.ssao_enabled = true
+	environment.ssao_enabled = false
 	environment.ssao_radius = 2.0
 	environment.ssao_intensity = 1.15
 	environment.fog_enabled = true
@@ -1485,7 +1485,7 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 		side_glass.material_override = glass
 		_add_child_box(root, Vector3(0.07, 0.76, 0.10), Vector3(side * 0.83, 0.97, -1.18), Color(0.12, 0.14, 0.16))
 		var mirror_arm := _add_child_box(root, Vector3(0.10, 0.12, 0.38), Vector3(side * 1.02, 1.08, -0.95), Color(0.07, 0.09, 0.11))
-		mirror_arm.name = "SideMirrorArm"
+		mirror_arm.name = "MirrorArmLeft" if side < 0.0 else "MirrorArmRight"
 		var side_mirror := _add_child_box(root, Vector3(0.18, 0.12, 0.30), Vector3(side * 1.08, 1.12, -0.95), Color(0.10, 0.16, 0.20))
 		side_mirror.name = "SideMirrorLeft" if side < 0.0 else "SideMirrorRight"
 		var handle_size := Vector3(0.035, 0.045, 0.22) if vehicle_class == "electric" else Vector3(0.05, 0.07, 0.28)
