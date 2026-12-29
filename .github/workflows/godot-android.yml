@@ -141,7 +141,10 @@ jobs:
           assert 'engine_player.pitch_scale' in game and 'func _make_engine_stream()' in game
           assert 'DoorPivotLeft' in game and 'CockpitSteeringWheel' in game
           assert 'spare_mesh' in game and 'TorusMesh' in game and 'brake_lamps' in game
-          print("Five-note tutorial, mission, HUD, settings and SUV feature checks passed.")
+          for traffic_name in ["Nexa Tour", "Velora S", "Voltline E", "Aero GT", "Kestrel Sport", "Maroq X", "Doka Trail", "Metroline 8"]:
+              assert traffic_name in game, f"missing traffic vehicle: {traffic_name}"
+          assert 'traffic_light_phase' in game and '_update_vehicle_indicators()' in game
+          print("Five-note tutorial, mission, HUD, settings, SUV and traffic regression checks passed.")
           PY
 
       - name: Verify APK architectures and package metadata
