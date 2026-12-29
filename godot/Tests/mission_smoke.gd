@@ -42,7 +42,7 @@ func _run_mission_smoke() -> void:
 	var visible_traffic := 0
 	for vehicle in traffic:
 		if vehicle.visible: visible_traffic += 1
-	if not _check(visible_traffic == 4, "Medium traffic setting should show four vehicles"):
+	if not _check(visible_traffic == 2, "Low traffic setting should show two vehicles"):
 		return
 	if not _check(mirrors.size() == 3, "Expected three live mirrors"):
 		return
