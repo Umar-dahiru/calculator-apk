@@ -10,6 +10,13 @@ func _check(condition: bool, message: String) -> bool:
 	quit(1)
 	return false
 
+func _count_named_nodes(root_node: Node, name_prefix: String, type_name: String) -> int:
+	var count := 0
+	for candidate in root_node.find_children("*", type_name, true, false):
+		if str(candidate.name).begins_with(name_prefix):
+			count += 1
+	return count
+
 func _run_mission_smoke() -> void:
 	var packed_scene := load("res://Main.tscn") as PackedScene
 	if not _check(packed_scene != null, "Main scene failed to load"):
@@ -259,19 +266,19 @@ func _run_mission_smoke() -> void:
 			return
 	if not _check(game.find_child("Shop -  CITY MARKET ", true, false) != null, "Market shops should be present"):
 		return
-	if not _check(game.find_children("East west asphalt*", "StaticBody3D", true, false).size() == 3 and game.find_children("North south asphalt*", "StaticBody3D", true, false).size() == 3, "City should have asphalt roads in both directions"):
+	if not _check(_count_named_nodes(game, "East west asphalt", "StaticBody3D") == 3 and _count_named_nodes(game, "North south asphalt", "StaticBody3D") == 3, "City should have asphalt roads in both directions"):
 		return
-	if not _check(game.find_children("Broken lane marker*", "MeshInstance3D", true, false).size() >= 100, "Roads should include broken lane markings"):
+	if not _check(_count_named_nodes(game, "Broken lane marker", "MeshInstance3D") >= 100, "Roads should include broken lane markings"):
 		return
-	if not _check(game.find_children("Zebra crossing horizontal*", "MeshInstance3D", true, false).size() == 33 and game.find_children("Zebra crossing vertical*", "MeshInstance3D", true, false).size() == 33, "Intersections should include zebra crossings"):
+	if not _check(_count_named_nodes(game, "Zebra crossing horizontal", "MeshInstance3D") == 33 and _count_named_nodes(game, "Zebra crossing vertical", "MeshInstance3D") == 33, "Intersections should include zebra crossings"):
 		return
-	if not _check(game.find_children("Road drain grate*", "MeshInstance3D", true, false).size() == 8, "Roadside drains should be present"):
+	if not _check(_count_named_nodes(game, "Road drain grate", "MeshInstance3D") == 8, "Roadside drains should be present"):
 		return
-	if not _check(game.find_children("TrafficSignal*", "Node3D", true, false).size() == 4 and game.find_children("RoadSign - STOP*", "Node3D", true, false).size() == 2, "Traffic signals and road signs should be present"):
+	if not _check(_count_named_nodes(game, "TrafficSignal", "Node3D") == 4 and _count_named_nodes(game, "RoadSign - STOP", "Node3D") == 2, "Traffic signals and road signs should be present"):
 		return
-	if not _check(game.find_children("StreetLamp*", "Node3D", true, false).size() == 16 and game.find_children("StreetTree*", "Node3D", true, false).size() == 20, "City should include street lamps and trees"):
+	if not _check(_count_named_nodes(game, "StreetLamp", "Node3D") == 16 and _count_named_nodes(game, "StreetTree", "Node3D") == 20, "City should include street lamps and trees"):
 		return
-	if not _check(game.find_children("Parked roadside vehicle*", "Node3D", true, false).size() == 4 and game.find_children("Market stall - *", "Node3D", true, false).size() == 6, "City should include parked cars and market stalls"):
+	if not _check(_count_named_nodes(game, "Parked roadside vehicle", "Node3D") == 4 and _count_named_nodes(game, "Market stall - ", "Node3D") == 6, "City should include parked cars and market stalls"):
 		return
 	if not _check(pedestrian_behaviours.has("walk") and pedestrian_behaviours.has("wait") and pedestrian_behaviours.has("talk") and pedestrian_behaviours.has("sell") and pedestrian_behaviours.has("cross"), "Pedestrians should walk, wait, talk, sell and cross"):
 		return
