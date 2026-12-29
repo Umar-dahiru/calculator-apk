@@ -2142,6 +2142,8 @@ func _set_setting(key: String, value: Variant) -> void:
 	_update_setting_button_styles()
 	if key == "gearbox":
 		car.automatic = str(value) == "Auto"
+		if manual_up_button != null: manual_up_button.visible = str(value) == "Manual"
+		if manual_down_button != null: manual_down_button.visible = str(value) == "Manual"
 	elif key == "graphics":
 		var low := str(value) == "Low"
 		var high := str(value) == "High"
