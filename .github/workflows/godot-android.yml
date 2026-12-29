@@ -102,8 +102,12 @@ jobs:
           assert '"transmission": "Auto"' in menu
           assert "func _boot(" not in menu and "func _briefing(" not in menu
           assert 'camera_view = 0' in game
-          assert 'car.select_gear("D")' in game
-          assert 'car.brake = false' in game
+          assert 'func _start_engine()' in game and 'car.start_engine()' in game
+          assert 'engine_start_button' in game and 'car.engine_running = false' in game
+          assert 'mission_time_left := 180.0' in game
+          assert '_is_vehicle_inside_parking_bay()' in game
+          assert 'Level1RouteLine' in game and 'minimap.route_points' in game
+          assert 'if not engine_running:' in car
           for token in ["ProceduralSkyMaterial", "ReflectionProbe.UPDATE_ALWAYS", "MultiMeshInstance3D", "_facade_material"]:
               assert token in game, f"missing rendering/architecture feature: {token}"
           for token in ["RigidBody3D", "select_gear", "ABS_SLIP_LIMIT", "_engine_torque", "wheel_radius", "final_drive"]:
@@ -119,7 +123,15 @@ jobs:
           assert 'GEARS := ["P", "R", "N", "D"]' in gear_selector
           assert "gear_control.gear_selected.connect(_select_gear)" in game
           print("Step 2 touch controls checks passed (wheel, pedals, handbrake and P/R/N/D selector).")
-          print("Five-note tutorial manifest checks passed (exactly five unique notes).")
+          speedometer = Path("godot/Scripts/speedometer_control.gd").read_text()
+          assert "PI + fraction * PI" in speedometer
+          assert "Explore the city" not in game
+          assert 'gear_label.visible = false' in game
+          assert '"ACCEL"' not in pedals and '"BRAKE"' not in pedals
+          assert 'Vector2(202, 392)' in game and 'Vector2(282, 392)' in game
+          assert '0.02, 0.145, 0.25' in game
+          assert 'pause_overlay.move_to_front()' in game
+          print("Five-note tutorial, engine-start mission and HUD regression checks passed.")
           PY
 
       - name: Verify APK architectures and package metadata
