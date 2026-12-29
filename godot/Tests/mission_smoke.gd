@@ -66,7 +66,7 @@ func _run_mission_smoke() -> void:
 			return
 	for component in ["LEDHeadlamp", "TailLamp", "ReverseLamp", "RoofRail", "SideMirror", "DoorHandleFront", "DoorHandleRear", "ExhaustTip", "TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch"]:
 		var expected_count := 4 if component in ["TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch"] else (2 if component in ["LEDHeadlamp", "TailLamp", "ReverseLamp", "RoofRail", "SideMirror", "DoorHandleFront", "DoorHandleRear", "ExhaustTip"] else 1)
-		if not _check(player_visual.find_children(component, "MeshInstance3D", true, false).size() == expected_count, "Player SUV component count mismatch: " + component):
+		if not _check(player_visual.find_children(component + "*", "MeshInstance3D", true, false).size() == expected_count, "Player SUV component count mismatch: " + component):
 			return
 	var left_door: Node3D = player_visual.get_node_or_null("DoorPivotLeft")
 	var right_door: Node3D = player_visual.get_node_or_null("DoorPivotRight")
