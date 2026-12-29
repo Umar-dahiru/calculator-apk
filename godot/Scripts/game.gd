@@ -65,6 +65,9 @@ var right_indicator: Button
 var horn_player: AudioStreamPlayer
 var engine_player: AudioStreamPlayer
 var tyre_squeal_player: AudioStreamPlayer
+var gear_click_player: AudioStreamPlayer
+var manual_up_button: Button
+var manual_down_button: Button
 var brake_lamps: Array[MeshInstance3D] = []
 var pause_button: Button
 var engine_start_button: Button
@@ -1531,7 +1534,18 @@ func _build_hud() -> void:
 	gear_control.size = Vector2(62, 170)
 	gear_control.custom_minimum_size = Vector2(62, 170)
 	gear_control.gear_selected.connect(_select_gear)
+	gear_control.set_selected_gear("P")
 	panel.add_child(gear_control)
+	manual_up_button = _add_hud_button(panel, "+", Vector2(540, 328), Vector2(54, 48))
+	manual_down_button = _add_hud_button(panel, "−", Vector2(540, 386), Vector2(54, 48))
+	manual_up_button.visible = false
+	manual_down_button.visible = false
+	manual_up_button.pressed.connect(_manual_shift_up)
+	manual_down_button.pressed.connect(_manual_shift_down)
+	gear_click_player = AudioStreamPlayer.new()
+	gear_click_player.stream = _make_gear_click_stream()
+	gear_click_player.bus = "SFX"
+	panel.add_child(gear_click_player)
 
 	var brake_pedal := preload("res://Scripts/pedal_control.gd").new()
 	brake_pedal_control = brake_pedal
@@ -1559,8 +1573,8 @@ func _build_hud() -> void:
 	handbrake.size = Vector2(70, 70)
 	handbrake.add_theme_font_size_override("font_size", 28)
 	handbrake.add_theme_color_override("font_color", Color.WHITE)
-	handbrake.add_theme_stylebox_override("normal", _round_button_style(Color(0.12, 0.16, 0.21), Color(0.86, 0.91, 0.96)))
-	handbrake.add_theme_stylebox_override("pressed", _round_button_style(Color(0.05, 0.48, 0.68), Color(0.30, 0.85, 1.0)))
+	handbrake.add_theme_stylebox_override("normal", _round_button_style(Color(0.55, 0.045, 0.035), Color(1.0, 0.35, 0.28)))
+	handbrake.add_theme_stylebox_override("pressed", _round_button_style(Color(0.82, 0.08, 0.04), Color(1.0, 0.60, 0.42)))
 	handbrake.focus_mode = Control.FOCUS_NONE
 	handbrake.button_down.connect(func(): touch["handbrake"] = true)
 	handbrake.button_up.connect(func(): touch["handbrake"] = false)
@@ -1672,6 +1686,21 @@ func _ensure_audio_bus(bus_name: String) -> void:
 	var bus_index := AudioServer.get_bus_count() - 1
 	AudioServer.set_bus_name(bus_index, bus_name)
 	AudioServer.set_bus_send(bus_index, "Master")
+
+func _make_gear_click_stream() -> AudioStreamWAV:
+	var sample_rate := 22050
+	var sample_count := 1800
+	var bytes := PackedByteArray()
+	bytes.resize(sample_count * 2)
+	for i in range(sample_count):
+		var envelope := exp(-float(i) / 220.0)
+		var wave := sin(TAU * 1250.0 * float(i) / float(sample_rate)) * envelope
+		bytes.encode_s16(i * 2, int(wave * 9000.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = sample_rate
+	stream.data = bytes
+	return stream
 
 func _make_tyre_squeal_stream() -> AudioStreamWAV:
 	var sample_rate := 22050
@@ -2063,6 +2092,14 @@ func _update_camera(delta: float) -> void:
 			elif item is Node3D and item.name == "DoorPivotRight":
 				item.rotation.y = lerpf(item.rotation.y, 0.30 if not car.engine_running else 0.0, clampf(delta * 2.2, 0.0, 1.0))
 
+func _manual_shift_up() -> void:
+	car.manual_shift_up()
+	if gear_click_player != null: gear_click_player.play()
+
+func _manual_shift_down() -> void:
+	car.manual_shift_down()
+	if gear_click_player != null: gear_click_player.play()
+
 func _start_engine() -> void:
 	if car.start_engine():
 		engine_start_button.text = "ENGINE ON"
@@ -2077,6 +2114,7 @@ func _select_gear(value: String) -> void:
 		if gear_selector != null: gear_selector.set_selected_gear(car.selector)
 		return
 	if car.select_gear(value):
+		if gear_click_player != null: gear_click_player.play()
 		if gear_selector != null: gear_selector.set_selected_gear(value)
 		if value == "D":
 			onboarding.trigger("gear_select")
