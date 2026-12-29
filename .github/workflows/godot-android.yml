@@ -164,6 +164,7 @@ jobs:
               assert horsepower in game, f"missing traffic power spec: {horsepower}"
           assert 'set_meta("horsepower"' in game and 'Vector3(4.91, 1.84, 1.45)' in game
           assert 'traffic_light_phase' in game and '_update_vehicle_indicators()' in game
+          assert 'traffic_brake_lamps' in game and 'TrafficBrakeLampLeft' in game
           for landmark in ["Nexa Bank", "City School", "Central Mosque", "Community Church", "Unity Filling Station", "Market Residence", "Central Car Park"]:
               assert landmark in game, f"missing civic landmark: {landmark}"
           assert 'Zebra crossing stripe' in game and '"sell"' in game and '"talk"' in game and '"wait"' in game
