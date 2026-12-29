@@ -318,6 +318,12 @@ func _run_mission_smoke() -> void:
 	game.call("_toggle_pause")
 	if not _check(pause_overlay.visible and paused, "Pause overlay should cover the HUD"):
 		return
+	var quit_button: Button
+	for candidate in pause_overlay.find_children("*", "Button", true, false):
+		var candidate_button := candidate as Button
+		if candidate_button != null and candidate_button.text == "QUIT": quit_button = candidate_button
+	if not _check(quit_button != null and quit_button.get_signal_connection_list("pressed").size() > 0, "Quit button should be present and connected"):
+		return
 	game.call("_toggle_pause")
 	if not _check(not pause_overlay.visible and not paused, "Resume should unpause the game"):
 		return
