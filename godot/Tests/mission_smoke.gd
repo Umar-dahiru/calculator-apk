@@ -70,6 +70,8 @@ func _run_mission_smoke() -> void:
 		return
 
 	game.call("_start_engine")
+	if not _check(bool(car.get("engine_running")), "Start button should start the parked engine"):
+		return
 	car.set("brake", false)
 	game.call("_select_gear", "D")
 	if not _check(str(car.get("selector")) == "P", "Drive must be blocked without brake"):
