@@ -38,7 +38,16 @@ var mode := DriveMode.FREE_DRIVE
 var mode_time := 0.0
 var checkpoint_index := 0
 var race_points: Array[Vector3] = []
-var parking_target := Vector3(17.0, 0.15, 38.0)
+var parking_target := Vector3(68.0, 0.15, 38.0)
+var mission_started := false
+var mission_finished := false
+var mission_time_left := 180.0
+var mission_route_points: Array[Vector3] = []
+var mission_route_index := 1
+var mission_result_overlay: ColorRect
+var mission_result_label: Label
+var mission_retry_button: Button
+var mission_crash_penalty := 0
 
 var info_label: Label
 var speed_label: Label
@@ -128,6 +137,16 @@ func _process(delta: float) -> void:
 	if session_ready:
 		session_elapsed += delta
 		clock_label.text = "TIME  %02d:%02d" % [int(session_elapsed) / 60, int(session_elapsed) % 60]
+	if mission_started and not mission_finished:
+		mission_time_left = maxf(mission_time_left - delta, 0.0)
+		var seconds_left := int(ceil(mission_time_left))
+		timer_label.visible = true
+		timer_label.text = "LEVEL 1  %02d:%02d" % [seconds_left / 60, seconds_left % 60]
+		_update_mission_route_progress()
+		if mission_time_left <= 0.0:
+			_finish_mission(false)
+		elif mission_route_index >= mission_route_points.size() and _is_vehicle_inside_parking_bay() and car.speed_kmh < 1.0 and car.selector == "P":
+			_finish_mission(true)
 	if speedometer != null:
 		speedometer.speed_kmh = car.speed_kmh
 		speedometer.queue_redraw()
@@ -265,6 +284,73 @@ func _build_world() -> void:
 	_add_box("Parking bay", parking_target, Vector3(6.5, 0.12, 9.0), Color(0.08, 0.68, 0.28), false)
 	_add_box("Parking divider left", parking_target + Vector3(-3.5, 0.07, 0), Vector3(0.16, 0.025, 9.0), Color.WHITE, false)
 	_add_box("Parking divider right", parking_target + Vector3(3.5, 0.07, 0), Vector3(0.16, 0.025, 9.0), Color.WHITE, false)
+	_build_mission_route()
+
+func _build_mission_route() -> void:
+	mission_route_points = [
+		Vector3(0.0, 0.24, 75.0),
+		Vector3(48.0, 0.24, 72.0),
+		Vector3(68.0, 0.24, 72.0),
+		Vector3(68.0, 0.24, 38.0)
+	]
+	var route_mesh := ImmediateMesh.new()
+	var route_material := StandardMaterial3D.new()
+	route_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	route_material.albedo_color = Color(0.08, 0.78, 1.0, 0.95)
+	route_material.emission_enabled = true
+	route_material.emission = Color(0.04, 0.55, 1.0)
+	route_material.emission_energy_multiplier = 1.8
+	route_mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, route_material)
+	for point in mission_route_points:
+		route_mesh.surface_add_vertex(point)
+	route_mesh.surface_end()
+	var route_instance := MeshInstance3D.new()
+	route_instance.name = "Level1RouteLine"
+	route_instance.mesh = route_mesh
+	add_child(route_instance)
+
+func _update_mission_route_progress() -> void:
+	while mission_route_index < mission_route_points.size():
+		if car.global_position.distance_to(mission_route_points[mission_route_index]) > 9.0:
+			break
+		mission_route_index += 1
+	if minimap != null:
+		minimap.route_index = mission_route_index
+		minimap.queue_redraw()
+
+func _is_vehicle_inside_parking_bay() -> bool:
+	for x in [-0.95, 0.95]:
+		for z in [-2.10, 2.10]:
+			var corner: Vector3 = car.global_transform * Vector3(x, 0.0, z)
+			if absf(corner.x - parking_target.x) > 3.25 or absf(corner.z - parking_target.z) > 4.5:
+				return false
+	return true
+
+func _finish_mission(success: bool) -> void:
+	mission_finished = true
+	mission_started = false
+	_reset_touch_controls()
+	car.brake = true
+	var score := maxi(0, int(mission_time_left * 10.0) + (1000 if success else 0) - mission_crash_penalty)
+	mission_result_label.text = ("MISSION COMPLETE" if success else "TIME EXPIRED") + "\nSCORE  %d" % score
+	mission_retry_button.text = "RETRY LEVEL"
+	mission_result_overlay.visible = true
+
+func _retry_mission() -> void:
+	mission_result_overlay.visible = false
+	mission_finished = false
+	mission_started = false
+	mission_time_left = 180.0
+	mission_route_index = 1
+	mission_crash_penalty = 0
+	car.reset_car(Vector3(0.0, 0.55, 75.0), PI * 0.5)
+	engine_start_button.text = "START"
+	engine_start_button.disabled = false
+	timer_label.visible = false
+	info_label.text = "CITY MARKET DISTRICT"
+	if minimap != null:
+		minimap.route_index = 1
+		minimap.queue_redraw()
 
 func _build_environment() -> void:
 	var world_env := WorldEnvironment.new()
@@ -993,6 +1079,20 @@ func _build_hud() -> void:
 	handbrake.button_up.connect(func(): touch["handbrake"] = false)
 	panel.add_child(handbrake)
 
+	mission_result_overlay = ColorRect.new()
+	mission_result_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mission_result_overlay.color = Color(0.01, 0.02, 0.03, 0.86)
+	mission_result_overlay.visible = false
+	mission_result_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	panel.add_child(mission_result_overlay)
+	var result_card := Panel.new()
+	result_card.position = Vector2(300, 130)
+	result_card.size = Vector2(360, 220)
+	mission_result_overlay.add_child(result_card)
+	mission_result_label = _label(result_card, "MISSION COMPLETE", 0.05, 0.12, 0.90, 0.40, 28)
+	mission_retry_button = _add_hud_button(result_card, "RETRY LEVEL", Vector2(80, 135), Vector2(200, 58))
+	mission_retry_button.pressed.connect(_retry_mission)
+
 
 func _add_hud_button(parent: Control, caption: String, at: Vector2, dimensions: Vector2) -> Button:
 	var button := Button.new()
@@ -1224,7 +1324,14 @@ func _select_gear(value: String) -> void:
 		return
 	if car.select_gear(value):
 		if gear_selector != null: gear_selector.set_selected_gear(value)
-		if value == "D": onboarding.trigger("gear_select")
+		if value == "D":
+			onboarding.trigger("gear_select")
+			if not mission_started and not mission_finished:
+				mission_started = true
+				mission_time_left = 180.0
+				mission_route_index = 1
+				mission_crash_penalty = 0
+				info_label.text = "FOLLOW THE BLUE ROUTE"
 	else:
 		if gear_selector != null: gear_selector.set_selected_gear(car.selector)
 		info_label.text = "STOP AND HOLD BRAKE TO SELECT P OR R"
