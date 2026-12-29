@@ -140,6 +140,7 @@ jobs:
           print("Step 2 touch controls checks passed (wheel, pedals, handbrake and P/R/N/D selector).")
           speedometer = Path("godot/Scripts/speedometer_control.gd").read_text()
           assert "PI + fraction * PI" in speedometer
+          assert 'speedometer_control.position = Vector2(414, 74)' in game and 'speedometer_control.size = Vector2(132, 78)' in game
           assert "Explore the city" not in game
           assert 'gear_label.visible = false' in game
           assert '"ACCEL"' not in pedals and '"BRAKE"' not in pedals
