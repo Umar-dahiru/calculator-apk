@@ -283,6 +283,12 @@ func _run_mission_smoke() -> void:
 	var indicator_click_player: AudioStreamPlayer = game.get("indicator_click_player")
 	if not _check(indicator_click_player.playing, "Indicator should click when activated"):
 		return
+	game.set("session_elapsed", 0.0)
+	game.call("_update_vehicle_indicators")
+	var player_left_indicator: MeshInstance3D = player_visual.find_child("IndicatorFrontLeft", true, false)
+	var player_right_indicator: MeshInstance3D = player_visual.find_child("IndicatorFrontRight", true, false)
+	if not _check(player_left_indicator.visible and not player_right_indicator.visible, "Left indicator should blink on the left side only"):
+		return
 	game.call("_set_indicator", -1)
 	if not _check(int(game.get("indicator_direction")) == 0, "Second indicator tap should deactivate it"):
 		return
