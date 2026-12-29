@@ -127,11 +127,17 @@ func _run_mission_smoke() -> void:
 	game.call("_place_traffic", traffic[0], 100.0)
 	var pedestrian_agents: Array = game.get("pedestrians")
 	var crossing_test_person: Node3D = pedestrian_agents[0]["node"] if pedestrian_agents.size() > 0 else null
+	var original_pedestrian_position := crossing_test_person.global_position if crossing_test_person != null else Vector3.ZERO
 	if crossing_test_person != null:
 		crossing_test_person.global_position = traffic[0].global_position
 	game.call("_process", 0.016)
 	if not _check(float(traffic_distances[0]) == 100.0, "Traffic should stop to avoid a pedestrian"):
 		return
+	if crossing_test_person != null:
+		crossing_test_person.global_position = original_pedestrian_position
+	for index in range(traffic_distances.size()):
+		traffic_distances[index] = float(index) * 72.0
+	game.set("traffic_light_phase", 0.0)
 	var pedestrians: Array = game.get("pedestrians")
 	if not _check(pedestrians.size() == 22, "City should include 22 pedestrian agents"):
 		return
