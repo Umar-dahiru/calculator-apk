@@ -1218,7 +1218,15 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 	root.add_child(shadow)
 
 	# SUV-sized rounded visual volumes: 4.9 m long, 2.0 m wide, about 1.9 m high.
-	_add_child_box(root, Vector3(2.0, 0.58, 4.9), Vector3(0, 0.36, 0), paint)
+	var rounded_body := MeshInstance3D.new()
+	var rounded_body_mesh := SphereMesh.new()
+	rounded_body_mesh.radius = 1.0
+	rounded_body_mesh.height = 2.0
+	rounded_body.mesh = rounded_body_mesh
+	rounded_body.scale = Vector3(1.0, 0.29, 2.45)
+	rounded_body.position = Vector3(0, 0.36, 0)
+	rounded_body.material_override = body_material
+	root.add_child(rounded_body)
 	_add_child_box(root, Vector3(1.88, 0.24, 1.42), Vector3(0, 0.72, -1.62), paint.lightened(0.07))
 	_add_child_box(root, Vector3(1.86, 0.26, 1.30), Vector3(0, 0.70, 1.70), paint.darkened(0.04))
 	_add_child_box(root, Vector3(1.70, 0.82, 2.55), Vector3(0, 0.91, 0.0), paint.darkened(0.025))
