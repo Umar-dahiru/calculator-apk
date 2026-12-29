@@ -72,6 +72,73 @@ func _run_mission_smoke() -> void:
 	if not _check(not pause_overlay.visible and not paused, "Resume should unpause the game"):
 		return
 
+	game.call("_set_setting", "graphics", "High")
+	var viewport: Viewport = game.get_viewport()
+	if not _check(viewport.msaa_3d == Viewport.MSAA_4X, "High graphics should enable 4x MSAA"):
+		return
+	game.call("_set_setting", "graphics", "Low")
+	if not _check(viewport.msaa_3d == Viewport.MSAA_DISABLED, "Low graphics should disable MSAA"):
+		return
+	var sun: DirectionalLight3D = game.get("sun_light")
+	game.call("_set_setting", "shadows", "On")
+	if not _check(sun.shadow_enabled, "Shadow setting should enable sun shadows"):
+		return
+	game.call("_set_setting", "shadows", "Off")
+	game.call("_set_setting", "traffic", "High")
+	var high_traffic_count := 0
+	for vehicle in traffic:
+		if vehicle.visible: high_traffic_count += 1
+	if not _check(high_traffic_count == 8, "High traffic setting should show all vehicle variants"):
+		return
+	game.call("_set_setting", "traffic", "Low")
+	game.call("_set_setting", "view_distance", "Far")
+	if not _check(is_equal_approx(main_camera.far, 260.0), "Far view-distance option should increase draw distance"):
+		return
+	game.call("_set_setting", "view_distance", "Near")
+	var steering_buttons: Control = game.get("steering_buttons")
+	var steering_wheel: Control = game.get("steering_wheel")
+	game.call("_set_setting", "steering", "Buttons")
+	if not _check(steering_buttons.visible and not steering_wheel.visible, "Button steering mode should show button controls"):
+		return
+	game.call("_set_setting", "steering", "Tilt")
+	if not _check(not steering_buttons.visible and not steering_wheel.visible, "Tilt steering should hide wheel and button controls"):
+		return
+	game.call("_set_setting", "steering", "Wheel")
+	if not _check(steering_wheel.visible, "Wheel steering mode should show the wheel"):
+		return
+	game.call("_set_setting", "sensitivity", 0.55)
+	if not _check(is_equal_approx(float(steering_wheel.get("sensitivity")), 0.55), "Steering sensitivity slider should update the wheel"):
+		return
+	game.call("_set_setting", "control_size", 1.1)
+	if not _check(is_equal_approx(steering_wheel.scale.x, 1.1), "Control-size slider should scale the wheel"):
+		return
+	game.call("_set_setting", "control_size", 1.0)
+	game.call("_set_setting", "route_line", "Off")
+	var route_line: MeshInstance3D = game.get("route_line_instance")
+	if not _check(not route_line.visible and not bool(minimap.get("show_route")), "Route-line setting should hide route on road and mini-map"):
+		return
+	game.call("_set_setting", "route_line", "On")
+	game.set("traffic_light_phase", 0.0)
+	car.global_position = Vector3(70.5, 0.55, 0.0)
+	game.call("_set_setting", "traffic_help", "On")
+	game.call("_update_player_traffic_help")
+	var location_label: Label = game.get("info_label")
+	if not _check(location_label.text == "RED LIGHT - STOP", "Traffic-light help should warn at a red signal"):
+		return
+	game.call("_set_setting", "traffic_help", "Off")
+	game.call("_update_player_traffic_help")
+	car.reset_car(Vector3(0.0, 0.55, 75.0), PI * 0.5)
+	game.call("_set_setting", "music", 0.3)
+	game.call("_set_setting", "engine_sound", 0.4)
+	game.call("_set_setting", "horn_sound", 0.5)
+	if not _check(is_equal_approx(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index("Music")), 0.3), "Music slider should update the Music bus"):
+		return
+	if not _check(is_equal_approx(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index("Engine")), 0.4), "Engine slider should update the Engine bus"):
+		return
+	var horn_player: AudioStreamPlayer = game.get("horn_player")
+	if not _check(is_equal_approx(horn_player.volume_db, linear_to_db(0.5)), "Horn slider should update horn volume"):
+		return
+
 	game.call("_start_engine")
 	if not _check(bool(car.get("engine_running")), "Start button should start the parked engine"):
 		return
