@@ -23,7 +23,7 @@ func _gui_input(event: InputEvent) -> void:
 			dragging = false
 			accept_event()
 	elif dragging and (event is InputEventScreenDrag or event is InputEventMouseMotion):
-		var dx := event.position.x - _last_x
+		var dx: float = event.position.x - _last_x
 		_last_x = event.position.x
 		wheel_angle = clampf(wheel_angle + dx * 0.025 * sensitivity, -PI, PI)
 		steering_value = wheel_angle / PI
@@ -41,10 +41,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var c := size * 0.5
 	var r := minf(size.x, size.y) * 0.43
-	# Thick black grip with a subtle silver outer rim.
 	draw_arc(c, r, 0.0, TAU, 72, Color(0.68, 0.73, 0.78), 19.0, true)
 	draw_arc(c, r, 0.0, TAU, 72, Color(0.018, 0.022, 0.028), 15.0, true)
-	# Three silver spokes rotate with the wheel.
 	for index in range(3):
 		var angle := wheel_angle + float(index) * TAU / 3.0 - PI * 0.5
 		var inner := c + Vector2(cos(angle), sin(angle)) * 12.0
