@@ -1181,6 +1181,10 @@ func _build_player() -> void:
 func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_class: String = "SUV") -> Node3D:
 	if player_vehicle: brake_lamps.clear()
 	var root := Node3D.new()
+	var rim_tint := Color(0.62, 0.66, 0.70)
+	if vehicle_class == "luxury": rim_tint = Color(0.30, 0.33, 0.37)
+	elif vehicle_class == "sport": rim_tint = Color(0.12, 0.14, 0.17)
+	elif vehicle_class == "electric": rim_tint = Color(0.76, 0.79, 0.82)
 	var body_material := _material(paint)
 	body_material.metallic = 0.68
 	body_material.roughness = 0.23
@@ -1365,7 +1369,7 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 			rim_mesh.height = 0.32
 			rim.mesh = rim_mesh
 			rim.rotation.z = PI * 0.5
-			rim.material_override = _material(Color(0.62, 0.66, 0.70))
+			rim.material_override = _material(rim_tint)
 			wheel_pivot.add_child(rim)
 			for spoke in range(5):
 				var angle := float(spoke) * TAU / 5.0
@@ -1375,7 +1379,7 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 				spoke_instance.mesh = spoke_mesh
 				spoke_instance.position = Vector3(0.18, sin(angle) * 0.08, cos(angle) * 0.08)
 				spoke_instance.rotation.x = angle
-				spoke_instance.material_override = _material(Color(0.72, 0.76, 0.80))
+				spoke_instance.material_override = _material(rim_tint.lightened(0.12))
 				wheel_pivot.add_child(spoke_instance)
 			for tread in range(10):
 				var angle := float(tread) * TAU / 10.0
