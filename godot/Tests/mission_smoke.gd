@@ -82,6 +82,19 @@ func _run_mission_smoke() -> void:
 		return
 	if not _check(bool(game.get("mission_started")), "Mission timer should start when Drive is selected"):
 		return
+	var accelerator: Control = game.get("accelerator_pedal_control")
+	accelerator.pressure_changed.emit(0.65)
+	game.call("_physics_process", 0.016)
+	if not _check(is_equal_approx(float(car.get("throttle")), 0.65), "Accelerator pressure should produce proportional throttle"):
+		return
+	accelerator.pressure_changed.emit(0.0)
+	game.call("_physics_process", 0.016)
+	game.call("_set_setting", "gearbox", "Manual")
+	var gear_before := int(car.get("gear"))
+	game.call("_manual_shift_up")
+	if not _check(int(car.get("gear")) > gear_before, "Manual + paddle should upshift"):
+		return
+	game.call("_set_setting", "gearbox", "Auto")
 
 	var target: Vector3 = game.get("parking_target")
 	car.global_position = Vector3(target.x, 0.55, target.z)
