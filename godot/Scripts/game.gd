@@ -454,8 +454,8 @@ func _update_mission_route_progress() -> void:
 		minimap.queue_redraw()
 
 func _is_vehicle_inside_parking_bay() -> bool:
-	for x in [-0.95, 0.95]:
-		for z in [-2.10, 2.10]:
+	for x in [-0.99, 0.99]:
+		for z in [-2.44, 2.44]:
 			var corner: Vector3 = car.global_transform * Vector3(x, 0.0, z)
 			if absf(corner.x - parking_target.x) > parking_bay_width * 0.5 - 0.08 or absf(corner.z - parking_target.z) > parking_bay_depth * 0.5 - 0.08:
 				return false
