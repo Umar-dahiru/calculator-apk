@@ -112,7 +112,7 @@ jobs:
               assert token in game, f"missing rendering/architecture feature: {token}"
           for token in ["RigidBody3D", "select_gear", "ABS_SLIP_LIMIT", "_engine_torque", "wheel_radius", "final_drive"]:
               assert token in car, f"missing vehicle physics feature: {token}"
-          assert "brake_interlock" in tutorial and "user://onboarding_seen.cfg" in tutorial
+          assert "user://onboarding_seen.cfg" in tutorial and "DRIVING NOTE" in tutorial
           assert "NORMAL_MAP" in shader and "METALLIC" in shader and "ROUGHNESS" in shader
           assert "steering_changed" in Path("godot/Scripts/steering_wheel_control.gd").read_text()
           wheel = Path("godot/Scripts/steering_wheel_control.gd").read_text()
