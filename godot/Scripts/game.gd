@@ -438,6 +438,7 @@ func _retry_mission() -> void:
 	mission_crash_penalty = 0
 	mission_failure_reason = "TIME EXPIRED"
 	car.reset_car(Vector3(0.0, 0.55, 75.0), PI * 0.5)
+	if gear_selector != null: gear_selector.set_selected_gear("P")
 	engine_start_button.text = "START"
 	engine_start_button.disabled = false
 	timer_label.visible = false
