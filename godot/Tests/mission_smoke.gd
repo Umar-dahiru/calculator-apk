@@ -238,6 +238,21 @@ func _run_mission_smoke() -> void:
 	game.call("_process", 0.016)
 	if not _check(engine_player.playing, "Engine loop should play after engine start"):
 		return
+	var reverse_lamps: Array = game.get("reverse_lamps")
+	if not _check(reverse_lamps.size() == 2, "Player car should have two reverse lamps"):
+		return
+	game.call("_select_gear", "R")
+	game.call("_process", 0.016)
+	var reverse_material := reverse_lamps[0].material_override as StandardMaterial3D
+	if not _check(str(car.get("selector")) == "R" and reverse_material.emission_energy_multiplier > 1.0, "Reverse gear should illuminate white reverse lamps"):
+		return
+	game.call("_select_gear", "N")
+	if not _check(str(car.get("selector")) == "N", "Gear selector should support Neutral"):
+		return
+	game.call("_select_gear", "P")
+	game.call("_process", 0.016)
+	if not _check(str(car.get("selector")) == "P" and reverse_material.emission_energy_multiplier == 0.0, "Park should switch reverse lamps off"):
+		return
 	car.set("brake", false)
 	game.call("_select_gear", "D")
 	if not _check(str(car.get("selector")) == "P", "Drive must be blocked without brake"):
