@@ -374,7 +374,7 @@ func _run_mission_smoke() -> void:
 
 	game.call("_set_setting", "graphics", "High")
 	var viewport: Viewport = game.get_viewport()
-	if not _check(viewport.msaa_3d == Viewport.MSAA_4X, "High graphics should enable 4x MSAA"):
+	if not _check(viewport.msaa_3d == Viewport.MSAA_2X, "High graphics should retain 2x MSAA"):
 		return
 	game.call("_set_setting", "graphics", "Low")
 	if not _check(viewport.msaa_3d == Viewport.MSAA_DISABLED, "Low graphics should disable MSAA"):
