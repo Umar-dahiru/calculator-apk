@@ -1541,7 +1541,8 @@ func _make_cc0_vehicle_model(model_name: String, paint: Color, dimensions: Vecto
 		glass_material.roughness = 0.16
 		glass_material.clearcoat_enabled = true
 		glass_material.clearcoat = 0.88
-		body.set_surface_override_material(3, glass_material)
+		var glass_surface_index := 3 if model_name == "suv" else (5 if model_name == "van" else 4)
+		body.set_surface_override_material(glass_surface_index, glass_material)
 	if model_name == "hatchback_sports":
 		var electric_panel := MeshInstance3D.new()
 		electric_panel.name = "SmoothElectricFrontPanel"
