@@ -148,7 +148,11 @@ jobs:
           print("Step 2 touch controls checks passed (wheel, pedals, handbrake and P/R/N/D selector).")
           speedometer = Path("godot/Scripts/speedometer_control.gd").read_text()
           assert "PI + fraction * PI" in speedometer
-          assert 'speedometer_control.position = Vector2(414, 74)' in game and 'speedometer_control.size = Vector2(132, 78)' in game
+          assert 'speedometer_control.position = Vector2(430, 32)' in game and 'speedometer_control.size = Vector2(100, 60)' in game
+          assert 'custom_minimum_size = Vector2(100, 60)' in speedometer
+          assert '_add_hud_button(panel, "ENGINE"' in game and 'engine_start_button.text = "ENGINE"' in game
+          assert 'viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED' in game and 'mirror_frames.append(frame)' in game
+          assert '"quality": "Medium"' in menu
           assert "Explore the city" not in game
           assert 'gear_label.visible = false' in game
           assert '"ACCEL"' not in pedals and '"BRAKE"' not in pedals
@@ -168,7 +172,7 @@ jobs:
           assert 'var horn_button_control: Button' in game and 'horn_button_control.button_down.connect' in game
           assert 'call_deferred("_start_city_music")' in game
           assert 'stream.loop_end = sample_count' in game and 'func _make_gear_click_stream()' in game
-          assert 'func _build_mirrors(panel: Control)' in game and 'SubViewport.UPDATE_ALWAYS' in game
+          assert 'func _build_mirrors(panel: Control)' in game and 'SubViewport.UPDATE_ALWAYS' in game and 'SubViewport.UPDATE_DISABLED' in game
           assert 'func _toggle_mirror(index: int)' in game and 'mirror_camera.look_at' in game
           assert 'DoorPivotLeft' in game and 'CockpitSteeringWheel' in game
           assert 'cockpit_dials' in game and 'FUEL' in game and 'RPM' in game
