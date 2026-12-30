@@ -78,7 +78,7 @@ func _process(delta: float) -> void:
 		launch_sent = true
 		driving_started.emit({
 			"transmission": "Auto",
-			"quality": "Low",
+			"quality": "Medium",
 			"tyres": "Road",
 			"paint": "Midnight Blue",
 			"traffic": "Low",
