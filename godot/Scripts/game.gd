@@ -2655,7 +2655,6 @@ func _add_child_cylinder(parent: Node3D, top_radius: float, bottom_radius: float
 	instance.mesh = mesh
 	instance.position = at
 	instance.material_override = _material(tint)
-	instance.visibility_range_end = 150.0
 	parent.add_child(instance)
 	return instance
 
