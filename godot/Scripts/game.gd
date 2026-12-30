@@ -126,7 +126,7 @@ var material_cache: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
-	Engine.max_fps = 30
+	Engine.max_fps = 30 if OS.get_name() == "Android" else 0
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	if OS.get_name() == "Android":
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
