@@ -319,8 +319,9 @@ func _run_mission_smoke() -> void:
 		return
 	var mirror_controls: Array = game.get("mirror_controls")
 	var mirror_frames: Array = game.get("mirror_frames")
+	var mirror_toggle_buttons: Array = game.get("mirror_toggle_buttons")
 	for mirror_index in range(mirror_viewports.size()):
-		if not _check(mirror_viewports[mirror_index].size.x <= 320 and mirror_viewports[mirror_index].size.y <= 180 and mirror_viewports[mirror_index].render_target_update_mode == SubViewport.UPDATE_DISABLED and not mirror_controls[mirror_index].visible and not mirror_frames[mirror_index].visible, "Mirrors should start hidden with their render targets disabled"):
+		if not _check(mirror_viewports[mirror_index].size.x <= 320 and mirror_viewports[mirror_index].size.y <= 180 and mirror_viewports[mirror_index].render_target_update_mode == SubViewport.UPDATE_DISABLED and not mirror_controls[mirror_index].visible and not mirror_frames[mirror_index].visible and mirror_toggle_buttons[mirror_index].visible and mirror_toggle_buttons[mirror_index].text == "M", "Mirrors should start hidden, stop rendering and keep their M toggle visible"):
 			return
 	game.call("_toggle_mirror", 0)
 	if not _check(mirror_controls[0].visible and mirror_frames[0].visible and mirror_viewports[0].render_target_update_mode == SubViewport.UPDATE_ALWAYS, "Mirror tap should enable and show its rear-view panel"):
