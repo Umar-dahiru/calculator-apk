@@ -321,7 +321,17 @@ func _physics_process(_delta: float) -> void:
 	var keyboard_throttle := Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
 	car.throttle = maxf(float(touch.get("accel", 0.0)), 1.0 if keyboard_throttle else 0.0)
 	car.brake = bool(touch.get("brake", false)) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
-	car.handbrake = bool(touch.get("handbrake", false)) or Input.is_key_pressed(KEY_SPACE)
+	var requested_handbrake := bool(touch.get("handbrake", false)) or Input.is_key_pressed(KEY_SPACE)
+	if car.engine_running and car.selector == "D" and car.throttle > 0.01:
+		# Pressing the accelerator in Drive releases the parking brake automatically.
+		requested_handbrake = false
+		touch["handbrake"] = false
+		if handbrake_button_control != null:
+			handbrake_button_control.button_pressed = false
+	car.handbrake = requested_handbrake
+	if car.selector == "D" and car.engine_running and car.throttle > 0.08 and not car.drive_block_reason.is_empty():
+		if car.drive_block_reason in ["FOOT BRAKE HELD", "HANDBRAKE HELD", "NO WHEEL-ROAD CONTACT"]:
+			info_label.text = "MOVEMENT BLOCKED: " + car.drive_block_reason
 	if car.throttle > 0.01 and not _last_throttle_input: onboarding.trigger("acceleration")
 	if car.brake and not _last_brake_input: onboarding.trigger("braking")
 	if car.abs_active and not _last_abs_state: onboarding.trigger("abs")
