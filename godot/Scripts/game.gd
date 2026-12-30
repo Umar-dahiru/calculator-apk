@@ -1389,9 +1389,16 @@ func _build_traffic() -> void:
 		add_child(vehicle)
 		traffic.append(vehicle)
 		var brake_pair: Array[MeshInstance3D] = []
-		for part in vehicle.get_children():
-			if part is MeshInstance3D and str(part.name).begins_with("TrafficBrakeLamp"):
-				brake_pair.append(part)
+		for side in [-1.0, 1.0]:
+			var brake_lamp := MeshInstance3D.new()
+			brake_lamp.name = "TrafficBrakeLampLeft" if side < 0.0 else "TrafficBrakeLampRight"
+			var lamp_mesh := BoxMesh.new()
+			lamp_mesh.size = Vector3(0.24, 0.10, 0.045)
+			brake_lamp.mesh = lamp_mesh
+			brake_lamp.position = Vector3(side * 0.47, 0.78, 1.20)
+			brake_lamp.material_override = _emissive_material(Color(0.95, 0.025, 0.012))
+			vehicle.add_child(brake_lamp)
+			brake_pair.append(brake_lamp)
 		traffic_brake_lamps.append(brake_pair)
 		traffic_distance.append(float(i) * 576.0 / float(specs.size()))
 		var horsepower := float(spec["hp"])
