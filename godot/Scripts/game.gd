@@ -84,6 +84,11 @@ var brake_lamps: Array[MeshInstance3D] = []
 var reverse_lamps: Array[MeshInstance3D] = []
 var crash_scratches: Array[MeshInstance3D] = []
 var cockpit_dials: Array[MeshInstance3D] = []
+var vehicle_wheels: Array[Node3D] = []
+var vehicle_wheel_pivots: Array[Node3D] = []
+var vehicle_door_pivots: Array[Node3D] = []
+var indicator_lamps: Array[MeshInstance3D] = []
+var cockpit_steering_wheel: MeshInstance3D
 var fuel_level := 0.82
 var pause_button: Button
 var engine_start_button: Button
@@ -1580,6 +1585,25 @@ func _make_cc0_vehicle_model(model_name: String, paint: Color, dimensions: Vecto
 			if not interior_parts.has(part_name) and not cockpit_dials.has(part) and not part_name.begins_with("BrakeLamp") and not part_name.begins_with("ReverseLamp") and not part_name.begins_with("Indicator"):
 				part.visible = false
 		root.add_child(interior)
+		vehicle_wheels.clear()
+		vehicle_wheel_pivots.clear()
+		vehicle_door_pivots.clear()
+		indicator_lamps.clear()
+		cockpit_steering_wheel = null
+		for item in root.find_children("*", "Node3D", true, false):
+			var item_name := str(item.name)
+			var wheel_name := item_name.to_lower()
+			if wheel_name.begins_with("wheel_") and wheel_name != "wheel_back":
+				vehicle_wheels.append(item as Node3D)
+			elif item_name.begins_with("WheelPivot"):
+				vehicle_wheel_pivots.append(item as Node3D)
+			elif item_name == "DoorPivotLeft" or item_name == "DoorPivotRight":
+				vehicle_door_pivots.append(item as Node3D)
+			elif item_name == "CockpitSteeringWheel":
+				cockpit_steering_wheel = item as MeshInstance3D
+		for part in root.find_children("*", "MeshInstance3D", true, false):
+			if str(part.name).begins_with("Indicator"):
+				indicator_lamps.append(part as MeshInstance3D)
 	return root
 
 func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_class: String = "SUV") -> Node3D:
@@ -2305,10 +2329,9 @@ func _set_indicator(direction: int) -> void:
 func _update_vehicle_indicators() -> void:
 	var blink_on := fposmod(session_elapsed, 1.0) < 0.5
 	if car_visual != null:
-		for item in car_visual.find_children("*", "MeshInstance3D", true, false):
-			if item is MeshInstance3D and str(item.name).begins_with("Indicator"):
-				var is_left := str(item.name).ends_with("Left")
-				item.visible = blink_on and indicator_direction != 0 and ((indicator_direction < 0 and is_left) or (indicator_direction > 0 and not is_left))
+		for item in indicator_lamps:
+			var is_left := str(item.name).ends_with("Left")
+			item.visible = blink_on and indicator_direction != 0 and ((indicator_direction < 0 and is_left) or (indicator_direction > 0 and not is_left))
 	for i in range(traffic.size()):
 		var along := fposmod(traffic_distance[i], 144.0)
 		var turning := along < 10.0 or along > 134.0
@@ -2632,23 +2655,22 @@ func _update_camera(delta: float) -> void:
 	if car_visual != null:
 		car_visual.rotation.z = lerpf(car_visual.rotation.z, -car.steer * 0.035, clampf(delta * 5.0, 0.0, 1.0))
 		car_visual.rotation.x = lerpf(car_visual.rotation.x, (0.025 if car.brake else (-0.018 if car.throttle > 0.01 else 0.0)) + clampf(car.linear_velocity.y * 0.02, -0.04, 0.04), clampf(delta * 4.0, 0.0, 1.0))
-		for item in car_visual.find_children("*", "Node3D", true, false):
-			var wheel_name := str(item.name).to_lower()
-			if wheel_name.begins_with("wheel_") and wheel_name != "wheel_back":
-				item.rotate_object_local(Vector3.RIGHT, delta * car.speed_kmh * 0.035)
-				if wheel_name.begins_with("wheel_front"):
-					item.rotation.y = car.steer * 0.55
-		for item in car_visual.find_children("*", "Node3D", true, false):
-			if item is Node3D and item.name.begins_with("WheelPivot"):
-				item.rotate_object_local(Vector3.RIGHT, delta * car.speed_kmh * 0.035)
-				item.position.y = -0.12 + clampf(-car.linear_velocity.y * 0.018, -0.06, 0.06)
-				if item.position.z < 0.0: item.rotation.y = car.steer * 0.55
-			elif item is MeshInstance3D and item.name == "CockpitSteeringWheel":
-				item.rotation.z = lerpf(item.rotation.z, -car.steer * 0.72, clampf(delta * 9.0, 0.0, 1.0))
-			elif item is Node3D and item.name == "DoorPivotLeft":
-				item.rotation.y = lerpf(item.rotation.y, -0.30 if not car.engine_running else 0.0, clampf(delta * 2.2, 0.0, 1.0))
-			elif item is Node3D and item.name == "DoorPivotRight":
-				item.rotation.y = lerpf(item.rotation.y, 0.30 if not car.engine_running else 0.0, clampf(delta * 2.2, 0.0, 1.0))
+		for wheel in vehicle_wheels:
+			var wheel_name := str(wheel.name).to_lower()
+			wheel.rotate_object_local(Vector3.RIGHT, delta * car.speed_kmh * 0.035)
+			if wheel_name.begins_with("wheel_front"):
+				wheel.rotation.y = car.steer * 0.55
+		for wheel_pivot in vehicle_wheel_pivots:
+			wheel_pivot.rotate_object_local(Vector3.RIGHT, delta * car.speed_kmh * 0.035)
+			wheel_pivot.position.y = -0.12 + clampf(-car.linear_velocity.y * 0.018, -0.06, 0.06)
+			if wheel_pivot.position.z < 0.0: wheel_pivot.rotation.y = car.steer * 0.55
+		if cockpit_steering_wheel != null:
+			cockpit_steering_wheel.rotation.z = lerpf(cockpit_steering_wheel.rotation.z, -car.steer * 0.72, clampf(delta * 9.0, 0.0, 1.0))
+		for door_pivot in vehicle_door_pivots:
+			if door_pivot.name == "DoorPivotLeft":
+				door_pivot.rotation.y = lerpf(door_pivot.rotation.y, -0.30 if not car.engine_running else 0.0, clampf(delta * 2.2, 0.0, 1.0))
+			else:
+				door_pivot.rotation.y = lerpf(door_pivot.rotation.y, 0.30 if not car.engine_running else 0.0, clampf(delta * 2.2, 0.0, 1.0))
 
 func _manual_shift_up() -> void:
 	car.manual_shift_up()
