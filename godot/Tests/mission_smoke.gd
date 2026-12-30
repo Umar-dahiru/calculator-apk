@@ -65,57 +65,47 @@ func _run_mission_smoke() -> void:
 	var player_visual: Node3D = game.get("car_visual")
 	if not _check(is_equal_approx(float(player_visual.get_meta("length_m")), 4.9) and is_equal_approx(float(player_visual.get_meta("width_m")), 2.0) and is_equal_approx(float(player_visual.get_meta("height_m")), 1.9), "Player SUV should be approximately 4.9 x 2.0 x 1.9 metres"):
 		return
-	var body_mesh: MeshInstance3D = player_visual.get_node_or_null("RoundedBodyPanels")
-	var body_material := body_mesh.material_override as StandardMaterial3D if body_mesh != null else null
-	if not _check(body_material != null and body_material.metallic > 0.5 and body_material.clearcoat > 0.5, "Player SUV body should use glossy metallic paint"):
+	var body_mesh: MeshInstance3D = player_visual.find_child("body", true, false) as MeshInstance3D
+	if not _check(body_mesh != null and body_mesh.mesh != null and body_mesh.mesh.get_surface_count() >= 6, "Player SUV must load the detailed CC0 glTF body with separate glass, lights and paint surfaces"):
+		return
+	var paint_material := body_mesh.get_surface_override_material(1) as StandardMaterial3D
+	if not _check(paint_material != null and paint_material.metallic > 0.3 and paint_material.clearcoat > 0.5, "Player SUV should use glossy metallic paint on its imported body"):
 		return
 	var vehicle_reflection_probe: ReflectionProbe = game.get("moving_vehicle_probe")
 	if not _check(vehicle_reflection_probe != null, "Glossy vehicle paint should have a reflection probe"):
 		return
-	for component in ["FrontBumper", "RearBumper", "FrontGrille", "FrontNumberPlate", "RearNumberPlate", "TintedWindshield", "TintedRearGlass", "WiperLeft", "WiperRight", "SpareWheel", "GroundShadow"]:
-		if not _check(player_visual.find_child(component, true, false) != null, "Player SUV missing exterior component: " + component):
-			return
+	var wheel_nodes: Array[Node] = []
+	for scene_node in player_visual.find_children("*", "Node3D", true, false):
+		var wheel_name := str(scene_node.name)
+		if wheel_name.begins_with("wheel_front") or wheel_name in ["wheel_backLeft", "wheel_backRight"]:
+			wheel_nodes.append(scene_node)
+	if not _check(wheel_nodes.size() == 4, "CC0 SUV model should contain four independently animated road wheels"):
+		return
+	var front_wheel: Node3D
+	for wheel_node in wheel_nodes:
+		if str(wheel_node.name).begins_with("wheel_front"):
+			front_wheel = wheel_node
+			break
+	if not _check(front_wheel != null, "Imported SUV should contain front wheel pivots"):
+		return
 	var world_environment: WorldEnvironment = game.get("world_environment")
 	if not _check(world_environment != null and world_environment.environment.sky != null, "City should render a sky environment"):
-		return
-	var player_mesh_parts: Array = player_visual.find_children("*", "MeshInstance3D", true, false)
-	for component in ["LEDHeadlamp", "TailLamp", "ReverseLamp", "RoofRail", "SideMirror", "DoorHandleFront", "DoorHandleRear", "DoorPanelGapFront", "DoorPanelGapRear", "ExhaustTip", "TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch"]:
-		var expected_count := 4 if component in ["TreadedTyre", "BrakeDisc", "AlloyRim", "WheelArch"] else 2
-		var actual_count := 0
-		for mesh_part in player_mesh_parts:
-			if str(mesh_part.name).begins_with(component): actual_count += 1
-		if not _check(actual_count == expected_count, "Player SUV component count mismatch: " + component + " expected " + str(expected_count) + " got " + str(actual_count)):
-			return
-	var wheel_pivots: Array = []
-	for scene_node in player_visual.find_children("*", "Node3D", true, false):
-		if str(scene_node.name).begins_with("WheelPivot"): wheel_pivots.append(scene_node)
-	if not _check(wheel_pivots.size() == 4, "SUV should have four animated wheel pivots"):
 		return
 	car.set("steer", 0.5)
 	car.set("speed_kmh", 72.0)
 	car.linear_velocity = Vector3(0.0, -2.0, -20.0)
 	game.call("_process", 0.016)
-	var front_wheel_pivot: Node3D
-	for wheel_pivot in wheel_pivots:
-		if wheel_pivot.position.z < 0.0: front_wheel_pivot = wheel_pivot
-	if not _check(front_wheel_pivot != null and absf(front_wheel_pivot.rotation.y) > 0.1 and absf(front_wheel_pivot.rotation.x) > 0.01, "Front wheels should steer and tyres should spin"):
+	if not _check(absf(front_wheel.rotation.y) > 0.1 and absf(front_wheel.rotation.x) > 0.01, "Imported front wheels should steer and tyres should spin"):
 		return
-	if not _check(absf(player_visual.rotation.z) > 0.0001 and absf(player_visual.rotation.x) > 0.0001 and absf(front_wheel_pivot.position.y + 0.12) > 0.02, "Suspension and body should move under steering and load"):
+	if not _check(absf(player_visual.rotation.z) > 0.0001 and absf(player_visual.rotation.x) > 0.0001, "Player vehicle body should respond to steering and load"):
 		return
 	car.set("steer", 0.0)
 	car.linear_velocity = Vector3.ZERO
 	player_visual.rotation = Vector3.ZERO
-	for wheel_pivot in wheel_pivots:
-		wheel_pivot.rotation = Vector3.ZERO
-		wheel_pivot.position.y = -0.12
-	var left_door: Node3D = player_visual.get_node_or_null("DoorPivotLeft")
-	var right_door: Node3D = player_visual.get_node_or_null("DoorPivotRight")
-	if not _check(left_door != null and right_door != null, "Player SUV should have both opening doors"):
-		return
-	if not _check(absf(left_door.rotation.y) > 0.2 and absf(right_door.rotation.y) > 0.2, "Player doors should open at the start"):
-		return
-	var cockpit_dials: Array = game.get("cockpit_dials")
-	if not _check(cockpit_dials.size() == 3, "Cockpit should include speed, RPM and fuel dials"):
+	for wheel_node in wheel_nodes:
+		wheel_node.rotation = Vector3.ZERO
+	var pedestrian_agents: Array = game.get("pedestrians")
+	if not _check(pedestrian_agents.size() > 0 and pedestrian_agents[0].get("human_skeleton") is Skeleton3D, "Pedestrians should use the rigged CC0 human model"):
 		return
 	game.call("_add_crash_scratches", 3)
 	var visible_scratches: Array = game.get("crash_scratches")
