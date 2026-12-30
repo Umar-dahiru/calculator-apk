@@ -594,7 +594,7 @@ func _build_environment() -> void:
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.73, 0.78, 0.82)
-	environment.ambient_light_energy = 0.85
+	environment.ambient_light_energy = 0.78
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	# SSR/SSAO only render on supported Forward+ hardware; probes are the mobile fallback.
 	environment.ssr_enabled = false
@@ -606,16 +606,16 @@ func _build_environment() -> void:
 	environment.ssao_intensity = 1.15
 	environment.fog_enabled = true
 	environment.fog_light_color = Color(0.68, 0.76, 0.81)
-	environment.fog_density = 0.0018
+	environment.fog_density = 0.0012
 	world_env.environment = environment
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
 	sun_light = sun
 	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.15
+	sun.light_energy = 1.28
 	sun.shadow_enabled = true
-	sun.shadow_bias = 0.06
+	sun.shadow_bias = 0.04
 	add_child(sun)
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		environment.volumetric_fog_enabled = true
