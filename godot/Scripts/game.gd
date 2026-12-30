@@ -1400,6 +1400,17 @@ func _build_traffic() -> void:
 			brake_lamp.material_override = _emissive_material(Color(0.95, 0.025, 0.012))
 			vehicle.add_child(brake_lamp)
 			brake_pair.append(brake_lamp)
+		for side in [-1.0, 1.0]:
+			for front in [true, false]:
+				var indicator := MeshInstance3D.new()
+				var side_name := "Left" if side < 0.0 else "Right"
+				indicator.name = ("IndicatorFront" if front else "IndicatorRear") + side_name
+				var indicator_mesh := BoxMesh.new()
+				indicator_mesh.size = Vector3(0.15, 0.08, 0.05)
+				indicator.mesh = indicator_mesh
+				indicator.position = Vector3(side * dimensions.y * 0.46, dimensions.z * 0.58, -dimensions.x * 0.47 if front else dimensions.x * 0.47)
+				indicator.material_override = _emissive_material(Color(1.0, 0.42, 0.025))
+				vehicle.add_child(indicator)
 		traffic_brake_lamps.append(brake_pair)
 		traffic_distance.append(float(i) * 576.0 / float(specs.size()))
 		var horsepower := float(spec["hp"])
