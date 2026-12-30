@@ -1119,7 +1119,7 @@ func _build_pedestrians() -> void:
 	]
 	var styles: Array[String] = ["native", "hijab", "child", "casual", "vendor", "native", "casual"]
 	var skin_tones: Array[Color] = [Color(0.28, 0.16, 0.10), Color(0.42, 0.25, 0.17), Color(0.58, 0.37, 0.26), Color(0.68, 0.46, 0.34), Color(0.36, 0.21, 0.14), Color(0.50, 0.31, 0.21), Color(0.74, 0.53, 0.40)]
-	for i in range(5):
+	for i in range(4):
 		_add_pedestrian(
 			Vector3(-62.0 + float(i) * 19.0, 0, 60.0),
 			Vector3.RIGHT, -66.0, 66.0, 1.0 if i % 2 == 0 else -1.0,
