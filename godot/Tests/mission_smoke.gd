@@ -523,6 +523,17 @@ func _run_mission_smoke() -> void:
 	game.call("_physics_process", 0.016)
 	if not _check(not bool(car.get("handbrake")), "Handbrake should release when the button is released"):
 		return
+	var auto_release_touch: Dictionary = game.get("touch")
+	auto_release_touch["handbrake"] = true
+	auto_release_touch["accel"] = 0.55
+	game.set("touch", auto_release_touch)
+	game.call("_physics_process", 0.016)
+	if not _check(not bool(car.get("handbrake")), "Accelerator in Drive should automatically release the handbrake"):
+		return
+	auto_release_touch["accel"] = 0.0
+	auto_release_touch["handbrake"] = false
+	game.set("touch", auto_release_touch)
+	game.call("_physics_process", 0.016)
 	game.call("_set_setting", "gearbox", "Manual")
 	var gear_before := int(car.get("gear"))
 	game.call("_manual_shift_up")
