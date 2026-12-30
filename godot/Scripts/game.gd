@@ -353,10 +353,12 @@ func _on_driving_started(settings: Dictionary) -> void:
 	car.tyre_compound_grip = 1.12 if compound == "Sport" else (0.92 if compound == "Wet" else 1.0)
 	var paint_name := str(settings.get("paint", "Midnight Blue"))
 	var paint := Color(0.045, 0.12, 0.30) if paint_name == "Midnight Blue" else (Color(0.12, 0.14, 0.17) if paint_name == "Graphite" else (Color(0.82, 0.84, 0.82) if paint_name == "Pearl White" else Color(0.55, 0.035, 0.025)))
-	if car_visual != null: car_visual.queue_free()
-	car_visual = _make_cc0_vehicle_model("suv", paint, Vector3(4.9, 2.0, 1.9), true)
-	car_visual.name = "PlayerVehicleVisual"
-	car.add_child(car_visual)
+	if car_visual == null:
+		car_visual = _make_cc0_vehicle_model("suv", paint, Vector3(4.9, 2.0, 1.9), true)
+		car_visual.name = "PlayerVehicleVisual"
+		car.add_child(car_visual)
+	else:
+		_set_cc0_vehicle_paint(car_visual, paint)
 	var traffic_setting := str(settings.get("traffic", "Medium"))
 	_set_setting("traffic", traffic_setting)
 	car.wet_surface = str(settings.get("weather", "Clear")) == "Rain"
@@ -1414,7 +1416,7 @@ func _build_player() -> void:
 	car.add_child(shape)
 	car.collision_damage.connect(_on_collision_damage)
 
-	car_visual = _make_cc0_vehicle_model("suv", Color(0.05, 0.24, 0.78), Vector3(4.9, 2.0, 1.9), true)
+	car_visual = _make_cc0_vehicle_model("suv", Color(0.045, 0.12, 0.30), Vector3(4.9, 2.0, 1.9), true)
 	car_visual.name = "PlayerVehicleVisual"
 	car.add_child(car_visual)
 	moving_vehicle_probe = ReflectionProbe.new()
@@ -1470,6 +1472,17 @@ func _add_cockpit_dial(parent: Node3D, at: Vector3, radius: float, caption: Stri
 	label.modulate = Color(0.82, 0.88, 0.92)
 	label.position = at + Vector3(0, -radius * 1.45, -0.07)
 	parent.add_child(label)
+
+func _set_cc0_vehicle_paint(vehicle_root: Node3D, paint: Color) -> void:
+	if vehicle_root == null:
+		return
+	vehicle_root.set_meta("paint_color", paint)
+	var body := vehicle_root.find_child("body", true, false) as MeshInstance3D
+	if body == null or body.mesh == null or body.mesh.get_surface_count() <= 1:
+		return
+	var paint_material := body.get_surface_override_material(1) as StandardMaterial3D
+	if paint_material != null:
+		paint_material.albedo_color = paint
 
 func _make_cc0_vehicle_model(model_name: String, paint: Color, dimensions: Vector3, player_vehicle: bool = false) -> Node3D:
 	var packed_scene := load("res://Models/" + model_name + ".glb") as PackedScene
@@ -2745,13 +2758,14 @@ func _reset_touch_controls() -> void:
 	}
 
 func _change_car() -> void:
-	if car_visual != null:
-		car_visual.queue_free()
 	var style: Color = Color(0.78, 0.12, 0.055) if car.get_meta("rally", false) else Color(0.05, 0.24, 0.78)
 	car.set_meta("rally", not car.get_meta("rally", false))
-	car_visual = _make_cc0_vehicle_model("suv", style, Vector3(4.9, 2.0, 1.9), true)
-	car_visual.name = "PlayerVehicleVisual"
-	car.add_child(car_visual)
+	if car_visual == null:
+		car_visual = _make_cc0_vehicle_model("suv", style, Vector3(4.9, 2.0, 1.9), true)
+		car_visual.name = "PlayerVehicleVisual"
+		car.add_child(car_visual)
+	else:
+		_set_cc0_vehicle_paint(car_visual, style)
 
 func _place_traffic(vehicle: Node3D, distance: float) -> void:
 	var side := int(distance / 144.0)
