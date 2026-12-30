@@ -381,7 +381,7 @@ func _on_driving_started(settings: Dictionary) -> void:
 	car.engine_running = false
 	car.brake = true
 	car.select_gear("P")
-	engine_start_button.text = "START"
+	engine_start_button.text = "ENGINE"
 	engine_start_button.disabled = false
 	onboarding.trigger("first_launch")
 	if str(settings.get("control_preset", "Touch Wheel")) == "USB Wheel": onboarding.trigger("steering_calibration")
@@ -555,7 +555,7 @@ func _start_next_level() -> void:
 	_configure_mission_level()
 	car.reset_car(Vector3(0.0, 0.55, 75.0), PI * 0.5)
 	if gear_selector != null: gear_selector.set_selected_gear("P")
-	engine_start_button.text = "START"
+	engine_start_button.text = "ENGINE"
 	engine_start_button.disabled = false
 	timer_label.visible = false
 	info_label.text = "LEVEL %d  /  CITY MARKET DISTRICT" % current_level
@@ -579,7 +579,7 @@ func _retry_mission() -> void:
 	crash_scratches.clear()
 	car.reset_car(Vector3(0.0, 0.55, 75.0), PI * 0.5)
 	if gear_selector != null: gear_selector.set_selected_gear("P")
-	engine_start_button.text = "START"
+	engine_start_button.text = "ENGINE"
 	engine_start_button.disabled = false
 	timer_label.visible = false
 	info_label.text = "CITY MARKET DISTRICT"
