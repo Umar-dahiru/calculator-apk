@@ -1190,6 +1190,8 @@ func _add_pedestrian(at: Vector3, axis: Vector3, min_limit: float, max_limit: fl
 				right_arm_bone = human_skeleton.find_bone("upperarm_r")
 				left_leg_bone = human_skeleton.find_bone("thigh_l")
 				right_leg_bone = human_skeleton.find_bone("thigh_r")
+				if left_arm_bone >= 0: human_skeleton.set_bone_pose_rotation(left_arm_bone, Quaternion(Vector3.RIGHT, 0.18))
+				if right_arm_bone >= 0: human_skeleton.set_bone_pose_rotation(right_arm_bone, Quaternion(Vector3.RIGHT, -0.18))
 	if not imported_human:
 		var torso := MeshInstance3D.new()
 		var torso_mesh := CapsuleMesh.new()
@@ -1344,7 +1346,7 @@ func _update_pedestrians(delta: float) -> void:
 		pedestrian["phase"] = phase
 		var swing := sin(phase) * (0.28 if behaviour == "walk" or behaviour == "cross" else 0.10)
 		var human_skeleton: Skeleton3D = pedestrian.get("human_skeleton") as Skeleton3D
-		if human_skeleton != null:
+		if human_skeleton != null and person.global_position.distance_to(car.global_position) < 70.0:
 			var left_arm_bone := int(pedestrian.get("left_arm_bone", -1))
 			var right_arm_bone := int(pedestrian.get("right_arm_bone", -1))
 			var left_leg_bone := int(pedestrian.get("left_leg_bone", -1))
