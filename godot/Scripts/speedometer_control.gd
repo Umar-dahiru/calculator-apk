@@ -7,7 +7,7 @@ const MAX_SPEED := 220.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size = Vector2(132, 78)
+	custom_minimum_size = Vector2(100, 60)
 
 func _draw() -> void:
 	var center := Vector2(size.x * 0.5, size.y * 0.88)
