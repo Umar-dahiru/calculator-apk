@@ -38,6 +38,8 @@ var _shift_cut := false
 var _drive_force := 0.0
 var _last_forward_speed := 0.0
 var _wheel_omega := [0.0, 0.0, 0.0, 0.0]
+var grounded_wheel_count := 0
+var drive_block_reason := ""
 
 const WHEEL_MOUNTS := [Vector3(-0.79, -0.10, -1.28), Vector3(0.79, -0.10, -1.28), Vector3(-0.79, -0.10, 1.28), Vector3(0.79, -0.10, 1.28)]
 const BRAKE_MAX_FORCE := 11200.0
@@ -61,6 +63,9 @@ func _physics_process(delta: float) -> void:
 	_smooth_steer = move_toward(_smooth_steer, steer, delta * (4.5 + absf(speed_kmh) * 0.025))
 	_shift_timer = maxf(_shift_timer - delta, 0.0)
 	_shift_cut = _shift_timer > 0.0
+	# Accelerator in Drive is an explicit release command for the parking brake.
+	if engine_running and selector == "D" and throttle > 0.01:
+		handbrake = false
 	_update_powertrain(delta)
 	_apply_tyre_forces(delta)
 	speed_kmh = Vector2(linear_velocity.x, linear_velocity.z).length() * 3.6
@@ -146,6 +151,7 @@ func _apply_tyre_forces(delta: float) -> void:
 	var front_load := total_load * (0.54 + load_transfer)
 	var rear_load := total_load - front_load
 	var mu := (wet_friction if wet_surface else dry_friction) * tyre_compound_grip
+	grounded_wheel_count = 0
 	var abs_brake := brake
 	abs_active = false
 	traction_control_active = false
@@ -156,6 +162,7 @@ func _apply_tyre_forces(delta: float) -> void:
 		query.exclude = [get_rid()]
 		var hit := space.intersect_ray(query)
 		if hit.is_empty(): continue
+		grounded_wheel_count += 1
 		var normal: Vector3 = hit.normal
 		var wheel_forward := -global_basis.z
 		if i < 2:
@@ -199,6 +206,20 @@ func _apply_tyre_forces(delta: float) -> void:
 		lat_force = combined.y
 		apply_force(wheel_forward * long_force + wheel_right * lat_force, arm)
 		_wheel_omega[i] = lerpf(_wheel_omega[i], longitudinal_speed / wheel_radius, 0.12)
+	if not engine_running:
+		drive_block_reason = "ENGINE OFF"
+	elif selector != "D":
+		drive_block_reason = "SELECT DRIVE"
+	elif brake:
+		drive_block_reason = "FOOT BRAKE HELD"
+	elif handbrake:
+		drive_block_reason = "HANDBRAKE HELD"
+	elif grounded_wheel_count == 0:
+		drive_block_reason = "NO WHEEL-ROAD CONTACT"
+	elif throttle <= 0.01:
+		drive_block_reason = "NO ACCELERATOR INPUT"
+	else:
+		drive_block_reason = ""
 
 func reset_car(at: Vector3, facing: float) -> void:
 	engine_running = false
