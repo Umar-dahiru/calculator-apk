@@ -88,7 +88,7 @@ var fuel_level := 0.82
 var pause_button: Button
 var engine_start_button: Button
 var pause_overlay: Control
-var settings_values := {"graphics": "Low", "shadows": "Off", "traffic": "Low", "view_distance": "Near", "steering": "Wheel", "sensitivity": 0.85, "control_size": 1.0, "gearbox": "Auto", "traffic_help": "On", "route_line": "On", "music": 0.65, "engine_sound": 0.8, "horn_sound": 0.8}
+var settings_values := {"graphics": "Medium", "shadows": "On", "traffic": "Low", "view_distance": "Near", "steering": "Wheel", "sensitivity": 0.85, "control_size": 1.0, "gearbox": "Auto", "traffic_help": "On", "route_line": "On", "music": 0.65, "engine_sound": 0.8, "horn_sound": 0.8}
 var setting_buttons: Dictionary = {}
 var settings_tab_buttons: Dictionary = {}
 var settings_content: VBoxContainer
@@ -2426,9 +2426,9 @@ func _set_setting(key: String, value: Variant) -> void:
 			world_environment.environment.ssao_enabled = false
 			world_environment.environment.ssr_enabled = false
 		var viewport := get_viewport()
-		viewport.msaa_3d = Viewport.MSAA_DISABLED if low else (Viewport.MSAA_2X if not high else Viewport.MSAA_4X)
-		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if high else Viewport.SCREEN_SPACE_AA_DISABLED
-		viewport.scaling_3d_scale = 0.78 if low else (1.0 if not high else 1.1)
+		viewport.msaa_3d = Viewport.MSAA_DISABLED if low else Viewport.MSAA_2X
+		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+		viewport.scaling_3d_scale = 0.78 if low else 1.0
 		_build_reflection_probes("High" if high else ("Low" if low else "Medium"))
 		if moving_vehicle_probe != null:
 			moving_vehicle_probe.update_mode = ReflectionProbe.UPDATE_ALWAYS if high else ReflectionProbe.UPDATE_ONCE
