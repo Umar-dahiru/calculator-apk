@@ -354,7 +354,7 @@ func _on_driving_started(settings: Dictionary) -> void:
 	var paint_name := str(settings.get("paint", "Midnight Blue"))
 	var paint := Color(0.045, 0.12, 0.30) if paint_name == "Midnight Blue" else (Color(0.12, 0.14, 0.17) if paint_name == "Graphite" else (Color(0.82, 0.84, 0.82) if paint_name == "Pearl White" else Color(0.55, 0.035, 0.025)))
 	if car_visual != null: car_visual.queue_free()
-	car_visual = _make_cc0_vehicle_model("suv", paint, Vector3(4.9, 2.0, 1.9))
+	car_visual = _make_cc0_vehicle_model("suv", paint, Vector3(4.9, 2.0, 1.9), true)
 	car_visual.name = "PlayerVehicleVisual"
 	car.add_child(car_visual)
 	var traffic_setting := str(settings.get("traffic", "Medium"))
@@ -1420,7 +1420,7 @@ func _build_player() -> void:
 	car.add_child(shape)
 	car.collision_damage.connect(_on_collision_damage)
 
-	car_visual = _make_cc0_vehicle_model("suv", Color(0.05, 0.24, 0.78), Vector3(4.9, 2.0, 1.9))
+	car_visual = _make_cc0_vehicle_model("suv", Color(0.05, 0.24, 0.78), Vector3(4.9, 2.0, 1.9), true)
 	car_visual.name = "PlayerVehicleVisual"
 	car.add_child(car_visual)
 	moving_vehicle_probe = ReflectionProbe.new()
@@ -1477,13 +1477,13 @@ func _add_cockpit_dial(parent: Node3D, at: Vector3, radius: float, caption: Stri
 	label.position = at + Vector3(0, -radius * 1.45, -0.07)
 	parent.add_child(label)
 
-func _make_cc0_vehicle_model(model_name: String, paint: Color, dimensions: Vector3) -> Node3D:
+func _make_cc0_vehicle_model(model_name: String, paint: Color, dimensions: Vector3, player_vehicle: bool = false) -> Node3D:
 	var packed_scene := load("res://Models/" + model_name + ".glb") as PackedScene
 	if packed_scene == null:
-		return _make_vehicle_mesh(paint, false)
-	var vehicle := packed_scene.instantiate() as Node3D
-	if vehicle == null:
-		return _make_vehicle_mesh(paint, false)
+		return _make_vehicle_mesh(paint, player_vehicle)
+	var vehicle_model := packed_scene.instantiate() as Node3D
+	if vehicle_model == null:
+		return _make_vehicle_mesh(paint, player_vehicle)
 	var source_size := Vector3(1.5, 1.3, 2.7)
 	match model_name:
 		"hatchback_sports":
@@ -1496,12 +1496,35 @@ func _make_cc0_vehicle_model(model_name: String, paint: Color, dimensions: Vecto
 			source_size = Vector3(1.5, 1.3, 2.7)
 		"van":
 			source_size = Vector3(1.5, 1.3, 2.7)
-	vehicle.scale = Vector3(dimensions.y / source_size.x, dimensions.z / source_size.y, dimensions.x / source_size.z)
-	vehicle.set_meta("length_m", dimensions.x)
-	vehicle.set_meta("width_m", dimensions.y)
-	vehicle.set_meta("height_m", dimensions.z)
-	vehicle.set_meta("paint_color", paint)
-	var body := vehicle.find_child("body", true, false) as MeshInstance3D
+	vehicle_model.scale = Vector3(dimensions.y / source_size.x, dimensions.z / source_size.y, dimensions.x / source_size.z)
+	var root := Node3D.new()
+	root.name = "ImportedCC0Vehicle"
+	root.set_meta("length_m", dimensions.x)
+	root.set_meta("width_m", dimensions.y)
+	root.set_meta("height_m", dimensions.z)
+	root.set_meta("paint_color", paint)
+	var rim_palette := {
+		"sedan": Color(0.62, 0.66, 0.70),
+		"suv_luxury": Color(0.25, 0.28, 0.32),
+		"hatchback_sports": Color(0.12, 0.14, 0.17),
+		"suv": Color(0.76, 0.79, 0.82),
+		"taxi": Color(0.50, 0.52, 0.54),
+		"truck": Color(0.35, 0.38, 0.40),
+		"van": Color(0.68, 0.66, 0.58)
+	}
+	var headlamp_palette := {
+		"sedan": Vector3(0.22, 0.12, 0.07),
+		"suv_luxury": Vector3(0.24, 0.13, 0.08),
+		"hatchback_sports": Vector3(0.20, 0.10, 0.06),
+		"suv": Vector3(0.26, 0.14, 0.08),
+		"taxi": Vector3(0.18, 0.12, 0.07),
+		"truck": Vector3(0.30, 0.16, 0.09),
+		"van": Vector3(0.28, 0.15, 0.08)
+	}
+	root.set_meta("rim_color", rim_palette.get(model_name, Color(0.62, 0.66, 0.70)))
+	root.set_meta("headlamp_dimensions", headlamp_palette.get(model_name, Vector3(0.22, 0.12, 0.07)))
+	root.add_child(vehicle_model)
+	var body := vehicle_model.find_child("body", true, false) as MeshInstance3D
 	if body != null and body.mesh != null and body.mesh.get_surface_count() > 1:
 		var paint_material := StandardMaterial3D.new()
 		paint_material.albedo_color = paint
@@ -1519,7 +1542,37 @@ func _make_cc0_vehicle_model(model_name: String, paint: Color, dimensions: Vecto
 		glass_material.clearcoat_enabled = true
 		glass_material.clearcoat = 0.88
 		body.set_surface_override_material(3, glass_material)
-	return vehicle
+	if model_name == "hatchback_sports":
+		var electric_panel := MeshInstance3D.new()
+		electric_panel.name = "SmoothElectricFrontPanel"
+		var panel_mesh := BoxMesh.new()
+		panel_mesh.size = Vector3(1.0, 0.08, 0.14)
+		electric_panel.mesh = panel_mesh
+		electric_panel.position = Vector3(0, 0.58, -1.18)
+		electric_panel.material_override = _material(paint.darkened(0.08))
+		root.add_child(electric_panel)
+		var glass_roof := MeshInstance3D.new()
+		glass_roof.name = "GlassRoof"
+		var roof_mesh := BoxMesh.new()
+		roof_mesh.size = Vector3(1.08, 0.035, 0.72)
+		glass_roof.mesh = roof_mesh
+		glass_roof.position = Vector3(0, 1.12, 0.02)
+		glass_roof.material_override = _material(Color(0.025, 0.055, 0.075))
+		root.add_child(glass_roof)
+	if player_vehicle:
+		var interior := _make_vehicle_mesh(paint, true)
+		var interior_parts := [
+			"LeatherSeatCushion", "LeatherSeatBack", "SeatHeadrest", "RearSeatCushion", "RearSeatBack",
+			"SeatBelt", "Dashboard", "CenterScreen", "ACKnobLeft", "ACKnobRight", "AirVentLeft",
+			"AirVentRight", "GearConsole", "GearKnob", "HandbrakeLever", "DoorPanel", "CabinPillar",
+			"SunVisor", "RearViewMirror", "DriverHead", "DriverTorso", "DriverHand", "CockpitSteeringWheel"
+		]
+		for part in interior.find_children("*", "MeshInstance3D", true, false):
+			var part_name := str(part.name)
+			if not interior_parts.has(part_name) and not part_name.begins_with("BrakeLamp") and not part_name.begins_with("ReverseLamp") and not part_name.begins_with("Indicator"):
+				part.visible = false
+		root.add_child(interior)
+	return root
 
 func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_class: String = "SUV") -> Node3D:
 	if player_vehicle:
@@ -2244,7 +2297,7 @@ func _set_indicator(direction: int) -> void:
 func _update_vehicle_indicators() -> void:
 	var blink_on := fposmod(session_elapsed, 1.0) < 0.5
 	if car_visual != null:
-		for item in car_visual.get_children():
+		for item in car_visual.find_children("*", "MeshInstance3D", true, false):
 			if item is MeshInstance3D and str(item.name).begins_with("Indicator"):
 				var is_left := str(item.name).ends_with("Left")
 				item.visible = blink_on and indicator_direction != 0 and ((indicator_direction < 0 and is_left) or (indicator_direction > 0 and not is_left))
@@ -2577,7 +2630,7 @@ func _update_camera(delta: float) -> void:
 				item.rotate_object_local(Vector3.RIGHT, delta * car.speed_kmh * 0.035)
 				if wheel_name.begins_with("wheel_front"):
 					item.rotation.y = car.steer * 0.55
-		for item in car_visual.get_children():
+		for item in car_visual.find_children("*", "Node3D", true, false):
 			if item is Node3D and item.name.begins_with("WheelPivot"):
 				item.rotate_object_local(Vector3.RIGHT, delta * car.speed_kmh * 0.035)
 				item.position.y = -0.12 + clampf(-car.linear_velocity.y * 0.018, -0.06, 0.06)
@@ -2701,7 +2754,7 @@ func _change_car() -> void:
 		car_visual.queue_free()
 	var style: Color = Color(0.78, 0.12, 0.055) if car.get_meta("rally", false) else Color(0.05, 0.24, 0.78)
 	car.set_meta("rally", not car.get_meta("rally", false))
-	car_visual = _make_cc0_vehicle_model("suv", style, Vector3(4.9, 2.0, 1.9))
+	car_visual = _make_cc0_vehicle_model("suv", style, Vector3(4.9, 2.0, 1.9), true)
 	car_visual.name = "PlayerVehicleVisual"
 	car.add_child(car_visual)
 
