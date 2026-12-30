@@ -104,6 +104,7 @@ var moving_vehicle_probe: ReflectionProbe
 var mirror_viewports: Array[SubViewport] = []
 var mirror_cameras: Array[Camera3D] = []
 var mirror_controls: Array[TextureRect] = []
+var mirror_frames: Array[Panel] = []
 var mirror_toggle_buttons: Array[Button] = []
 var steering_buttons: HBoxContainer
 var indicator_direction := 0
@@ -2005,8 +2006,8 @@ func _build_hud() -> void:
 
 	var speedometer_control := SpeedometerScript.new()
 	speedometer = speedometer_control
-	speedometer_control.position = Vector2(414, 74)
-	speedometer_control.size = Vector2(132, 78)
+	speedometer_control.position = Vector2(430, 32)
+	speedometer_control.size = Vector2(100, 60)
 	panel.add_child(speedometer_control)
 
 	var minimap_control := MinimapScript.new()
@@ -2015,8 +2016,10 @@ func _build_hud() -> void:
 	minimap_control.size = Vector2(110, 78)
 	panel.add_child(minimap_control)
 
-	engine_start_button = _add_hud_button(panel, "START", Vector2(202, 18), Vector2(116, 52))
+	engine_start_button = _add_hud_button(panel, "ENGINE", Vector2(202, 18), Vector2(124, 52))
 	engine_start_button.add_theme_font_size_override("font_size", 18)
+	engine_start_button.add_theme_stylebox_override("normal", _round_button_style(Color(0.07, 0.30, 0.18, 0.98), Color(0.52, 0.94, 0.62)))
+	engine_start_button.add_theme_stylebox_override("hover", _round_button_style(Color(0.10, 0.42, 0.24, 0.98), Color(0.72, 1.0, 0.76)))
 	engine_start_button.pressed.connect(_start_engine)
 	var camera_button := _add_hud_button(panel, "CAM", Vector2(24, 198), Vector2(70, 58))
 	camera_button.pressed.connect(_cycle_camera)
@@ -2162,7 +2165,7 @@ func _build_mirrors(panel: Control) -> void:
 		viewport.name = ["LeftMirrorViewport", "CentreMirrorViewport", "RightMirrorViewport"][i]
 		viewport.size = Vector2i(160, 64)
 		viewport.world_3d = get_viewport().world_3d
-		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		viewport.transparent_bg = false
 		add_child(viewport)
 		var mirror_camera := Camera3D.new()
@@ -2176,6 +2179,7 @@ func _build_mirrors(panel: Control) -> void:
 		var frame := Panel.new()
 		frame.position = mirror_positions[i] - Vector2(4, 4)
 		frame.size = mirror_sizes[i] + Vector2(8, 8)
+		frame.visible = false
 		var frame_style := StyleBoxFlat.new()
 		frame_style.bg_color = Color(0.025, 0.035, 0.045, 0.96)
 		frame_style.border_color = Color(0.68, 0.76, 0.82)
@@ -2183,6 +2187,7 @@ func _build_mirrors(panel: Control) -> void:
 		frame_style.set_corner_radius_all(10)
 		frame.add_theme_stylebox_override("panel", frame_style)
 		panel.add_child(frame)
+		mirror_frames.append(frame)
 		var mirror := TextureRect.new()
 		mirror.position = mirror_positions[i]
 		mirror.size = mirror_sizes[i]
@@ -2190,10 +2195,11 @@ func _build_mirrors(panel: Control) -> void:
 		mirror.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		mirror.stretch_mode = TextureRect.STRETCH_SCALE
 		mirror.mouse_filter = Control.MOUSE_FILTER_PASS
+		mirror.visible = false
 		panel.add_child(mirror)
 		mirror_controls.append(mirror)
 		var toggle_x := minf(mirror_positions[i].x + mirror_sizes[i].x - 24.0, 936.0)
-		var toggle := _add_hud_button(panel, "×", Vector2(toggle_x, mirror_positions[i].y - 5.0), Vector2(24, 24))
+		var toggle := _add_hud_button(panel, "M", Vector2(toggle_x, mirror_positions[i].y - 5.0), Vector2(24, 24))
 		toggle.add_theme_font_size_override("font_size", 16)
 		toggle.pressed.connect(_toggle_mirror.bind(i))
 		mirror_toggle_buttons.append(toggle)
@@ -2202,8 +2208,11 @@ func _build_mirrors(panel: Control) -> void:
 func _toggle_mirror(index: int) -> void:
 	if index < 0 or index >= mirror_controls.size():
 		return
-	mirror_controls[index].visible = not mirror_controls[index].visible
-	mirror_toggle_buttons[index].text = "×" if mirror_controls[index].visible else "M"
+	var show_mirror := not mirror_controls[index].visible
+	mirror_controls[index].visible = show_mirror
+	mirror_frames[index].visible = show_mirror
+	mirror_viewports[index].render_target_update_mode = SubViewport.UPDATE_ALWAYS if show_mirror else SubViewport.UPDATE_DISABLED
+	mirror_toggle_buttons[index].text = "×" if show_mirror else "M"
 
 func _update_mirrors() -> void:
 	if car == null or mirror_cameras.size() != 3:
