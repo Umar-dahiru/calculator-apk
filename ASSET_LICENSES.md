@@ -13,3 +13,11 @@ To the extent possible under law, the authors waive copyright and related rights
 ## Third-party assets
 
 No paid or third-party model/texture pack is included in this build. Godot Engine and any separately added third-party components retain their own licences; this notice does not relicense them.
+
+
+## Imported CC0 models
+
+- **Kenney Car Kit vehicles** in `godot/Models/`: `suv.glb`, `sedan.glb`, `hatchback_sports.glb`, `suv_luxury.glb`, `taxi.glb`, `truck.glb`, and `van.glb`. Author: Kenney. Source pack: [Kenney Car Kit](https://kenney.nl/assets/car-kit). Licence: CC0 1.0. The model files are used as supplied; runtime paint recolouring is applied to the body paint surface.
+- **Quaternius base male character** in `godot/Models/pedestrian_base_male.glb`. Source pack: [Quaternius Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html). Licence: CC0 1.0. The GLB used here is a mesh-and-rig export with no original texture maps or animation clips; City Drive applies its own per-character materials and procedural bone movement.
+
+The Kenney vehicle files were sourced from the public Kenney Car Kit distribution. The Quaternius character file is a compatible CC0 GLB repack of the original base male mesh and skeleton; its provenance and licence are documented by the source repository at [TPollTech/Frontline-Survival](https://github.com/TPollTech/Frontline-Survival/blob/main/docs/ASSET_QUATERNIUS_CC0.md). No paid asset packs or runtime asset-download dependencies are used.
