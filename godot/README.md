@@ -9,10 +9,11 @@ This is the active mobile-first CITY DRIVE 3D project, built with Godot 4.4.1. T
 - Procedural low-poly buildings with repeated windows and façade variation.
 - A dedicated market street with shop signs, storefront windows, awnings, market canopies, counters, produce crates and street furniture.
 - Lightweight animated pedestrians and looping city traffic.
-- Detailed procedural vehicle meshes with wheels, windows, lights and bumpers.
+- CC0 Kenney Car Kit glTF vehicles for the player car, parked cars and city traffic, with separate paint, glass, lamp and wheel surfaces.
+- A rigged CC0 Quaternius human mesh for pedestrians, with runtime clothing/skin materials and procedural walking bone poses.
 - Smoother acceleration, coasting, braking, reverse, handbrake drift and speed-sensitive steering.
 - Touch driving controls, chase/hood/cockpit views, mission-based parking progression, five-note tutorial, and tabbed pause/settings screens.
-- Compatibility renderer and both Android ARMv7 and ARM64 ABIs.
+- Compatibility renderer, native 960×480 rendering, 2× MSAA default, anisotropic texture filtering and both Android ARMv7 and ARM64 ABIs.
 
 ## Android build
 
