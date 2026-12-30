@@ -291,7 +291,12 @@ func _run_mission_smoke() -> void:
 	if not _check(visible_traffic == 2, "Low traffic setting should show two vehicles"):
 		return
 	var main_camera: Camera3D = game.get("camera")
-	if not _check(is_equal_approx(main_camera.far, 110.0), "Low-end default should use near view distance"):
+	if not _check(_count_named_nodes(game, "Parked roadside vehicle", "Node3D") == 4, "Parked vehicles should remain instantiated throughout the drive"):
+		return
+	for visual in game.find_children("*", "GeometryInstance3D", true, false):
+		if not _check((visual as GeometryInstance3D).visibility_range_end == 0.0, "City geometry must not have a hard visibility cutoff"):
+			return
+	if not _check(is_equal_approx(main_camera.far, 320.0), "City view distance should not cull objects while driving"):
 		return
 	if not _check(mirrors.size() == 3, "Expected three live mirrors"):
 		return
