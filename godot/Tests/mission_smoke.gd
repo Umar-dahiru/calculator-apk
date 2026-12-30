@@ -402,7 +402,7 @@ func _run_mission_smoke() -> void:
 		return
 	game.call("_set_setting", "traffic", "Low")
 	game.call("_set_setting", "view_distance", "Far")
-	if not _check(is_equal_approx(main_camera.far, 260.0), "Far view-distance option should increase draw distance"):
+	if not _check(is_equal_approx(main_camera.far, 320.0), "Far view-distance option should retain full city draw distance"):
 		return
 	game.call("_set_setting", "view_distance", "Near")
 	var steering_buttons: Control = game.get("steering_buttons")
