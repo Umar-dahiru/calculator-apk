@@ -1569,7 +1569,7 @@ func _make_cc0_vehicle_model(model_name: String, paint: Color, dimensions: Vecto
 		]
 		for part in interior.find_children("*", "MeshInstance3D", true, false):
 			var part_name := str(part.name)
-			if not interior_parts.has(part_name) and not part_name.begins_with("BrakeLamp") and not part_name.begins_with("ReverseLamp") and not part_name.begins_with("Indicator"):
+			if not interior_parts.has(part_name) and not cockpit_dials.has(part) and not part_name.begins_with("BrakeLamp") and not part_name.begins_with("ReverseLamp") and not part_name.begins_with("Indicator"):
 				part.visible = false
 		root.add_child(interior)
 	return root
