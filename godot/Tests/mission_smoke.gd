@@ -234,7 +234,13 @@ func _run_mission_smoke() -> void:
 		pedestrian_skin_tones[str(person.get_meta("skin_tone"))] = true
 		pedestrian_clothes[str(person.get_meta("clothing_color"))] = true
 		if absf(person.position.z) < 0.01: crossing_people += 1
-		if not _check(person.get_child_count() >= 8, "Pedestrians should include body, face, limbs and hands"):
+		var human_skeleton: Skeleton3D = pedestrian.get("human_skeleton") as Skeleton3D
+		var pedestrian_mesh_parts := person.find_children("*", "MeshInstance3D", true, false)
+		var pedestrian_body := person.find_child("SuperHero_Male", true, false) as MeshInstance3D
+		var pedestrian_eyes := person.find_child("Eyes", true, false) as MeshInstance3D
+		var pedestrian_brows := person.find_child("Eyebrows", true, false) as MeshInstance3D
+		var rig_has_limbs_and_hands := human_skeleton != null and human_skeleton.find_bone("upperarm_l") >= 0 and human_skeleton.find_bone("upperarm_r") >= 0 and human_skeleton.find_bone("hand_l") >= 0 and human_skeleton.find_bone("hand_r") >= 0 and human_skeleton.find_bone("thigh_l") >= 0 and human_skeleton.find_bone("thigh_r") >= 0
+		if not _check(pedestrian_mesh_parts.size() >= 3 and pedestrian_body != null and pedestrian_eyes != null and pedestrian_brows != null and rig_has_limbs_and_hands, "CC0 pedestrians should include a skinned body, facial details, articulated limbs and hands"):
 			return
 	if not _check(pedestrian_styles.has("native") and pedestrian_styles.has("hijab") and pedestrian_styles.has("child") and pedestrian_styles.has("vendor"), "Pedestrians should include native wear, hijab, children and vendors"):
 		return
