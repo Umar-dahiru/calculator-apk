@@ -385,8 +385,11 @@ func _run_mission_smoke() -> void:
 	if not _check(not pause_overlay.visible and not paused, "Resume should unpause the game"):
 		return
 
-	game.call("_set_setting", "graphics", "High")
 	var viewport: Viewport = game.get_viewport()
+	var default_graphics: Dictionary = game.get("settings_values")
+	if not _check(str(default_graphics.get("graphics", "")) == "Medium" and viewport.msaa_3d == Viewport.MSAA_2X and is_equal_approx(viewport.scaling_3d_scale, 1.0), "Default graphics should use native resolution and 2x MSAA"):
+		return
+	game.call("_set_setting", "graphics", "High")
 	if not _check(viewport.msaa_3d == Viewport.MSAA_2X, "High graphics should retain 2x MSAA"):
 		return
 	game.call("_set_setting", "graphics", "Low")
