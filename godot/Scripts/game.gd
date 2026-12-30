@@ -1123,12 +1123,6 @@ func _build_pedestrians() -> void:
 			Vector3.RIGHT, -66.0, 66.0, 1.0 if i % 2 == 0 else -1.0,
 			rng.randf_range(1.0, 1.6), clothes[i % clothes.size()], styles[i % styles.size()], skin_tones[i % skin_tones.size()]
 		)
-	for i in range(0):
-		_add_pedestrian(
-			Vector3(-62.0 + float(i) * 19.0, 0, 84.0),
-			Vector3.RIGHT, -66.0, 66.0, -1.0 if i % 2 == 0 else 1.0,
-			rng.randf_range(0.9, 1.5), clothes[(i + 2) % clothes.size()], styles[(i + 2) % styles.size()], skin_tones[(i + 2) % skin_tones.size()]
-		)
 	for i in range(1):
 		_add_pedestrian(
 			Vector3(60.0, 0, -52.0 + float(i) * 24.0),
