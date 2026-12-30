@@ -315,17 +315,18 @@ func _run_mission_smoke() -> void:
 		return
 
 	var mirror_viewports: Array = game.get("mirror_viewports")
-	if not _check(mirror_viewports.size() == 3, "Player should have left, centre and right live mirror viewports"):
+	if not _check(mirror_viewports.size() == 3, "Player should have left, centre and right mirror viewports available"):
 		return
-	for mirror_viewport in mirror_viewports:
-		if not _check(mirror_viewport.size.x <= 320 and mirror_viewport.size.y <= 180 and mirror_viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "Mirror feeds should be low-resolution and live"):
-			return
 	var mirror_controls: Array = game.get("mirror_controls")
+	var mirror_frames: Array = game.get("mirror_frames")
+	for mirror_index in range(mirror_viewports.size()):
+		if not _check(mirror_viewports[mirror_index].size.x <= 320 and mirror_viewports[mirror_index].size.y <= 180 and mirror_viewports[mirror_index].render_target_update_mode == SubViewport.UPDATE_DISABLED and not mirror_controls[mirror_index].visible and not mirror_frames[mirror_index].visible, "Mirrors should start hidden with their render targets disabled"):
+			return
 	game.call("_toggle_mirror", 0)
-	if not _check(not mirror_controls[0].visible, "Mirror tap should hide its rear-view panel"):
+	if not _check(mirror_controls[0].visible and mirror_frames[0].visible and mirror_viewports[0].render_target_update_mode == SubViewport.UPDATE_ALWAYS, "Mirror tap should enable and show its rear-view panel"):
 		return
 	game.call("_toggle_mirror", 0)
-	if not _check(mirror_controls[0].visible, "Second mirror tap should show its rear-view panel"):
+	if not _check(not mirror_controls[0].visible and not mirror_frames[0].visible and mirror_viewports[0].render_target_update_mode == SubViewport.UPDATE_DISABLED, "Second mirror tap should hide and stop its rear-view feed"):
 		return
 	game.call("_cycle_camera")
 	if not _check(int(game.get("camera_view")) == 1, "Camera button should switch to cockpit view"):
@@ -362,7 +363,10 @@ func _run_mission_smoke() -> void:
 	if not _check(hud_steering_wheel.position.y >= 320.0 and hud_steering_wheel.position.y + hud_steering_wheel.size.y <= 480.0, "Steering wheel should sit below indicators without leaving the screen"):
 		return
 	var speedometer_dial: Control = game.get("speedometer")
-	if not _check(speedometer_dial.size.x <= 150.0 and speedometer_dial.size.y <= 96.0 and is_zero_approx(speedometer_dial.rotation), "Speedometer should be a compact upright dial"):
+	if not _check(speedometer_dial.position.x >= 420.0 and speedometer_dial.position.x <= 440.0 and speedometer_dial.position.y <= 40.0 and speedometer_dial.size.x <= 110.0 and speedometer_dial.size.y <= 64.0 and is_zero_approx(speedometer_dial.rotation), "Speedometer should be small, upright and centred near the top"):
+		return
+	var engine_button: Button = game.get("engine_start_button")
+	if not _check(engine_button != null and engine_button.text == "ENGINE" and engine_button.size.x >= 120.0 and engine_button.visible, "Engine control should be a clearly labelled button"):
 		return
 	var screen_location_label: Label = game.get("info_label")
 	if not _check(screen_location_label.position.x >= 0.0 and screen_location_label.position.y >= 0.0 and screen_location_label.position.x + screen_location_label.size.x <= 960.0 and screen_location_label.position.y + screen_location_label.size.y <= 480.0, "Location label should remain inside the 960x480 screen"):
