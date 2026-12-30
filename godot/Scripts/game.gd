@@ -2158,7 +2158,7 @@ func _build_hud() -> void:
 
 
 func _build_mirrors(panel: Control) -> void:
-	var mirror_positions: Array[Vector2] = [Vector2(18, 118), Vector2(405, 8), Vector2(790, 115)]
+	var mirror_positions: Array[Vector2] = [Vector2(18, 118), Vector2(405, 118), Vector2(790, 115)]
 	var mirror_sizes: Array[Vector2] = [Vector2(150, 60), Vector2(150, 60), Vector2(150, 60)]
 	for i in range(3):
 		var viewport := SubViewport.new()
