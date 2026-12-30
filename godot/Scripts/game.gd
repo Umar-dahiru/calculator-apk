@@ -1124,19 +1124,25 @@ func _build_pedestrians() -> void:
 	]
 	var styles: Array[String] = ["native", "hijab", "child", "casual", "vendor", "native", "casual"]
 	var skin_tones: Array[Color] = [Color(0.28, 0.16, 0.10), Color(0.42, 0.25, 0.17), Color(0.58, 0.37, 0.26), Color(0.68, 0.46, 0.34), Color(0.36, 0.21, 0.14), Color(0.50, 0.31, 0.21), Color(0.74, 0.53, 0.40)]
-	for i in range(4):
+	for i in range(7):
 		_add_pedestrian(
 			Vector3(-62.0 + float(i) * 19.0, 0, 60.0),
 			Vector3.RIGHT, -66.0, 66.0, 1.0 if i % 2 == 0 else -1.0,
 			rng.randf_range(1.0, 1.6), clothes[i % clothes.size()], styles[i % styles.size()], skin_tones[i % skin_tones.size()]
 		)
-	for i in range(1):
+	for i in range(7):
+		_add_pedestrian(
+			Vector3(-62.0 + float(i) * 19.0, 0, 84.0),
+			Vector3.RIGHT, -66.0, 66.0, -1.0 if i % 2 == 0 else 1.0,
+			rng.randf_range(0.9, 1.5), clothes[(i + 2) % clothes.size()], styles[(i + 2) % styles.size()], skin_tones[(i + 2) % skin_tones.size()]
+		)
+	for i in range(5):
 		_add_pedestrian(
 			Vector3(60.0, 0, -52.0 + float(i) * 24.0),
 			Vector3.BACK, -66.0, 66.0, 1.0 if i % 2 == 0 else -1.0,
 			rng.randf_range(0.9, 1.35), clothes[(i + 3) % clothes.size()], styles[(i + 4) % styles.size()], skin_tones[(i + 4) % skin_tones.size()]
 		)
-	for crossing_index in range(1):
+	for crossing_index in range(3):
 		_add_pedestrian(Vector3(-7.0 + float(crossing_index) * 7.0, 0, 0.0), Vector3.RIGHT, -9.0, 9.0, 1.0 if crossing_index % 2 == 0 else -1.0, 1.0, clothes[crossing_index], "child" if crossing_index == 1 else "casual", skin_tones[crossing_index])
 	for stripe in range(8):
 		_add_box("Zebra crossing stripe", Vector3(-4.2 + float(stripe) * 1.2, 0.085, 0.0), Vector3(0.55, 0.025, 8.0), Color(0.88, 0.90, 0.92), false)
