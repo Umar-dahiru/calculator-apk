@@ -1356,7 +1356,7 @@ func _update_pedestrians(delta: float) -> void:
 			if behaviour == "sell":
 				left_arm.rotation.z = sin(phase * 0.55) * 0.35
 				right_arm.rotation.z = -sin(phase * 0.55) * 0.35
-		elif behaviour == "talk":
+		if behaviour == "talk":
 			person.rotation.y += sin(phase * 0.25) * 0.08
 
 func _build_traffic() -> void:
@@ -2556,7 +2556,7 @@ func _update_camera(delta: float) -> void:
 		car_visual.rotation.x = lerpf(car_visual.rotation.x, (0.025 if car.brake else (-0.018 if car.throttle > 0.01 else 0.0)) + clampf(car.linear_velocity.y * 0.02, -0.04, 0.04), clampf(delta * 4.0, 0.0, 1.0))
 		for item in car_visual.find_children("*", "Node3D", true, false):
 			var wheel_name := str(item.name).to_lower()
-			if wheel_name.begins_with("wheel_"):
+			if wheel_name.begins_with("wheel_") and wheel_name != "wheel_back":
 				item.rotate_object_local(Vector3.RIGHT, delta * car.speed_kmh * 0.035)
 				if wheel_name.begins_with("wheel_front"):
 					item.rotation.y = car.steer * 0.55
