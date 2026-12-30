@@ -1152,80 +1152,123 @@ func _add_pedestrian(at: Vector3, axis: Vector3, min_limit: float, max_limit: fl
 	if style == "child":
 		person.scale = Vector3(0.76, 0.76, 0.76)
 
-	var torso := MeshInstance3D.new()
-	var torso_mesh := CapsuleMesh.new()
-	torso_mesh.radius = 0.30 if style != "native" else 0.36
-	torso_mesh.height = 1.12 if style != "native" else 1.28
-	torso.mesh = torso_mesh
-	torso.position.y = 1.08
-	torso.material_override = _material(clothing)
-	person.add_child(torso)
-
-	var head := MeshInstance3D.new()
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.23 if style != "child" else 0.25
-	head_mesh.height = 0.46 if style != "child" else 0.50
-	head.mesh = head_mesh
-	head.position.y = 1.82
-	head.material_override = _material(skin)
-	person.add_child(head)
-
-	if style == "hijab":
-		var scarf := MeshInstance3D.new()
-		var scarf_mesh := SphereMesh.new()
-		scarf_mesh.radius = 0.27
-		scarf_mesh.height = 0.54
-		scarf.mesh = scarf_mesh
-		scarf.position.y = 1.96
-		scarf.material_override = _material(clothing.darkened(0.12))
-		person.add_child(scarf)
-		_add_child_box(person, Vector3(0.50, 0.36, 0.12), Vector3(0, 1.40, -0.05), clothing)
+	var human_skeleton: Skeleton3D = null
+	var left_arm_bone := -1
+	var right_arm_bone := -1
+	var left_leg_bone := -1
+	var right_leg_bone := -1
+	var arm_left: MeshInstance3D = null
+	var arm_right: MeshInstance3D = null
+	var leg_left: MeshInstance3D = null
+	var leg_right: MeshInstance3D = null
+	var imported_human := false
+	var human_scene := load("res://Models/pedestrian_base_male.glb") as PackedScene
+	if human_scene != null:
+		var human_model := human_scene.instantiate() as Node3D
+		if human_model != null:
+			human_model.name = "CC0 Human Model"
+			person.add_child(human_model)
+			imported_human = true
+			for part in human_model.find_children("*", "MeshInstance3D", true, false):
+				var mesh_part := part as MeshInstance3D
+				var part_material := StandardMaterial3D.new()
+				part_material.albedo_color = skin if str(mesh_part.name).begins_with("Face") else clothing
+				part_material.roughness = 0.74
+				mesh_part.material_override = part_material
+			human_skeleton = human_model.find_child("*", "Skeleton3D", true, false) as Skeleton3D
+			if human_skeleton != null:
+				left_arm_bone = human_skeleton.find_bone("upperarm_l")
+				right_arm_bone = human_skeleton.find_bone("upperarm_r")
+				left_leg_bone = human_skeleton.find_bone("thigh_l")
+				right_leg_bone = human_skeleton.find_bone("thigh_r")
+	if not imported_human:
+		var torso := MeshInstance3D.new()
+		var torso_mesh := CapsuleMesh.new()
+		torso_mesh.radius = 0.30 if style != "native" else 0.36
+		torso_mesh.height = 1.12 if style != "native" else 1.28
+		torso.mesh = torso_mesh
+		torso.position.y = 1.08
+		torso.material_override = _material(clothing)
+		person.add_child(torso)
+	
+		var head := MeshInstance3D.new()
+		var head_mesh := SphereMesh.new()
+		head_mesh.radius = 0.23 if style != "child" else 0.25
+		head_mesh.height = 0.46 if style != "child" else 0.50
+		head.mesh = head_mesh
+		head.position.y = 1.82
+		head.material_override = _material(skin)
+		person.add_child(head)
+	
+		if style == "hijab":
+			var scarf := MeshInstance3D.new()
+			var scarf_mesh := SphereMesh.new()
+			scarf_mesh.radius = 0.27
+			scarf_mesh.height = 0.54
+			scarf.mesh = scarf_mesh
+			scarf.position.y = 1.96
+			scarf.material_override = _material(clothing.darkened(0.12))
+			person.add_child(scarf)
+			_add_child_box(person, Vector3(0.50, 0.36, 0.12), Vector3(0, 1.40, -0.05), clothing)
+		else:
+			var hair := MeshInstance3D.new()
+			var hair_mesh := SphereMesh.new()
+			hair_mesh.radius = 0.235
+			hair_mesh.height = 0.22
+			hair.mesh = hair_mesh
+			hair.position.y = 1.98
+			hair.material_override = _material(Color(0.08, 0.065, 0.05))
+			person.add_child(hair)
+		if style == "native":
+			_add_child_cylinder(person, 0.22, 0.24, 0.12, Vector3(0, 2.08, 0), Color(0.16, 0.10, 0.06))
+			_add_child_box(person, Vector3(0.42, 0.18, 0.12), Vector3(0, 1.68, -0.05), clothing.lightened(0.08))
+	
+		var eye_left := MeshInstance3D.new()
+		var eye_mesh := SphereMesh.new()
+		eye_mesh.radius = 0.025
+		eye_mesh.height = 0.05
+		eye_left.mesh = eye_mesh
+		eye_left.position = Vector3(-0.075, 1.84, -0.195)
+		eye_left.material_override = _material(Color(0.025, 0.02, 0.018))
+		person.add_child(eye_left)
+		var eye_right := MeshInstance3D.new()
+		eye_right.mesh = eye_mesh
+		eye_right.position = Vector3(0.075, 1.84, -0.195)
+		eye_right.material_override = _material(Color(0.025, 0.02, 0.018))
+		person.add_child(eye_right)
+	
+		var arm_left := _add_limb(person, Vector3(-0.38, 1.15, 0), skin, 0.13, 0.72)
+		var arm_right := _add_limb(person, Vector3(0.38, 1.15, 0), skin, 0.13, 0.72)
+		var leg_left := _add_limb(person, Vector3(-0.15, 0.42, 0), Color(0.12, 0.13, 0.15), 0.15, 0.78)
+		var leg_right := _add_limb(person, Vector3(0.15, 0.42, 0), Color(0.12, 0.13, 0.15), 0.15, 0.78)
+		_add_child_box(person, Vector3(0.18, 0.10, 0.30), Vector3(-0.15, 0.05, -0.04), Color(0.045, 0.05, 0.06))
+		_add_child_box(person, Vector3(0.18, 0.10, 0.30), Vector3(0.15, 0.05, -0.04), Color(0.045, 0.05, 0.06))
+		var hand_left := MeshInstance3D.new()
+		var hand_mesh := SphereMesh.new()
+		hand_mesh.radius = 0.085
+		hand_mesh.height = 0.17
+		hand_left.mesh = hand_mesh
+		hand_left.position = Vector3(-0.38, 0.78, 0)
+		hand_left.material_override = _material(skin)
+		person.add_child(hand_left)
+		var hand_right := MeshInstance3D.new()
+		hand_right.mesh = hand_mesh
+		hand_right.position = Vector3(0.38, 0.78, 0)
+		hand_right.material_override = _material(skin)
+		person.add_child(hand_right)
 	else:
-		var hair := MeshInstance3D.new()
-		var hair_mesh := SphereMesh.new()
-		hair_mesh.radius = 0.235
-		hair_mesh.height = 0.22
-		hair.mesh = hair_mesh
-		hair.position.y = 1.98
-		hair.material_override = _material(Color(0.08, 0.065, 0.05))
-		person.add_child(hair)
-	if style == "native":
-		_add_child_cylinder(person, 0.22, 0.24, 0.12, Vector3(0, 2.08, 0), Color(0.16, 0.10, 0.06))
-		_add_child_box(person, Vector3(0.42, 0.18, 0.12), Vector3(0, 1.68, -0.05), clothing.lightened(0.08))
-
-	var eye_left := MeshInstance3D.new()
-	var eye_mesh := SphereMesh.new()
-	eye_mesh.radius = 0.025
-	eye_mesh.height = 0.05
-	eye_left.mesh = eye_mesh
-	eye_left.position = Vector3(-0.075, 1.84, -0.195)
-	eye_left.material_override = _material(Color(0.025, 0.02, 0.018))
-	person.add_child(eye_left)
-	var eye_right := MeshInstance3D.new()
-	eye_right.mesh = eye_mesh
-	eye_right.position = Vector3(0.075, 1.84, -0.195)
-	eye_right.material_override = _material(Color(0.025, 0.02, 0.018))
-	person.add_child(eye_right)
-
-	var arm_left := _add_limb(person, Vector3(-0.38, 1.15, 0), skin, 0.13, 0.72)
-	var arm_right := _add_limb(person, Vector3(0.38, 1.15, 0), skin, 0.13, 0.72)
-	var leg_left := _add_limb(person, Vector3(-0.15, 0.42, 0), Color(0.12, 0.13, 0.15), 0.15, 0.78)
-	var leg_right := _add_limb(person, Vector3(0.15, 0.42, 0), Color(0.12, 0.13, 0.15), 0.15, 0.78)
-	_add_child_box(person, Vector3(0.18, 0.10, 0.30), Vector3(-0.15, 0.05, -0.04), Color(0.045, 0.05, 0.06))
-	_add_child_box(person, Vector3(0.18, 0.10, 0.30), Vector3(0.15, 0.05, -0.04), Color(0.045, 0.05, 0.06))
-	var hand_left := MeshInstance3D.new()
-	var hand_mesh := SphereMesh.new()
-	hand_mesh.radius = 0.085
-	hand_mesh.height = 0.17
-	hand_left.mesh = hand_mesh
-	hand_left.position = Vector3(-0.38, 0.78, 0)
-	hand_left.material_override = _material(skin)
-	person.add_child(hand_left)
-	var hand_right := MeshInstance3D.new()
-	hand_right.mesh = hand_mesh
-	hand_right.position = Vector3(0.38, 0.78, 0)
-	hand_right.material_override = _material(skin)
-	person.add_child(hand_right)
+		if style == "hijab":
+			var scarf := MeshInstance3D.new()
+			var scarf_mesh := SphereMesh.new()
+			scarf_mesh.radius = 0.31
+			scarf_mesh.height = 0.62
+			scarf.mesh = scarf_mesh
+			scarf.position = Vector3(0, 1.72, 0.04)
+			scarf.scale = Vector3(1.0, 1.15, 1.0)
+			scarf.material_override = _material(clothing.darkened(0.10))
+			person.add_child(scarf)
+		elif style == "native":
+			_add_child_cylinder(person, 0.24, 0.24, 0.10, Vector3(0, 1.86, 0), Color(0.16, 0.10, 0.06))
 
 	add_child(person)
 	if style == "vendor":
@@ -1250,7 +1293,12 @@ func _add_pedestrian(at: Vector3, axis: Vector3, min_limit: float, max_limit: fl
 		"left_arm": arm_left,
 		"right_arm": arm_right,
 		"left_leg": leg_left,
-		"right_leg": leg_right
+		"right_leg": leg_right,
+		"human_skeleton": human_skeleton,
+		"left_arm_bone": left_arm_bone,
+		"right_arm_bone": right_arm_bone,
+		"left_leg_bone": left_leg_bone,
+		"right_leg_bone": right_leg_bone
 	})
 
 func _add_limb(parent: Node3D, at: Vector3, tint: Color, radius: float, height: float) -> MeshInstance3D:
@@ -1286,17 +1334,28 @@ func _update_pedestrians(delta: float) -> void:
 		var phase: float = float(pedestrian["phase"]) + delta * speed * 5.5
 		pedestrian["phase"] = phase
 		var swing := sin(phase) * (0.28 if behaviour == "walk" or behaviour == "cross" else 0.10)
-		var left_arm: MeshInstance3D = pedestrian["left_arm"]
-		var right_arm: MeshInstance3D = pedestrian["right_arm"]
-		var left_leg: MeshInstance3D = pedestrian["left_leg"]
-		var right_leg: MeshInstance3D = pedestrian["right_leg"]
-		left_arm.rotation.x = swing
-		right_arm.rotation.x = -swing
-		left_leg.rotation.x = -swing if behaviour == "walk" or behaviour == "cross" else 0.0
-		right_leg.rotation.x = swing if behaviour == "walk" or behaviour == "cross" else 0.0
-		if behaviour == "sell":
-			left_arm.rotation.z = sin(phase * 0.55) * 0.35
-			right_arm.rotation.z = -sin(phase * 0.55) * 0.35
+		var human_skeleton: Skeleton3D = pedestrian.get("human_skeleton") as Skeleton3D
+		if human_skeleton != null:
+			var left_arm_bone := int(pedestrian.get("left_arm_bone", -1))
+			var right_arm_bone := int(pedestrian.get("right_arm_bone", -1))
+			var left_leg_bone := int(pedestrian.get("left_leg_bone", -1))
+			var right_leg_bone := int(pedestrian.get("right_leg_bone", -1))
+			if left_arm_bone >= 0: human_skeleton.set_bone_pose_rotation(left_arm_bone, Quaternion(Vector3.RIGHT, swing))
+			if right_arm_bone >= 0: human_skeleton.set_bone_pose_rotation(right_arm_bone, Quaternion(Vector3.RIGHT, -swing))
+			if left_leg_bone >= 0: human_skeleton.set_bone_pose_rotation(left_leg_bone, Quaternion(Vector3.RIGHT, -swing if behaviour == "walk" or behaviour == "cross" else 0.0))
+			if right_leg_bone >= 0: human_skeleton.set_bone_pose_rotation(right_leg_bone, Quaternion(Vector3.RIGHT, swing if behaviour == "walk" or behaviour == "cross" else 0.0))
+		else:
+			var left_arm: MeshInstance3D = pedestrian["left_arm"]
+			var right_arm: MeshInstance3D = pedestrian["right_arm"]
+			var left_leg: MeshInstance3D = pedestrian["left_leg"]
+			var right_leg: MeshInstance3D = pedestrian["right_leg"]
+			left_arm.rotation.x = swing
+			right_arm.rotation.x = -swing
+			left_leg.rotation.x = -swing if behaviour == "walk" or behaviour == "cross" else 0.0
+			right_leg.rotation.x = swing if behaviour == "walk" or behaviour == "cross" else 0.0
+			if behaviour == "sell":
+				left_arm.rotation.z = sin(phase * 0.55) * 0.35
+				right_arm.rotation.z = -sin(phase * 0.55) * 0.35
 		elif behaviour == "talk":
 			person.rotation.y += sin(phase * 0.25) * 0.08
 
