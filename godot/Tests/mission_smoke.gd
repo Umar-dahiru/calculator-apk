@@ -24,11 +24,10 @@ func _run_mission_smoke() -> void:
 		return
 	var game: Node = packed_scene.instantiate()
 	root.add_child(game)
-	var wait_frames := 0
-	while not bool(game.get("session_ready")) and wait_frames < 240:
+	var wait_started_msec := Time.get_ticks_msec()
+	while not bool(game.get("session_ready")) and Time.get_ticks_msec() - wait_started_msec < 10000:
 		await process_frame
-		wait_frames += 1
-	if not _check(bool(game.get("session_ready")), "Loading flow did not enter driving state"):
+	if not _check(bool(game.get("session_ready")), "Loading flow did not enter driving state within 10 seconds"):
 		return
 	await process_frame
 
