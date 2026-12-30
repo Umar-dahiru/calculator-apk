@@ -1383,7 +1383,7 @@ func _build_player() -> void:
 	camera.current = true
 	camera.fov = 68.0
 	camera.near = 0.1
-	camera.far = 220.0
+	camera.far = 320.0
 	add_child(camera)
 	_update_camera(1.0)
 
@@ -1768,19 +1768,9 @@ func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_clas
 			arch.position = Vector3(x * 0.98, -0.12, z)
 			arch.material_override = _material(paint.darkened(0.18))
 			root.add_child(arch)
-	if not player_vehicle:
-		for detail in root.find_children("*", "GeometryInstance3D", true, false):
-			if detail is GeometryInstance3D:
-				detail.visibility_range_end = 150.0
-		var distant_proxy := MeshInstance3D.new()
-		var proxy_mesh := BoxMesh.new()
-		proxy_mesh.size = Vector3(1.85, 1.15, 4.55)
-		distant_proxy.mesh = proxy_mesh
-		distant_proxy.position.y = 0.48
-		distant_proxy.material_override = body_material
-		distant_proxy.visibility_range_begin = 140.0
-		distant_proxy.visibility_range_end = 280.0
-		root.add_child(distant_proxy)
+	# Keep full vehicle geometry active at every distance. The former hard 150 m
+	# cutoff and 140-280 m proxy switch caused visible pop-in and flicker.
+
 	return root
 
 func _build_hud() -> void:
@@ -2372,7 +2362,7 @@ func _set_setting(key: String, value: Variant) -> void:
 			traffic[i].visible = i < visible_count
 	elif key == "view_distance":
 		if camera != null:
-			camera.far = 110.0 if str(value) == "Near" else (180.0 if str(value) == "Medium" else 260.0)
+			camera.far = 320.0
 	elif key == "steering":
 		if steering_wheel != null: steering_wheel.visible = str(value) == "Wheel"
 		if steering_buttons != null: steering_buttons.visible = str(value) == "Buttons"
@@ -2653,8 +2643,7 @@ func _add_child_box(parent: Node3D, size: Vector3, at: Vector3, tint: Color) -> 
 	instance.mesh = mesh
 	instance.position = at
 	instance.material_override = _material(tint)
-	instance.visibility_range_end = 150.0
-	parent.add_child(instance)
+		parent.add_child(instance)
 	return instance
 
 func _add_child_cylinder(parent: Node3D, top_radius: float, bottom_radius: float, height: float, at: Vector3, tint: Color) -> MeshInstance3D:
