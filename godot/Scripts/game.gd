@@ -1175,7 +1175,9 @@ func _add_pedestrian(at: Vector3, axis: Vector3, min_limit: float, max_limit: fl
 				part_material.albedo_color = skin if str(mesh_part.name).begins_with("Face") else clothing
 				part_material.roughness = 0.74
 				mesh_part.material_override = part_material
-			human_skeleton = human_model.find_child("*", "Skeleton3D", true, false) as Skeleton3D
+			var skeleton_nodes := human_model.find_children("*", "Skeleton3D", true, false)
+			if not skeleton_nodes.is_empty():
+				human_skeleton = skeleton_nodes[0] as Skeleton3D
 			if human_skeleton != null:
 				left_arm_bone = human_skeleton.find_bone("upperarm_l")
 				right_arm_bone = human_skeleton.find_bone("upperarm_r")
