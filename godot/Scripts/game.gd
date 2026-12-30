@@ -1504,6 +1504,14 @@ func _make_cc0_vehicle_model(model_name: String, paint: Color, dimensions: Vecto
 		paint_material.clearcoat = 0.82
 		paint_material.clearcoat_roughness = 0.16
 		body.set_surface_override_material(1, paint_material)
+		var glass_material := StandardMaterial3D.new()
+		glass_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glass_material.albedo_color = Color(0.035, 0.10, 0.15, 0.84)
+		glass_material.metallic = 0.28
+		glass_material.roughness = 0.16
+		glass_material.clearcoat_enabled = true
+		glass_material.clearcoat = 0.88
+		body.set_surface_override_material(3, glass_material)
 	return vehicle
 
 func _make_vehicle_mesh(paint: Color, player_vehicle: bool = false, vehicle_class: String = "SUV") -> Node3D:
