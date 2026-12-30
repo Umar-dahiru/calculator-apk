@@ -2643,7 +2643,7 @@ func _add_child_box(parent: Node3D, size: Vector3, at: Vector3, tint: Color) -> 
 	instance.mesh = mesh
 	instance.position = at
 	instance.material_override = _material(tint)
-		parent.add_child(instance)
+	parent.add_child(instance)
 	return instance
 
 func _add_child_cylinder(parent: Node3D, top_radius: float, bottom_radius: float, height: float, at: Vector3, tint: Color) -> MeshInstance3D:
