@@ -1484,18 +1484,18 @@ func _make_cc0_vehicle_model(model_name: String, paint: Color, dimensions: Vecto
 	var vehicle_model := packed_scene.instantiate() as Node3D
 	if vehicle_model == null:
 		return _make_vehicle_mesh(paint, player_vehicle)
-	var source_size := Vector3(1.5, 1.3, 2.7)
+	var source_size := Vector3(1.5, 1.1, 2.5)
 	match model_name:
 		"hatchback_sports":
-			source_size = Vector3(1.3, 1.0, 2.8)
+			source_size = Vector3(1.3, 0.9, 2.8)
 		"suv_luxury":
-			source_size = Vector3(1.5, 1.3, 2.8)
+			source_size = Vector3(1.5, 1.1, 2.8)
 		"taxi":
-			source_size = Vector3(1.5, 1.5, 2.7)
+			source_size = Vector3(1.5, 1.3, 2.7)
 		"truck":
-			source_size = Vector3(1.5, 1.3, 2.7)
+			source_size = Vector3(1.5, 1.1, 2.9)
 		"van":
-			source_size = Vector3(1.5, 1.3, 2.7)
+			source_size = Vector3(1.5, 1.1, 2.7)
 	vehicle_model.scale = Vector3(dimensions.y / source_size.x, dimensions.z / source_size.y, dimensions.x / source_size.z)
 	var root := Node3D.new()
 	root.name = "ImportedCC0Vehicle"
