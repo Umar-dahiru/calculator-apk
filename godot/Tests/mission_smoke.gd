@@ -189,7 +189,9 @@ func _run_mission_smoke() -> void:
 	traffic_distances[0] = 2.0
 	game.set("session_elapsed", 0.0)
 	game.call("_update_vehicle_indicators")
-	var traffic_front_indicator: MeshInstance3D = traffic[0].get_node("IndicatorFrontLeft")
+	var traffic_front_indicator: MeshInstance3D = traffic[0].get_node_or_null("IndicatorFrontLeft") as MeshInstance3D
+	if not _check(traffic_front_indicator != null, "Imported traffic model should include a front-left indicator node"):
+		return
 	if not _check(traffic_front_indicator.visible, "Traffic should blink its indicator at a turn"):
 		return
 	traffic_distances[0] = 100.0
